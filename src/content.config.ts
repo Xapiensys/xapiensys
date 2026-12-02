@@ -92,4 +92,45 @@ const faq = defineCollection({
   }),
 });
 
-export const collections = { servicios, soluciones, proyectos, faq };
+/** Productos propios de Xapiensys que se pueden descargar o usar (página /productos). */
+const productos = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/productos' }),
+  schema: ({ image }) =>
+    z.object({
+      name: z.string(),
+      order: z.number(),
+      /** Titular corto del producto (h2 de su ficha). */
+      tagline: z.string(),
+      taglineAccent: z.string(),
+      summary: z.string(),
+      features: z.array(z.string()).min(2),
+      logo: image(),
+      cover: image(),
+      coverAlt: z.string().min(5),
+      /** Versión publicada: respaldo si `versionFeed` no responde. */
+      version: z.string().regex(/^\d+(\.\d+){1,3}$/),
+      /** JSON público con `{ "version": "x.y.z" }`: la ficha muestra la versión al día sin redesplegar. */
+      versionFeed: z.url().optional(),
+      platforms: z
+        .array(
+          z.object({
+            id: z.enum(['windows', 'android', 'web']),
+            name: z.string(),
+            /** `{version}` se reemplaza por la versión publicada. */
+            detail: z.string(),
+            specs: z.array(z.string()),
+            cta: z.string(),
+            url: z.url(),
+            /** Enlace con `{version}`: se arma con la versión del feed (si el archivo existe). */
+            urlTemplate: z.string().includes('{version}').optional(),
+            kind: z.enum(['download', 'open']),
+            helpTitle: z.string(),
+            /** Pasos; `**texto**` se muestra en negrita. */
+            steps: z.array(z.string()).min(1),
+          }),
+        )
+        .min(1),
+    }),
+});
+
+export const collections = { servicios, soluciones, proyectos, faq, productos };

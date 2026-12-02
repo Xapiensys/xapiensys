@@ -214,4 +214,24 @@ const isActive = (href: string) => current === href || current.startsWith(`${hre
       padding-inline: 18px;
     }
   }
+
+  /* Escritorio angosto: menú más compacto para que quepan todos los enlaces sin desbordar. */
+  @media (min-width: 900px) and (max-width: 1099px) {
+    .site-header {
+      gap: 0 16px;
+    }
+
+    #main-nav > a {
+      padding-inline: 7px;
+    }
+
+    #main-nav .nav-whatsapp {
+      padding-inline: 12px;
+    }
+
+    #main-nav .nav-cta {
+      margin-left: 6px;
+      padding-inline: 14px;
+    }
+  }
 </style>

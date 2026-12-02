@@ -152,6 +152,7 @@ Objetivo: páginas que rankean para búsquedas de compra.
 - [x] Respuesta automática de WhatsApp por código `XP-####` (`/api/whatsapp`, Cloud API de Meta) con aviso por correo. Probado en local (verificación, firma, envío). Guía: `docs/WHATSAPP_BOT.md`.
 - [ ] 🧑 Activar el bot de WhatsApp en Meta y cargar `WHATSAPP_*` en Vercel (pasos en `docs/WHATSAPP_BOT.md`).
 - [ ] 🧑 Cargar en Vercel (producción) `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` e `IP_HASH_SALT` (hoy faltan: el anti-bot está apagado).
+- [x] Sección **Productos** (2026-12-02): `/productos` en el menú y el footer, colección `src/content/productos/` y ficha de **Dharma** con descarga para Windows, Android y acceso web. La versión y el enlace de Windows se leen en vivo de `latest.json` (Vercel Blob, permitido en `connect-src`) y solo cambian si el `.exe` nuevo ya existe; si no, quedan los valores del `.md`.
 
 **Verificado:** Lighthouse móvil 100/100/100/100 en `/`, `/diagnostico`, `/cotizar` y una página de proyecto; flujos de diagnóstico, cotizador, chat y contacto en navegador; panel probado contra Postgres (login, bloqueo tras 5 intentos, CSRF, cambio de estado, CSV).
 

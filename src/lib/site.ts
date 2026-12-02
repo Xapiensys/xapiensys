@@ -55,5 +55,6 @@ export const mainNav: NavItem[] = [
   { label: 'Soluciones', href: '/soluciones' },
   { label: 'Simulador', href: '/simulador' },
   { label: 'Proyectos', href: '/proyectos' },
+  { label: 'Productos', href: '/productos' },
   { label: 'Empresa', href: '/empresa' },
 ];

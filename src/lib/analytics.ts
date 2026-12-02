@@ -22,7 +22,8 @@ export type AnalyticsEvent =
   | 'chat_limit_reached'
   | 'demo_view'
   | 'demo_interaction'
-  | 'service_click';
+  | 'service_click'
+  | 'product_download_click';
 
 export type EventProps = Record<string, string | number | boolean | undefined>;
 

@@ -140,6 +140,7 @@ xapiensys/
 │   └── /soluciones/comercios       # restaurantes, retail, servicios
 ├── /proyectos                      Demos propias (etiquetadas "Demo")
 │   └── /proyectos/[slug]
+├── /productos                      Productos propios con descarga (Dharma)
 ├── /cotizar                        Cotizador a pantalla completa
 ├── /empresa                        Quiénes somos, método, stack, variantes de marca
 ├── /contacto                       Formulario + WhatsApp + email
@@ -152,7 +153,7 @@ xapiensys/
 - Cada página de servicio enlaza a 2–3 sectores donde aplica; cada sector enlaza a los servicios que usa.
 - Todas las páginas terminan en `FinalCTA` (cotizador + WhatsApp).
 - Breadcrumbs visibles + `BreadcrumbList` en todo lo que no sea el home.
-- El menú principal: Servicios · Soluciones · Proyectos · Empresa · **Cotizar** (botón) · WhatsApp.
+- El menú principal: Servicios · Soluciones · Simulador · Proyectos · Productos · Empresa · **Cotizar** (botón) · WhatsApp.
 
 ### Plantilla de página de servicio (`/servicios/[slug]`)
 1. Hero con H1 orientado a búsqueda ("Desarrollo de páginas web para empresas en Lima") + CTA doble.
