@@ -140,7 +140,7 @@ xapiensys/
 │   └── /soluciones/comercios       # restaurantes, retail, servicios
 ├── /proyectos                      Demos propias (etiquetadas "Demo")
 │   └── /proyectos/[slug]
-├── /productos                      Productos propios con descarga (Dharma)
+├── /productos                      Productos propios con descarga (Dharma, Casero)
 ├── /cotizar                        Cotizador a pantalla completa
 ├── /empresa                        Quiénes somos, método, stack, variantes de marca
 ├── /contacto                       Formulario + WhatsApp + email

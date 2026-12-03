@@ -153,6 +153,10 @@ Objetivo: páginas que rankean para búsquedas de compra.
 - [ ] 🧑 Activar el bot de WhatsApp en Meta y cargar `WHATSAPP_*` en Vercel (pasos en `docs/WHATSAPP_BOT.md`).
 - [ ] 🧑 Cargar en Vercel (producción) `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` e `IP_HASH_SALT` (hoy faltan: el anti-bot está apagado).
 - [x] Sección **Productos** (2026-12-02): `/productos` en el menú y el footer, colección `src/content/productos/` y ficha de **Dharma** con descarga para Windows, Android y acceso web. La versión y el enlace de Windows se leen en vivo de `latest.json` (Vercel Blob, permitido en `connect-src`) y solo cambian si el `.exe` nuevo ya existe; si no, quedan los valores del `.md`.
+- [x] Producto **Casero** (2026-12-03): app para caseros (cuartos, inquilinos, sub-medidores de luz y agua, cobros, recibos por WhatsApp). Repo propio en `Desktop/Casero` (PWA local primero, lista para Play Store vía TWA; ver su README). Ficha en `/productos` con portada de capturas reales y textos de la página actualizados a los dos productos.
+- [x] Casero publicado (2026-12-03) en https://casero-xapiensys.vercel.app (Vercel, equipo `xapiensys`, proyecto `casero-xapiensys`); la ficha ya apunta ahí.
+- [ ] 🧑 (Opcional) Dominio propio `casero.xapiensys.com` para Casero, recomendado antes de Play Store.
+- [ ] 🧑 Casero en Play Store: cuenta de desarrollador, Bubblewrap, `assetlinks.json` y ficha (íconos y capturas en `Desktop/Casero/store/`).
 
 **Verificado:** Lighthouse móvil 100/100/100/100 en `/`, `/diagnostico`, `/cotizar` y una página de proyecto; flujos de diagnóstico, cotizador, chat y contacto en navegador; panel probado contra Postgres (login, bloqueo tras 5 intentos, CSRF, cambio de estado, CSV).
 

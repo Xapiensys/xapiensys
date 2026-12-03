@@ -23,7 +23,7 @@ export async function getOgPages(): Promise<OgPage[]> {
     },
     { slug: 'soluciones', title: 'Soluciones digitales por sector', label: 'Soluciones' },
     { slug: 'proyectos', title: 'Laboratorio de demos propias', label: 'Proyectos' },
-    { slug: 'productos', title: 'Dharma: tu mente, en orden', label: 'Productos' },
+    { slug: 'productos', title: 'Dharma y Casero: software propio', label: 'Productos' },
     { slug: 'empresa', title: 'Ingeniería digital con base en Lima', label: 'Empresa' },
     { slug: 'cotizar', title: 'Cotiza tu proyecto en 1 minuto', label: 'Cotizador' },
     { slug: 'simulador', title: 'Simula tu página web gratis con IA', label: 'Simulador' },

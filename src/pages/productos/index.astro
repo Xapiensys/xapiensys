@@ -13,8 +13,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <BaseLayout
-  title="Productos: descarga Dharma | Xapiensys"
-  description="Productos propios de Xapiensys. Descarga Dharma (diario, notas, planes, finanzas y estudio) para Windows o Android, o úsalo desde el navegador."
+  title="Productos: Dharma y Casero | Xapiensys"
+  description="Software propio de Xapiensys: Dharma (diario, notas, finanzas y estudio) y Casero (cuartos en alquiler, luz, agua y recibos por WhatsApp)."
   path="/productos"
   ogImage={ogPath('productos')}
   breadcrumbs={[
@@ -25,15 +25,21 @@ const pad = (n: number) => String(n).padStart(2, '0');
   <PageHero
     label="PRODUCTOS"
     title="Productos de Xapiensys"
-    lede="Además de construir para nuestros clientes, creamos software propio. El primero es Dharma: descárgalo para tu PC o tu celular, o úsalo desde el navegador."
+    lede="Además de construir para nuestros clientes, creamos software propio: Dharma para ordenar tu mente y Casero para cobrar tus cuartos en alquiler. Úsalos en tu PC, en tu celular o desde el navegador."
     ctas={false}
     image={first ? { src: first.data.cover, alt: first.data.coverAlt } : undefined}
   >
-    {first && (
+    {productos.length > 0 && (
       <div class="hero-actions">
-        <Button href={`#${first.id}`} icon="arrow-down">
-          Descargar {first.data.name}
-        </Button>
+        {productos.map((product, i) => (
+          <Button
+            href={`#${product.id}`}
+            icon="arrow-down"
+            variant={i === 0 ? 'primary' : 'secondary'}
+          >
+            Ver {product.data.name}
+          </Button>
+        ))}
       </div>
     )}
   </PageHero>
@@ -47,6 +53,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 <style>
   .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
     margin-top: var(--space-8);
   }
 </style>
