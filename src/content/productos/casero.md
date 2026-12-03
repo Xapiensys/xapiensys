@@ -1,6 +1,6 @@
 ---
 name: Casero
-order: 1
+order: 2
 status: disponible
 category: negocio
 audience: Para quien alquila cuartos o minidepas

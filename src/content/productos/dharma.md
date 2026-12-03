@@ -1,6 +1,6 @@
 ---
 name: Dharma
-order: 2
+order: 3
 status: disponible
 category: personal
 audience: Para ti, en tu PC y tu celular
