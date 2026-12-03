@@ -1,6 +1,6 @@
 ---
 name: Dharma
-order: 1
+order: 2
 tagline: Tu mente,
 taglineAccent: en orden.
 summary: Diario, notas, planes, finanzas y estudio en un solo lugar. Los mismos datos en tu PC y en tu celular, protegidos con tu contraseña.

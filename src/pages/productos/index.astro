@@ -13,8 +13,8 @@ const pad = (n: number) => String(n).padStart(2, '0');
 ---
 
 <BaseLayout
-  title="Productos: descarga Dharma | Xapiensys"
-  description="Productos propios de Xapiensys. Descarga Dharma (diario, notas, planes, finanzas y estudio) para Windows o Android, o úsalo desde el navegador."
+  title="Productos propios: Koti y Dharma | Xapiensys"
+  description="Software propio de Xapiensys: usa o descarga Koti (cotizador en 30s) y Dharma (orden personal) en Windows, Android o navegador."
   path="/productos"
   ogImage={ogPath('productos')}
   breadcrumbs={[
@@ -25,21 +25,27 @@ const pad = (n: number) => String(n).padStart(2, '0');
   <PageHero
     label="PRODUCTOS"
     title="Productos de Xapiensys"
-    lede="Además de construir para nuestros clientes, creamos software propio. El primero es Dharma: descárgalo para tu PC o tu celular, o úsalo desde el navegador."
+    lede="Además de construir sistemas a medida para empresas, creamos nuestras propias aplicaciones. Cotiza en 30 segundos con Koti u ordena tu día con Dharma desde tu PC, tu celular o el navegador."
     ctas={false}
     image={first ? { src: first.data.cover, alt: first.data.coverAlt } : undefined}
   >
-    {first && (
+    {productos.length > 0 && (
       <div class="hero-actions">
-        <Button href={`#${first.id}`} icon="arrow-down">
-          Descargar {first.data.name}
-        </Button>
+        {productos.map((prod, i) => (
+          <Button
+            href={`#${prod.id}`}
+            variant={i === 0 ? 'primary' : 'secondary'}
+            icon="arrow-down"
+          >
+            {prod.data.name}
+          </Button>
+        ))}
       </div>
     )}
   </PageHero>
 
   {productos.map((product, i) => (
-    <ProductShowcase product={product} index={pad(i + 1)} />
+    <ProductShowcase product={product} index={pad(i + 1)} showCover={i > 0} />
   ))}
 
   <FinalCTA index={pad(productos.length + 1)} />
@@ -47,6 +53,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
 
 <style>
   .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
     margin-top: var(--space-8);
   }
 </style>
