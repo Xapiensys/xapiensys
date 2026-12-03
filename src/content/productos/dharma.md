@@ -1,6 +1,12 @@
 ---
 name: Dharma
-order: 1
+order: 2
+status: disponible
+category: personal
+audience: Para ti, en tu PC y tu celular
+short: Diario, notas, planes, finanzas y estudio en una sola app, con tus datos protegidos por contraseña.
+seoTitle: 'Dharma: diario, notas y finanzas en una app | Xapiensys'
+description: Dharma reúne diario, notas, planes, finanzas y estudio en una sola app para Windows y Android, con tus datos protegidos por tu contraseña.
 tagline: Tu mente,
 taglineAccent: en orden.
 summary: Diario, notas, planes, finanzas y estudio en un solo lugar. Los mismos datos en tu PC y en tu celular, protegidos con tu contraseña.

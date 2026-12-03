@@ -5,20 +5,20 @@
  * dispositivo y, si el producto tiene `versionFeed`, pone al día la versión y el enlace.
  */
 import { Image } from 'astro:assets';
-import type { CollectionEntry } from 'astro:content';
 import SectionLabel from '../ui/SectionLabel.astro';
 import Icon from '../ui/Icon.astro';
 import { site } from '@/lib/site';
+import type { ReadyProduct } from '@/lib/productos';
 
 interface Props {
-  product: CollectionEntry<'productos'>;
+  product: ReadyProduct;
   index: string;
 }
 
 const { product, index } = Astro.props;
 const p = product.data;
 const titleId = `${product.id}-title`;
-const pageUrl = `${site.url.replace(/^https?:\/\//, '')}/productos`;
+const pageUrl = `${site.url.replace(/^https?:\/\//, '')}/productos/${product.id}`;
 
 /** Parte un texto en tramos normales y en negrita (`**así**`). */
 const bold = (text: string) => text.split('**').map((part, i) => ({ part, strong: i % 2 === 1 }));

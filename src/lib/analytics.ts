@@ -23,7 +23,8 @@ export type AnalyticsEvent =
   | 'demo_view'
   | 'demo_interaction'
   | 'service_click'
-  | 'product_download_click';
+  | 'product_download_click'
+  | 'product_click';
 
 export type EventProps = Record<string, string | number | boolean | undefined>;
 

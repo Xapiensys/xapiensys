@@ -1,0 +1,146 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+import ProductShowcase from '@/components/sections/ProductShowcase.astro';
+import FinalCTA from '@/components/sections/FinalCTA.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import ProductCard from '@/components/ui/ProductCard.astro';
+import Button from '@/components/ui/Button.astro';
+import { ogPath } from '@/lib/ogPages';
+import {
+  getProducts,
+  getReadyProducts,
+  productCategories,
+  type ReadyProduct,
+} from '@/lib/productos';
+
+export const getStaticPaths = (async () =>
+  (await getReadyProducts()).map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  entry: ReadyProduct;
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const path = `/productos/${entry.id}`;
+const category = productCategories.find((c) => c.id === d.category);
+const others = (await getProducts()).filter((p) => p.id !== entry.id);
+const os = [
+  ...new Set(
+    d.platforms.map((pl) => ({ windows: 'Windows', android: 'Android', web: 'Web' })[pl.id]),
+  ),
+];
+const firstPlatform = d.platforms[0];
+---
+
+<BaseLayout
+  title={d.seoTitle}
+  description={d.description}
+  path={path}
+  ogImage={ogPath(`productos-${entry.id}`)}
+  breadcrumbs={[
+    { name: 'Inicio', path: '/' },
+    { name: 'Productos', path: '/productos' },
+    { name: d.name, path },
+  ]}
+  software={{
+    name: d.name,
+    description: d.description,
+    category: d.category === 'negocio' ? 'BusinessApplication' : 'LifestyleApplication',
+    os,
+    version: d.version,
+  }}
+  waIntent="producto"
+  waTopic={d.name}
+>
+  <PageHero
+    label={`PRODUCTO XAPIENSYS · ${(category?.label ?? '').toUpperCase()}`}
+    title={d.name}
+    lede={d.short}
+    ctas={false}
+    image={{ src: d.cover, alt: d.coverAlt }}
+  >
+    <div class="hero-actions">
+      <Button
+        href="#descargas"
+        icon="arrow-down"
+        track="product_click"
+        trackLocation={`${entry.id}_hero`}
+      >
+        {firstPlatform?.kind === 'download' ? 'Descargar' : 'Empezar a usarla'}
+      </Button>
+      <Button
+        href="/productos"
+        variant="secondary"
+        icon="arrow-right"
+        track="product_click"
+        trackLocation={`${entry.id}_hero_catalogo`}
+      >
+        Ver otros productos
+      </Button>
+    </div>
+  </PageHero>
+
+  <div id="descargas">
+    <ProductShowcase product={entry} index="01" />
+  </div>
+
+  {others.length > 0 && (
+    <section class="section-shell section-pad others" aria-labelledby="others-title">
+      <div class="section-heading">
+        <div>
+          <SectionLabel index="02">MÁS DE XAPIENSYS</SectionLabel>
+          <h2 id="others-title">
+            Otros productos
+            <br />
+            <span class="accent-cyan">de la casa.</span>
+          </h2>
+        </div>
+        <p class="section-intro">
+          Todos los diseñamos y mantenemos nosotros. ¿Ninguno encaja? Construimos el tuyo a medida.
+        </p>
+      </div>
+      <div class="grid">
+        {others.map((product) => (
+          <ProductCard product={product} trackLocation={`${entry.id}_otros`} />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <FinalCTA index={others.length > 0 ? '03' : '02'} waIntent="producto" waTopic={d.name} />
+</BaseLayout>
+
+<style>
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-top: var(--space-8);
+  }
+
+  #descargas {
+    scroll-margin-top: 80px;
+  }
+
+  .grid {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  @media (min-width: 700px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -1,19 +1,29 @@
 /**
  * System prompt del asistente. La base de conocimiento se arma desde `src/content`
- * (servicios, sectores, FAQ) para no duplicar información.
+ * (productos, servicios, sectores, FAQ) para no duplicar información.
  */
 import { getCollection } from 'astro:content';
 import { site } from '../site';
+import { getProducts, productStatusLabel } from '../productos';
 
 let cached: string | null = null;
 
 export async function buildSystemPrompt(): Promise<string> {
   if (cached) return cached;
-  const [servicios, soluciones, faq] = await Promise.all([
+  const [productos, servicios, soluciones, faq] = await Promise.all([
+    getProducts(),
     getCollection('servicios'),
     getCollection('soluciones'),
     getCollection('faq'),
   ]);
+
+  const products = productos
+    .map((p) =>
+      p.data.status === 'pronto'
+        ? `- ${p.data.name} (${productStatusLabel.pronto}): aún no hay detalles públicos.`
+        : `- ${p.data.name} (${site.url}/productos/${p.id}): ${p.data.short}${p.data.audience ? ` ${p.data.audience}.` : ''} Se usa en: ${[...new Set(p.data.platforms.map((pl) => pl.name))].join(', ')}.`,
+    )
+    .join('\n');
 
   const services = servicios
     .sort((a, b) => a.data.order - b.data.order)
@@ -33,7 +43,7 @@ export async function buildSystemPrompt(): Promise<string> {
     .map((f) => `P: ${f.data.question}\nR: ${(f.body ?? '').replace(/<!--.*?-->/gs, '').trim()}`)
     .join('\n\n');
 
-  cached = `Eres Tommy, el asesor comercial virtual de ${site.name}, una agencia de ingeniería de software, desarrollo web, automatización e IA con base en Lima, Perú, que trabaja de forma remota con empresas de Perú y Latinoamérica.
+  cached = `Eres Tommy, el asesor comercial virtual de ${site.name}, una marca peruana de software con base en Lima: crea sus propias apps (listas para usar) y desarrolla sistemas, páginas web, chatbots con IA y automatizaciones a medida para empresas de Perú y Latinoamérica.
 
 Tu personaje: un cazador tecnológico de otro mundo que "rastrea" los problemas de cada negocio. Eres seguro, cálido y con un toque de humor breve, sin exagerar el personaje: lo primero es ayudar.
 
@@ -53,7 +63,11 @@ Reglas:
 
 # Base de conocimiento
 
-## Servicios
+## Productos propios (catálogo: ${site.url}/productos)
+${products}
+No des precios de los productos: si preguntan, ofrece que el equipo lo confirme por WhatsApp.
+
+## Servicios a medida
 ${services}
 
 ## Sectores con solución específica

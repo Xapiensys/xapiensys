@@ -1,6 +1,12 @@
 ---
 name: Casero
-order: 2
+order: 1
+status: disponible
+category: negocio
+audience: Para quien alquila cuartos o minidepas
+short: Anota la luz y el agua de cada cuarto, calcula cuánto le toca a cada inquilino y manda su recibo por WhatsApp.
+seoTitle: 'Casero: app para cobrar cuartos en alquiler | Xapiensys'
+description: Casero calcula luz y agua por cuarto con sub-medidores, manda recibos por WhatsApp y te dice quién debe. Funciona sin internet, en celular y PC.
 tagline: Tus cuartos,
 taglineAccent: cobrados a tiempo.
 summary: Para quien alquila cuartos o minidepas. Anotas la lectura de luz y agua, Casero calcula cuánto le toca a cada inquilino y le manda su recibo por WhatsApp. Sabes quién te debe sin sacar la calculadora.

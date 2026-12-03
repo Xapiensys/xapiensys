@@ -3,6 +3,11 @@ import SectionVisual from '../ui/SectionVisual.astro';
 import { sectionVisuals } from '@/lib/visuals';
 import SectionLabel from '../ui/SectionLabel.astro';
 
+interface Props {
+  index?: string;
+}
+const { index = '02' } = Astro.props;
+
 const rows = [
   [
     'Captación de clientes',
@@ -36,7 +41,7 @@ const rows = [
 <section class="section-shell section-pad" id="ventaja" aria-labelledby="advantage-title">
   <div class="section-heading">
     <div>
-      <SectionLabel index="02">DISEÑO PARA CRECER</SectionLabel>
+      <SectionLabel index={index}>DISEÑO PARA CRECER</SectionLabel>
       <h2 id="advantage-title">
         Una presencia.
         <br />

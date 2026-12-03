@@ -7,9 +7,9 @@ export const site = {
   legalName: 'Xapiensys', // TODO(xapiensys): razón social y RUC para /privacidad y Schema.
   alternateNames: ['Xapiens', 'Xapiensis', 'Xapiensys Perú'],
   url: 'https://xapiensys.com',
-  tagline: 'Ingeniería web, automatización e IA para empresas.',
+  tagline: 'Apps propias y software a medida: sistemas, webs, IA y automatización.',
   description:
-    'Xapiensys crea páginas web rápidas, chatbots con IA y automatización de procesos para empresas en Lima, Perú y Latinoamérica.',
+    'Xapiensys es una marca peruana de software: crea apps propias listas para usar y desarrolla sistemas, páginas web, chatbots con IA y automatizaciones a medida para empresas de Perú y Latinoamérica.',
   // TODO(xapiensys): reemplazar por el correo de dominio (ej. contacto@xapiensys.com) cuando exista.
   email: 'xapiensys@gmail.com',
   phone: {
@@ -28,6 +28,8 @@ export const site = {
   // Sin montos públicos: cada proyecto se cotiza a medida.
   priceRange: 'A cotizar',
   knowsAbout: [
+    'Desarrollo de aplicaciones',
+    'Software para pequeños negocios',
     'Desarrollo web',
     'Chatbots con inteligencia artificial',
     'Automatización de procesos',
@@ -50,11 +52,11 @@ export const absoluteUrl = (path: string): string => new URL(path, site.url).toS
 
 export type NavItem = { label: string; href: string };
 
+/** Productos primero: Xapiensys es una marca de software; el desarrollo a medida va después. */
 export const mainNav: NavItem[] = [
+  { label: 'Productos', href: '/productos' },
   { label: 'Servicios', href: '/servicios' },
   { label: 'Soluciones', href: '/soluciones' },
-  { label: 'Simulador', href: '/simulador' },
   { label: 'Proyectos', href: '/proyectos' },
-  { label: 'Productos', href: '/productos' },
   { label: 'Empresa', href: '/empresa' },
 ];

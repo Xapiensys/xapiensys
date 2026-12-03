@@ -1,0 +1,294 @@
+---
+/**
+ * Tarjeta de un producto propio en el catálogo. Un producto disponible enlaza a su página;
+ * uno «Próximamente» no tiene página: muestra un gráfico propio y un aviso por WhatsApp.
+ */
+import { Image } from 'astro:assets';
+import ProjectImage from './ProjectImage.astro';
+import { isReady, productStatusLabel, type Product } from '@/lib/productos';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
+
+interface Props {
+  product: Product;
+  headingLevel?: 'h2' | 'h3' | 'h4';
+  /** Dónde está la tarjeta, para la analítica. */
+  trackLocation: string;
+}
+
+const { product, headingLevel: H = 'h3', trackLocation } = Astro.props;
+const p = product.data;
+const ready = isReady(product) ? product.data : null;
+const href = `/productos/${product.id}`;
+const platforms = ready ? [...new Set(ready.platforms.map((pl) => pl.name))] : [];
+---
+
+<article class:list={['product-card', { soon: !ready }]} id={product.id}>
+  <div class="media">
+    {ready ? (
+      <ProjectImage
+        src={ready.cover}
+        alt={ready.coverAlt}
+        sizes="(min-width: 1000px) 420px, (min-width: 700px) 50vw, 100vw"
+      />
+    ) : (
+      <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <pattern id={`grid-${product.id}`} width="25" height="25" patternUnits="userSpaceOnUse">
+            <path d="M25 0H0v25" fill="none" stroke="currentColor" stroke-opacity="0.08" />
+          </pattern>
+        </defs>
+        <rect width="400" height="250" fill={`url(#grid-${product.id})`} />
+        <circle cx="200" cy="125" r="54" fill="none" stroke="currentColor" stroke-opacity="0.18" />
+        <circle
+          cx="200"
+          cy="125"
+          r="54"
+          fill="none"
+          class="arc"
+          stroke-width="2"
+          stroke-dasharray="80 260"
+          stroke-linecap="round"
+        />
+        <text
+          x="200"
+          y="131"
+          text-anchor="middle"
+          fill="currentColor"
+          fill-opacity="0.6"
+          class="soon-text"
+          font-size="12"
+          letter-spacing="2"
+        >
+          EN CAMINO
+        </text>
+      </svg>
+    )}
+  </div>
+
+  <div class="body">
+    <p class="meta mono">
+      <span class:list={['status', p.status]}>{productStatusLabel[p.status]}</span>
+      {p.audience && <span>{p.audience}</span>}
+    </p>
+    <div class="title-row">
+      {ready && (
+        <Image
+          class="logo"
+          src={ready.logo}
+          alt=""
+          width={44}
+          height={44}
+          densities={[1, 2]}
+          loading="lazy"
+        />
+      )}
+      <H class="name">
+        {ready ? (
+          <a href={href} data-track="product_click" data-track-location={trackLocation}>
+            {p.name}
+          </a>
+        ) : (
+          p.name
+        )}
+      </H>
+    </div>
+    <p class="short">{p.short}</p>
+    {platforms.length > 0 && (
+      <ul class="platforms" aria-label={`Dónde usar ${p.name}`}>
+        {platforms.map((name) => (
+          <li class="mono">{name}</li>
+        ))}
+      </ul>
+    )}
+    {ready ? (
+      <span class="more mono" aria-hidden="true">
+        VER {p.name.toUpperCase()} →
+      </span>
+    ) : (
+      <a
+        class="notify mono"
+        href={buildWhatsAppUrl({ intent: 'producto', topic: `${p.name}: avísenme cuando salga` })}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-track="cta_whatsapp_click"
+        data-track-location={`${trackLocation}_${product.id}`}
+      >
+        AVÍSAME CUANDO SALGA ↗
+      </a>
+    )}
+  </div>
+</article>
+
+<style>
+  .product-card {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    transition:
+      border-color 0.2s ease,
+      transform 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .product-card:not(.soon):hover,
+  .product-card:not(.soon):focus-within {
+    transform: translateY(-3px);
+    border-color: var(--color-cyan-a42);
+    background: var(--color-surface-raised);
+  }
+
+  .product-card:not(.soon):has(.name a:focus-visible) {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 4px;
+  }
+
+  .media {
+    overflow: hidden;
+    border-bottom: 1px solid var(--color-border);
+    aspect-ratio: 16 / 10;
+    color: var(--color-text);
+    background: var(--color-surface-strong);
+  }
+
+  .media :global(img),
+  .media svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s ease;
+  }
+
+  .product-card:not(.soon):hover .media :global(img) {
+    transform: scale(1.03);
+  }
+
+  .arc {
+    stroke: var(--color-cyan);
+  }
+
+  .soon-text {
+    font-family: var(--font-mono);
+  }
+
+  .body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: var(--space-6);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin: 0 0 var(--space-4);
+    color: var(--color-muted);
+    text-transform: uppercase;
+  }
+
+  .meta > span {
+    min-width: 0;
+  }
+
+  .status {
+    padding: 2px 8px;
+    border: 1px solid var(--color-cyan-a42);
+    border-radius: var(--radius-full);
+    color: var(--color-cyan);
+  }
+
+  .status.beta,
+  .status.pronto {
+    border-color: var(--color-violet-soft);
+    color: var(--color-violet-pale);
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+
+  .title-row :global(.logo) {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 auto;
+    border-radius: 22%;
+  }
+
+  .name {
+    margin: 0;
+    font-size: var(--text-h3);
+    line-height: 1.15;
+  }
+
+  /* Toda la tarjeta es clicable a través del enlace del nombre. */
+  .name a::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  .name a:focus-visible {
+    outline: none;
+  }
+
+  .short {
+    margin: 0 0 var(--space-4);
+    color: var(--color-text-dim);
+    font-size: var(--text-sm);
+    line-height: 1.7;
+  }
+
+  .platforms {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-5);
+    padding: 0;
+    list-style: none;
+  }
+
+  .platforms li {
+    padding: 3px 9px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    color: var(--color-text-soft);
+    background: var(--color-fill-faint);
+    text-transform: uppercase;
+  }
+
+  .more,
+  .notify {
+    margin-top: auto;
+    color: var(--color-cyan);
+  }
+
+  .notify {
+    align-self: flex-start;
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+  }
+
+  .notify:hover,
+  .notify:focus-visible {
+    color: var(--color-cyan-bright);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .product-card:hover,
+    .product-card:focus-within,
+    .product-card:hover .media :global(img) {
+      transform: none;
+    }
+  }
+</style>

@@ -1,6 +1,6 @@
 # CLAUDE.md — Xapiensys (xapiensys.com)
 
-Sitio corporativo de **Xapiensys**: agencia de ingeniería de software, desarrollo web, automatización e IA para PyMEs y empresas en Perú y Latinoamérica. El sitio es a la vez **canal de ventas** y **demo en vivo** de lo que vendemos. Si algo no ayuda a captar, medir o convertir un lead, no es prioridad.
+Sitio corporativo de **Xapiensys**: marca peruana de software. Primero, **productos propios** (apps listas para usar: Casero, Dharma, Koti y los que vengan, en `src/content/productos/`); después, **desarrollo a medida** (sistemas, webs, chatbots con IA y automatización) para PyMEs y empresas en Perú y Latinoamérica. La portada y el menú van con productos primero. El sitio es a la vez **canal de ventas** y **demo en vivo** de lo que vendemos. Si algo no ayuda a captar, medir o convertir un lead, no es prioridad.
 
 Lee antes de cualquier tarea:
 - `docs/ARCHITECTURE.md` — arquitectura completa (stack, rutas, backend, datos, SEO, rendimiento).

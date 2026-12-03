@@ -157,6 +157,9 @@ Objetivo: páginas que rankean para búsquedas de compra.
 - [x] Casero publicado (2026-12-03) en https://casero-xapiensys.vercel.app (Vercel, equipo `xapiensys`, proyecto `casero-xapiensys`); la ficha ya apunta ahí.
 - [ ] 🧑 (Opcional) Dominio propio `casero.xapiensys.com` para Casero, recomendado antes de Play Store.
 - [ ] 🧑 Casero en Play Store: cuenta de desarrollador, Bubblewrap, `assetlinks.json` y ficha (íconos y capturas en `Desktop/Casero/store/`).
+- [x] Reestructura a **marca de productos** (2026-12-03): portada con productos primero (hero nuevo + catálogo justo después), servicios reencuadrados como «A medida», menú con Productos primero (Simulador al footer), footer con columna de productos, `/empresa`, tagline/description de marca y prompt de Tommy con el catálogo. `/productos` es ahora un catálogo agrupado (Para tu negocio · Para ti · Para empresas · Próximamente) y cada producto tiene su página `/productos/<id>` con `SoftwareApplication` y OG propia.
+- [ ] 🧑 Koti: falta qué es, para quién (`category`), enlace o descargas, logo y capturas. Hoy sale como «Próximamente» (`TODO(xapiensys)` en `src/content/productos/koti.md`).
+- [ ] INFA y siguientes: un `.md` por producto en `src/content/productos/` (ver ARCHITECTURE, sección de rutas).
 
 **Verificado:** Lighthouse móvil 100/100/100/100 en `/`, `/diagnostico`, `/cotizar` y una página de proyecto; flujos de diagnóstico, cotizador, chat y contacto en navegador; panel probado contra Postgres (login, bloqueo tras 5 intentos, CSRF, cambio de estado, CSV).
 

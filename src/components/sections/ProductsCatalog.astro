@@ -1,0 +1,196 @@
+---
+/**
+ * Catálogo de productos propios. En la portada va en una sola grilla (`grouped={false}`);
+ * en /productos se agrupa por categoría y los «Próximamente» van al final.
+ */
+import SectionLabel from '../ui/SectionLabel.astro';
+import ProductCard from '../ui/ProductCard.astro';
+import Button from '../ui/Button.astro';
+import { getProducts, productCategories, type Product } from '@/lib/productos';
+
+interface Props {
+  index: string;
+  label?: string;
+  title?: string;
+  titleAccent?: string;
+  intro?: string;
+  grouped?: boolean;
+  /** Enlace «Ver todos los productos» (portada). */
+  showAllLink?: boolean;
+  trackLocation: string;
+  id?: string;
+}
+
+const {
+  index,
+  label = 'PRODUCTOS XAPIENSYS',
+  title = 'Apps propias,',
+  titleAccent = 'listas para usar.',
+  intro = 'Software que diseñamos, construimos y mantenemos nosotros. Lo abres en tu celular o en tu PC y empiezas hoy.',
+  grouped = false,
+  showAllLink = false,
+  trackLocation,
+  id,
+} = Astro.props;
+
+const products = await getProducts();
+const soon = products.filter((p) => p.data.status === 'pronto');
+const groups: { id: string; label: string; intro: string; items: Product[] }[] = grouped
+  ? [
+      ...productCategories.map((c) => ({
+        id: c.id,
+        label: c.label,
+        intro: c.intro,
+        items: products.filter((p) => p.data.status !== 'pronto' && p.data.category === c.id),
+      })),
+      {
+        id: 'pronto',
+        label: 'Próximamente',
+        intro: 'Lo que estamos terminando de construir.',
+        items: soon,
+      },
+    ].filter((g) => g.items.length > 0)
+  : [{ id: 'todos', label: '', intro: '', items: products }];
+const titleId = `catalog-${trackLocation}-title`;
+---
+
+<section class="section-shell section-pad catalog" id={id} aria-labelledby={titleId}>
+  <div class="section-heading">
+    <div>
+      <SectionLabel index={index}>{label}</SectionLabel>
+      <h2 id={titleId}>
+        {title}
+        <br />
+        <span class="accent-cyan">{titleAccent}</span>
+      </h2>
+    </div>
+    <p class="section-intro">{intro}</p>
+  </div>
+
+  <div class="groups">
+    {groups.map((g) => (
+      <div class:list={['group', `span-${Math.min(g.items.length, 3)}`]}>
+        {g.label && (
+          <div class="group-head">
+            <h3 id={`group-${g.id}`} class="mono">
+              {g.label}
+            </h3>
+            <p>{g.intro}</p>
+          </div>
+        )}
+        <div class="grid">
+          {g.items.map((product) => (
+            <ProductCard
+              product={product}
+              headingLevel={g.label ? 'h4' : 'h3'}
+              trackLocation={trackLocation}
+            />
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+
+  {showAllLink && (
+    <div class="all">
+      <Button
+        href="/productos"
+        variant="secondary"
+        icon="arrow-right"
+        track="product_click"
+        trackLocation={`${trackLocation}_ver_todos`}
+      >
+        Ver todos los productos
+      </Button>
+    </div>
+  )}
+</section>
+
+<style>
+  /*
+   * Cada grupo ocupa tantas columnas como productos tiene (hasta 3): con pocos productos los
+   * grupos comparten fila; cuando un grupo crece, toma el ancho completo.
+   */
+  .groups {
+    display: grid;
+    gap: var(--space-12) var(--space-5);
+  }
+
+  .group {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-width: 0;
+  }
+
+  .group-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-4);
+    margin-bottom: var(--space-5);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .group-head h3 {
+    margin: 0;
+    color: var(--color-cyan);
+    text-transform: uppercase;
+  }
+
+  .group-head p {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  .grid {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .all {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--space-8);
+  }
+
+  @media (min-width: 700px) {
+    .groups {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .span-2,
+    .span-3 {
+      grid-column: 1 / -1;
+    }
+
+    .span-2 .grid,
+    .span-3 .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1000px) {
+    .groups {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    /* Cabeceras y tarjetas alineadas entre grupos vecinos. */
+    @supports (grid-template-rows: subgrid) {
+      .group {
+        grid-row: span 2;
+        grid-template-rows: subgrid;
+        row-gap: 0;
+      }
+    }
+
+    .span-2 {
+      grid-column: span 2;
+    }
+
+    .span-3 .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

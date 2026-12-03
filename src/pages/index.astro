@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Hero from '@/components/sections/Hero.astro';
 import TechProof from '@/components/sections/TechProof.astro';
+import ProductsCatalog from '@/components/sections/ProductsCatalog.astro';
 import ServicesGrid from '@/components/sections/ServicesGrid.astro';
 import ValueMatrix from '@/components/sections/ValueMatrix.astro';
 import ChatSection from '@/components/sections/ChatSection.astro';
@@ -16,21 +17,28 @@ import FinalCTA from '@/components/sections/FinalCTA.astro';
 ---
 
 <BaseLayout
-  title="Xapiensys | Web, Automatización e IA para Empresas"
-  description="Xapiensys crea páginas web rápidas, chatbots con IA y automatización de procesos para empresas en Lima, Perú y Latinoamérica. Cotiza en 1 minuto."
+  title="Xapiensys | Apps, sistemas y software a medida en Perú"
+  description="Xapiensys crea software: apps propias listas para usar y sistemas, webs, chatbots con IA y automatizaciones a medida para empresas en Perú y LATAM."
   path="/"
 >
   <Hero />
+  <ProductsCatalog index="01" id="productos" showAllLink trackLocation="home_productos" />
   <TechProof />
-  <ServicesGrid index="01" />
-  <ValueMatrix />
-  <ChatSection index="03" />
-  <SimulatorTeaser index="04" />
-  <SectorsGrid index="05" />
-  <DemoShowcase index="06" />
-  <ProcessSteps index="07" />
-  <PricingHint index="08" />
-  <Coverage index="09" />
-  <FAQ page="home" index="10" />
-  <FinalCTA index="11" />
+  <ServicesGrid
+    index="02"
+    label="A MEDIDA"
+    title="¿Necesitas algo propio?"
+    titleAccent="Lo construimos."
+    intro="Con la misma ingeniería de nuestras apps hacemos sistemas, webs, tiendas, chatbots con IA y automatizaciones para tu empresa."
+  />
+  <ValueMatrix index="03" />
+  <ChatSection index="04" />
+  <SimulatorTeaser index="05" />
+  <SectorsGrid index="06" />
+  <DemoShowcase index="07" />
+  <ProcessSteps index="08" />
+  <PricingHint index="09" />
+  <Coverage index="10" />
+  <FAQ page="home" index="11" />
+  <FinalCTA index="12" />
 </BaseLayout>

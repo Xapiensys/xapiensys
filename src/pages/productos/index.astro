@@ -1,20 +1,22 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/sections/PageHero.astro';
-import ProductShowcase from '@/components/sections/ProductShowcase.astro';
+import ProductsCatalog from '@/components/sections/ProductsCatalog.astro';
 import FinalCTA from '@/components/sections/FinalCTA.astro';
 import Button from '@/components/ui/Button.astro';
 import { ogPath } from '@/lib/ogPages';
+import { getProducts, getReadyProducts } from '@/lib/productos';
 
-const productos = (await getCollection('productos')).sort((a, b) => a.data.order - b.data.order);
-const first = productos[0];
-const pad = (n: number) => String(n).padStart(2, '0');
+const [products, ready] = await Promise.all([getProducts(), getReadyProducts()]);
+const lead = ready[0];
+const names = ready.map((p) => p.data.name);
+const namesText =
+  names.length > 1 ? `${names.slice(0, -1).join(', ')} y ${names.at(-1)}` : (names[0] ?? '');
 ---
 
 <BaseLayout
-  title="Productos: Dharma y Casero | Xapiensys"
-  description="Software propio de Xapiensys: Dharma (diario, notas, finanzas y estudio) y Casero (cuartos en alquiler, luz, agua y recibos por WhatsApp)."
+  title="Productos Xapiensys: apps para tu negocio y para ti"
+  description={`Apps propias de Xapiensys: ${namesText} y más en camino. Úsalas en tu celular o en tu PC.`}
   path="/productos"
   ogImage={ogPath('productos')}
   breadcrumbs={[
@@ -24,31 +26,45 @@ const pad = (n: number) => String(n).padStart(2, '0');
 >
   <PageHero
     label="PRODUCTOS"
-    title="Productos de Xapiensys"
-    lede="Además de construir para nuestros clientes, creamos software propio: Dharma para ordenar tu mente y Casero para cobrar tus cuartos en alquiler. Úsalos en tu PC, en tu celular o desde el navegador."
+    title="Software propio, listo para usar"
+    lede={`En Xapiensys no solo construimos para clientes: creamos y mantenemos nuestras propias apps. Hoy tienes ${products.length} en el catálogo, agrupadas según para quién son. Elige una y empieza en minutos.`}
     ctas={false}
-    image={first ? { src: first.data.cover, alt: first.data.coverAlt } : undefined}
+    image={lead ? { src: lead.data.cover, alt: lead.data.coverAlt } : undefined}
   >
-    {productos.length > 0 && (
-      <div class="hero-actions">
-        {productos.map((product, i) => (
-          <Button
-            href={`#${product.id}`}
-            icon="arrow-down"
-            variant={i === 0 ? 'primary' : 'secondary'}
-          >
-            Ver {product.data.name}
-          </Button>
-        ))}
-      </div>
-    )}
+    <div class="hero-actions">
+      <Button
+        href="#catalogo"
+        icon="arrow-down"
+        track="product_click"
+        trackLocation="productos_hero"
+      >
+        Ver el catálogo
+      </Button>
+      <Button
+        href="/servicios/sistemas-a-medida"
+        variant="secondary"
+        icon="arrow-right"
+        track="service_click"
+        trackLocation="productos_hero_a_medida"
+      >
+        ¿Necesitas un sistema propio?
+      </Button>
+    </div>
   </PageHero>
 
-  {productos.map((product, i) => (
-    <ProductShowcase product={product} index={pad(i + 1)} />
-  ))}
+  <div id="catalogo">
+    <ProductsCatalog
+      index="01"
+      label="CATÁLOGO"
+      title="Elige según"
+      titleAccent="lo que necesitas."
+      intro="Cada producto tiene su página con capturas, para qué sirve y cómo instalarlo en tu celular o en tu PC."
+      grouped
+      trackLocation="productos_catalogo"
+    />
+  </div>
 
-  <FinalCTA index={pad(productos.length + 1)} />
+  <FinalCTA index="02" waIntent="sistema" />
 </BaseLayout>
 
 <style>
@@ -57,5 +73,9 @@ const pad = (n: number) => String(n).padStart(2, '0');
     flex-wrap: wrap;
     gap: var(--space-3);
     margin-top: var(--space-8);
+  }
+
+  #catalogo {
+    scroll-margin-top: 80px;
   }
 </style>

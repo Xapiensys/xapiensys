@@ -3,9 +3,11 @@ import { getCollection } from 'astro:content';
 import { site } from '@/lib/site';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import Logo from './Logo.astro';
+import { getReadyProducts } from '@/lib/productos';
 
 const servicios = (await getCollection('servicios')).sort((a, b) => a.data.order - b.data.order);
 const soluciones = (await getCollection('soluciones')).sort((a, b) => a.data.order - b.data.order);
+const productos = await getReadyProducts();
 const year = new Date().getFullYear();
 ---
 
@@ -28,8 +30,21 @@ const year = new Date().getFullYear();
         <a href={`mailto:${site.email}`}>{site.email}</a>
       </address>
     </div>
-    <nav aria-label="Servicios">
-      <p class="footer-title mono">SERVICIOS</p>
+    <nav aria-label="Productos">
+      <p class="footer-title mono">PRODUCTOS</p>
+      <ul>
+        {productos.map((p) => (
+          <li>
+            <a href={`/productos/${p.id}`}>{p.data.name}</a>
+          </li>
+        ))}
+        <li>
+          <a href="/productos">Todos los productos</a>
+        </li>
+      </ul>
+    </nav>
+    <nav aria-label="Servicios a medida">
+      <p class="footer-title mono">A MEDIDA</p>
       <ul>
         {servicios.map((s) => (
           <li>
@@ -55,10 +70,10 @@ const year = new Date().getFullYear();
           <a href="/proyectos">Proyectos</a>
         </li>
         <li>
-          <a href="/productos">Productos</a>
+          <a href="/empresa">Empresa</a>
         </li>
         <li>
-          <a href="/empresa">Empresa</a>
+          <a href="/simulador">Simulador web</a>
         </li>
         <li>
           <a href="/cotizar">Cotizar</a>
@@ -178,7 +193,7 @@ const year = new Date().getFullYear();
 
   @media (min-width: 900px) {
     .footer-main {
-      grid-template-columns: 1.6fr repeat(3, minmax(0, 1fr));
+      grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr));
       padding-block: 56px 40px;
     }
 

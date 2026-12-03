@@ -8,14 +8,18 @@ interface Props {
   index?: string;
   /** Limita a estos servicios (ids). */
   only?: string[] | undefined;
+  label?: string;
   title?: string;
+  titleAccent?: string;
   intro?: string;
 }
 
 const {
   index = '01',
   only,
+  label = 'QUÉ CONSTRUIMOS',
   title = 'Tecnología útil.',
+  titleAccent = 'Resultados que importan.',
   intro = 'Soluciones digitales pensadas para reducir fricción y apoyar el crecimiento de tu empresa.',
 } = Astro.props;
 
@@ -27,11 +31,11 @@ const servicios = (await getCollection('servicios'))
 <section class="section-shell section-pad" id="servicios" aria-labelledby="services-title">
   <div class="section-heading">
     <div>
-      <SectionLabel index={index}>QUÉ CONSTRUIMOS</SectionLabel>
+      <SectionLabel index={index}>{label}</SectionLabel>
       <h2 id="services-title">
         {title}
         <br />
-        <span class="accent-cyan">Resultados que importan.</span>
+        <span class="accent-cyan">{titleAccent}</span>
       </h2>
     </div>
     <p class="section-intro">{intro}</p>

@@ -92,45 +92,82 @@ const faq = defineCollection({
   }),
 });
 
-/** Productos propios de Xapiensys que se pueden descargar o usar (página /productos). */
+/**
+ * Productos propios de Xapiensys: catálogo en /productos y una página por producto
+ * (/productos/<id>) con sus descargas. Un producto `pronto` solo aparece como tarjeta
+ * «Próximamente» y no tiene página.
+ */
 const productos = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/productos' }),
   schema: ({ image }) =>
-    z.object({
-      name: z.string(),
-      order: z.number(),
-      /** Titular corto del producto (h2 de su ficha). */
-      tagline: z.string(),
-      taglineAccent: z.string(),
-      summary: z.string(),
-      features: z.array(z.string()).min(2),
-      logo: image(),
-      cover: image(),
-      coverAlt: z.string().min(5),
-      /** Versión publicada: respaldo si `versionFeed` no responde. */
-      version: z.string().regex(/^\d+(\.\d+){1,3}$/),
-      /** JSON público con `{ "version": "x.y.z" }`: la ficha muestra la versión al día sin redesplegar. */
-      versionFeed: z.url().optional(),
-      platforms: z
-        .array(
-          z.object({
-            id: z.enum(['windows', 'android', 'web']),
-            name: z.string(),
-            /** `{version}` se reemplaza por la versión publicada. */
-            detail: z.string(),
-            specs: z.array(z.string()),
-            cta: z.string(),
-            url: z.url(),
-            /** Enlace con `{version}`: se arma con la versión del feed (si el archivo existe). */
-            urlTemplate: z.string().includes('{version}').optional(),
-            kind: z.enum(['download', 'open']),
-            helpTitle: z.string(),
-            /** Pasos; `**texto**` se muestra en negrita. */
-            steps: z.array(z.string()).min(1),
-          }),
-        )
-        .min(1),
-    }),
+    z
+      .object({
+        name: z.string(),
+        order: z.number(),
+        status: z.enum(['disponible', 'beta', 'pronto']),
+        /** Grupo del catálogo (ver `productCategories` en lib/productos.ts). */
+        category: z.enum(['negocio', 'personal', 'empresa']).optional(),
+        /** Para quién es, en una línea (tarjeta del catálogo). */
+        audience: z.string().optional(),
+        /** Qué resuelve, en una o dos frases (tarjeta del catálogo). */
+        short: z.string().max(160),
+        seoTitle: z.string().max(60).optional(),
+        description: z.string().max(155).optional(),
+        /** Titular corto del producto (h2 de su ficha). */
+        tagline: z.string().optional(),
+        taglineAccent: z.string().optional(),
+        summary: z.string().optional(),
+        features: z.array(z.string()).default([]),
+        logo: image().optional(),
+        cover: image().optional(),
+        coverAlt: z.string().min(5).optional(),
+        /** Versión publicada: respaldo si `versionFeed` no responde. */
+        version: z
+          .string()
+          .regex(/^\d+(\.\d+){1,3}$/)
+          .optional(),
+        /** JSON público con `{ "version": "x.y.z" }`: la ficha muestra la versión al día sin redesplegar. */
+        versionFeed: z.url().optional(),
+        platforms: z
+          .array(
+            z.object({
+              id: z.enum(['windows', 'android', 'web']),
+              name: z.string(),
+              /** `{version}` se reemplaza por la versión publicada. */
+              detail: z.string(),
+              specs: z.array(z.string()),
+              cta: z.string(),
+              url: z.url(),
+              /** Enlace con `{version}`: se arma con la versión del feed (si el archivo existe). */
+              urlTemplate: z.string().includes('{version}').optional(),
+              kind: z.enum(['download', 'open']),
+              helpTitle: z.string(),
+              /** Pasos; `**texto**` se muestra en negrita. */
+              steps: z.array(z.string()).min(1),
+            }),
+          )
+          .default([]),
+      })
+      .refine(
+        (p) =>
+          p.status === 'pronto' ||
+          (p.category &&
+            p.seoTitle &&
+            p.description &&
+            p.tagline &&
+            p.taglineAccent &&
+            p.summary &&
+            p.features.length >= 2 &&
+            p.logo &&
+            p.cover &&
+            p.coverAlt &&
+            p.version &&
+            p.platforms.length >= 1),
+        {
+          message:
+            'Un producto disponible o beta necesita category, seoTitle, description, ficha completa (tagline, summary, features, logo, cover, version) y al menos una plataforma.',
+        },
+      ),
 });
 
 export const collections = { servicios, soluciones, proyectos, faq, productos };

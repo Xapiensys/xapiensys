@@ -22,11 +22,12 @@ interface Props extends SeoProps {
   breadcrumbs?: Crumb[] | undefined;
   service?: SchemaProps['service'];
   creativeWork?: SchemaProps['creativeWork'];
+  software?: SchemaProps['software'];
   waIntent?: WhatsAppIntent;
   waTopic?: string | undefined;
 }
 
-const { breadcrumbs, service, creativeWork, waIntent, waTopic, ...seo } = Astro.props;
+const { breadcrumbs, service, creativeWork, software, waIntent, waTopic, ...seo } = Astro.props;
 const guided = await getGuidedTopics();
 const avatar = await getImage({ src: tommyAvatar, width: 96, height: 96, format: 'webp' });
 ---
@@ -75,6 +76,7 @@ const avatar = await getImage({ src: tommyAvatar, width: 96, height: 96, format:
       breadcrumbs={breadcrumbs}
       service={service}
       creativeWork={creativeWork}
+      software={software}
     />
     <meta name="google-site-verification" content={site.googleSiteVerification} />
     <!-- Navegación sin recarga: la música y Tommy siguen entre páginas. -->

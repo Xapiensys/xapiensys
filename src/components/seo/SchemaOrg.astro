@@ -10,9 +10,21 @@ export type SchemaProps = {
   breadcrumbs?: Crumb[] | undefined;
   service?: { name: string; description: string; priceFrom: number | null } | undefined;
   creativeWork?: { name: string; description: string } | undefined;
+  /** Producto propio. Sin `offers`: no publicamos precio que no esté definido. */
+  software?:
+    | {
+        name: string;
+        description: string;
+        category: string;
+        os: string[];
+        version: string;
+        image?: string | undefined;
+      }
+    | undefined;
 };
 
-const { path, title, description, breadcrumbs, service, creativeWork } = Astro.props as SchemaProps;
+const { path, title, description, breadcrumbs, service, creativeWork, software } =
+  Astro.props as SchemaProps;
 
 const orgId = `${site.url}/#organization`;
 const websiteId = `${site.url}/#website`;
@@ -122,6 +134,22 @@ if (creativeWork) {
     description: creativeWork.description,
     url,
     creator: { '@id': orgId },
+    isPartOf: { '@id': websiteId },
+  });
+}
+
+if (software) {
+  graph.push({
+    '@type': 'SoftwareApplication',
+    '@id': `${url}#app`,
+    name: software.name,
+    description: software.description,
+    applicationCategory: software.category,
+    operatingSystem: software.os.join(', '),
+    softwareVersion: software.version,
+    url,
+    ...(software.image ? { image: absoluteUrl(software.image) } : {}),
+    publisher: { '@id': orgId },
     isPartOf: { '@id': websiteId },
   });
 }
