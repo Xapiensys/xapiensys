@@ -4,13 +4,14 @@ order: 3
 status: disponible
 category: personal
 audience: Para ti, en tu PC y tu celular
-short: Diario, notas, planes, finanzas y estudio en una sola app, con tus datos protegidos por contraseña.
+short: 'Tu día como sistema de juego: rutina, diario, notas, finanzas y estudio en una sola app, con tus datos protegidos.'
 seoTitle: 'Dharma: diario, notas y finanzas en una app | Xapiensys'
 description: Dharma reúne diario, notas, planes, finanzas y estudio en una sola app para Windows y Android, con tus datos protegidos por tu contraseña.
 tagline: Tu mente,
 taglineAccent: en orden.
-summary: Diario, notas, planes, finanzas y estudio en un solo lugar. Los mismos datos en tu PC y en tu celular, protegidos con tu contraseña.
+summary: Tu día como un sistema de juego —rutina, niveles y registro diario— junto a diario, notas, finanzas y estudio. Los mismos datos en tu PC y en tu celular, protegidos con tu contraseña.
 features:
+  - Sistema y niveles
   - Diario
   - Notas
   - Planes
@@ -19,17 +20,17 @@ features:
   - Se actualiza solo
 logo: ../../assets/productos/dharma/logo.png
 cover: ../../assets/productos/dharma/hero.webp
-coverAlt: Ondas de luz verde, cian y violeta junto a la rueda del dharma, símbolo de la app Dharma
-version: 3.8.1
-versionFeed: https://du19nanpe88z3vjj.public.blob.vercel-storage.com/actualizaciones/latest.json
+coverAlt: Ondas de luz carmesí sobre negro junto al timón, símbolo de la app Dharma
+version: 3.11.1
+versionFeed: https://dharma-gamma-seven.vercel.app/actualizaciones/latest.json
 platforms:
   - id: windows
     name: Windows
     detail: Dharma Invictus {version}
     specs: ['.exe portable', '162 MB', 'Windows 10 / 11', 'Se actualiza solo']
     cta: Descargar para PC
-    url: https://du19nanpe88z3vjj.public.blob.vercel-storage.com/descargas/Dharma-PC-3.8.1.exe?download=1
-    urlTemplate: https://du19nanpe88z3vjj.public.blob.vercel-storage.com/descargas/Dharma-PC-{version}.exe?download=1
+    url: https://github.com/Xapiensys/dharma/releases/latest/download/Dharma-PC.exe
+    urlTemplate: https://github.com/Xapiensys/dharma/releases/download/v{version}/Dharma-PC-{version}.exe
     kind: download
     helpTitle: Cómo abrirla
     steps:
@@ -41,7 +42,7 @@ platforms:
     detail: Dharma Invictus {version} · app 1.0.0
     specs: ['APK', '2,6 MB', 'Android 7+', 'Se actualiza sola']
     cta: Descargar APK
-    url: https://du19nanpe88z3vjj.public.blob.vercel-storage.com/descargas/Dharma-1.0.0.apk?download=1
+    url: https://github.com/Xapiensys/dharma/releases/latest/download/Dharma-Android.apk
     kind: download
     helpTitle: Cómo instalarla
     steps:
