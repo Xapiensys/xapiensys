@@ -1,29 +1,9 @@
 ---
 import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
 import Button from '../ui/Button.astro';
-import Icon from '../ui/Icon.astro';
 import SectionLabel from '../ui/SectionLabel.astro';
 import poster from '@/assets/marca/x-poster.webp';
 import heroBg from '@/assets/marca/hero-bg.webp';
-import { getReadyProducts } from '@/lib/productos';
-
-// Datos reales tomados del contenido (nada de cifras escritas a mano).
-const servicios = (await getCollection('servicios')).sort((a, b) => a.data.order - b.data.order);
-const demos = (await getCollection('proyectos')).filter((p) => p.data.status === 'publicada');
-const productos = await getReadyProducts();
-const productNames = productos.map((p) => p.data.name);
-const productsText =
-  productNames.length > 1
-    ? `${productNames.slice(0, -1).join(', ')} y ${productNames.at(-1)}`
-    : (productNames[0] ?? 'nuestras apps');
-
-const facts = [
-  { value: String(productos.length), label: 'Apps propias en uso' },
-  { value: String(servicios.length), label: 'Servicios a medida' },
-  { value: String(demos.length), label: 'Demos navegables' },
-  { value: 'Lima · LATAM', label: 'Equipo remoto' },
-];
 ---
 
 <section class="hero" id="inicio" aria-labelledby="hero-title" data-scene-anchor>
@@ -41,60 +21,29 @@ const facts = [
 
   <div class="hero-main section-shell">
     <div class="hero-copy">
-      <SectionLabel dot>SOFTWARE PROPIO · LIMA / LATAM</SectionLabel>
-      <h1 id="hero-title">Apps propias y sistemas a medida para tu negocio</h1>
+      <SectionLabel dot>INTELIGENCIA · EVOLUCIÓN · SISTEMAS</SectionLabel>
+      <h1 id="hero-title">Software que evoluciona negocios.</h1>
       <p class="hero-lede">
-        Xapiensys crea software. Tenemos apps listas para usar, como {productsText}, y construimos
-        sistemas, webs, chatbots con IA y automatizaciones a la medida de tu empresa.
+        Desarrollamos productos digitales, sistemas a medida e inteligencia artificial para
+        empresas.
       </p>
       <div class="hero-actions">
-        <Button href="#productos" icon="arrow-down" track="product_click" trackLocation="hero">
-          Ver productos
+        <Button href="/productos" icon="arrow-up-right" track="product_click" trackLocation="hero">
+          Explorar productos
         </Button>
         <Button
-          href="#cotizador"
+          href="/cotizar"
           variant="secondary"
-          icon="arrow-down"
+          icon="arrow-up-right"
           track="cta_quote_click"
           trackLocation="hero"
         >
-          Cotizar un proyecto a medida
-        </Button>
-        <Button
-          href="#demo"
-          variant="secondary"
-          icon="arrow-up-right"
-          class="hero-ai"
-          data-open-assistant="hero"
-        >
-          <span class="hero-ai-dot" aria-hidden="true"></span>
-          Habla con Tommy (IA)
+          Iniciar un proyecto
         </Button>
       </div>
-      <ul class="hero-trust" aria-label="Cómo trabajamos">
-        <li>
-          <a href="/productos" data-track="product_click" data-track-location="hero_trust">
-            Apps que ya puedes usar
-          </a>
-        </li>
-        <li>Propuesta por escrito</li>
-        <li>
-          <a href="/proyectos" data-track="cta_demo_click" data-track-location="hero">
-            Demos que puedes probar
-          </a>
-        </li>
-      </ul>
-      <p class="hero-diag">
-        ¿No sabes por dónde empezar?
-        <a href="/diagnostico" data-track="cta_diagnostic_click" data-track-location="hero">
-          Pide tu Diagnóstico Digital Gratuito de 15 minutos →
-        </a>
-      </p>
     </div>
 
     <div class="hero-visual" id="hero-stage" aria-hidden="true">
-      <div class="hero-orbit orbit-a"></div>
-      <div class="hero-orbit orbit-b"></div>
       <Image
         class="hero-poster"
         src={poster}
@@ -105,37 +54,7 @@ const facts = [
         decoding="async"
       />
       <canvas id="hero3d"></canvas>
-      <span class="float f1">
-        <i></i>Apps propias
-      </span>
-      <span class="float f2">
-        <i></i>Sistemas a medida
-      </span>
-      <span class="float f3">
-        <i></i>IA y automatización
-      </span>
     </div>
-  </div>
-
-  <div class="hero-strip section-shell">
-    <ul class="strip-services" aria-label="Servicios a medida">
-      {servicios.map((s) => (
-        <li>
-          <a href={`/servicios/${s.id}`} data-track="service_click" data-track-location="hero">
-            <Icon name={s.data.icon} size={22} />
-            <span>{s.data.title}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
-    <dl class="strip-facts">
-      {facts.map((f) => (
-        <div>
-          <dt>{f.label}</dt>
-          <dd>{f.value}</dd>
-        </div>
-      ))}
-    </dl>
   </div>
 </section>
 

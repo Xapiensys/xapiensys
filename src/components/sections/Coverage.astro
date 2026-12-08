@@ -9,7 +9,12 @@ const { index = '08' } = Astro.props;
 ---
 
 <section class="section-shell section-pad coverage" id="cobertura" aria-labelledby="coverage-title">
-  <div class="visual">
+  <div
+    class="visual"
+    tabindex="0"
+    role="img"
+    aria-label="Globo interactivo con foco en Perú y conexión desde Lima. Usa las flechas o arrastra para girar."
+  >
     <ProjectImage
       src={globe}
       alt="Globo holográfico centrado en Sudamérica con Lima, Perú, conectada a ciudades de Latinoamérica"
@@ -28,14 +33,15 @@ const { index = '08' } = Astro.props;
     <span class="mono">LIMA / PERÚ</span>
   </div>
   <div>
-    <SectionLabel index={index}>COBERTURA</SectionLabel>
+    <SectionLabel index={index}>NUESTRO LUGAR EN EL MUNDO</SectionLabel>
     <h2 id="coverage-title" class="display-h2">
-      Cerca para empezar.
+      Desde Perú.
       <br />
-      <span class="accent-cyan">Listos para conectar.</span>
+      <span class="accent-cyan">Sin fronteras.</span>
     </h2>
     <p class="copy">
-      Con base en Lima, trabajamos de forma remota con empresas en todo el Perú y Latinoamérica.
+      Construimos tecnología para un mundo conectado. Con base en Lima, trabajamos de forma remota
+      con empresas en Perú y Latinoamérica.
     </p>
     <ul>
       <li>
@@ -54,6 +60,42 @@ const { index = '08' } = Astro.props;
   </div>
 </section>
 
+<script>
+  const setupGlobe = () => {
+    document
+      .querySelectorAll<HTMLElement>('.coverage .visual:not([data-globe-ready])')
+      .forEach((globe) => {
+        globe.dataset.globeReady = 'true';
+        let startX = 0;
+        let startY = 0;
+        let rotation = 0;
+        let tilt = 0;
+        globe.addEventListener('pointerdown', (event) => {
+          startX = event.clientX;
+          startY = event.clientY;
+          globe.setPointerCapture(event.pointerId);
+        });
+        globe.addEventListener('pointermove', (event) => {
+          if (!globe.hasPointerCapture(event.pointerId)) return;
+          rotation += (event.clientX - startX) * 0.22;
+          tilt = Math.max(-14, Math.min(14, tilt + (event.clientY - startY) * 0.12));
+          startX = event.clientX;
+          startY = event.clientY;
+          globe.style.setProperty('--globe-y', `${rotation}deg`);
+          globe.style.setProperty('--globe-x', `${tilt}deg`);
+        });
+        globe.addEventListener('keydown', (event) => {
+          if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+          event.preventDefault();
+          rotation += event.key === 'ArrowRight' ? 12 : -12;
+          globe.style.setProperty('--globe-y', `${rotation}deg`);
+        });
+      });
+  };
+  setupGlobe();
+  document.addEventListener('astro:page-load', setupGlobe);
+</script>
+
 <style>
   .coverage {
     display: grid;
@@ -65,25 +107,55 @@ const { index = '08' } = Astro.props;
     position: relative;
     display: grid;
     width: 100%;
-    aspect-ratio: 16 / 10;
+    max-width: 520px;
+    aspect-ratio: 1;
     place-items: center;
     justify-self: center;
+    perspective: 1000px;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+
+  .visual:active {
+    cursor: grabbing;
+  }
+
+  .visual::before {
+    position: absolute;
+    z-index: 1;
+    inset: 1%;
+    border: 1px solid rgb(0 221 235 / 0.3);
+    border-radius: 50%;
+    box-shadow:
+      0 0 55px rgb(0 140 210 / 0.12),
+      inset -18px -12px 45px rgb(0 0 0 / 0.7);
+    content: '';
+    pointer-events: none;
   }
 
   .visual :global(.globe) {
     position: absolute;
-    inset: 0;
+    inset: 2%;
     width: 100%;
     height: 100%;
-    border: 1px solid var(--color-border);
+    overflow: hidden;
+    border-radius: 50%;
+    transform: rotateX(var(--globe-x, 0deg)) rotateY(var(--globe-y, 0deg));
+    transition: transform 0.12s ease-out;
+    will-change: transform;
     object-fit: cover;
+    object-position: center;
+    user-select: none;
+    -webkit-user-drag: none;
   }
 
   svg {
     display: block;
     width: 100%;
     height: 100%;
-    opacity: 0;
+    position: absolute;
+    z-index: 2;
+    opacity: 0.55;
     fill: none;
     stroke: var(--color-cyan-a25);
     stroke-width: 1;
@@ -100,6 +172,7 @@ const { index = '08' } = Astro.props;
 
   .visual > span {
     position: absolute;
+    z-index: 3;
     right: 3%;
     bottom: 8%;
     color: var(--color-text-soft);

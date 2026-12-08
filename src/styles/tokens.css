@@ -3,21 +3,21 @@
   color-scheme: dark;
 
   /* Color base */
-  --color-bg: #0a0a0f;
-  --color-surface: #11111a;
-  --color-surface-raised: #13141e;
-  --color-surface-strong: #1b1b27;
-  --color-cyan: #00f0ff;
-  --color-cyan-bright: #73f7ff;
-  --color-on-cyan: #061014;
-  --color-violet: #7c3aed;
+  --color-bg: #050608;
+  --color-surface: #0b0d10;
+  --color-surface-raised: #111419;
+  --color-surface-strong: #191d22;
+  --color-cyan: #00ddeb;
+  --color-cyan-bright: #67eff5;
+  --color-on-cyan: #050608;
+  --color-violet: #8c73d9;
   --color-violet-soft: #a78bfa;
   --color-violet-pale: #c4b5fd;
   --color-violet-ghost: #e2d9ff;
-  --color-text: #e8ecf5;
-  --color-text-soft: #bbc3d1;
-  --color-text-dim: #aeb7c6;
-  --color-muted: #8a94a8;
+  --color-text: #f4f5f7;
+  --color-text-soft: #c7cbd1;
+  --color-text-dim: #9ca2ac;
+  --color-muted: #777e89;
   --color-danger: #ff8a8a;
 
   /* WhatsApp: verde oficial para que el canal de contacto se reconozca al instante. */
@@ -65,26 +65,24 @@
   --color-border-strong: rgb(255 255 255 / 0.14);
   --color-border-cta: rgb(255 255 255 / 0.2);
   --color-fill-faint: rgb(255 255 255 / 0.025);
-  --color-cyan-a06: rgb(0 240 255 / 0.06);
-  --color-cyan-a12: rgb(0 240 255 / 0.12);
-  --color-cyan-a25: rgb(0 240 255 / 0.25);
-  --color-cyan-a42: rgb(0 240 255 / 0.42);
-  --color-violet-a12: rgb(124 58 237 / 0.12);
-  --color-violet-a25: rgb(124 58 237 / 0.25);
-  --color-bg-a50: rgb(10 10 15 / 0.5);
-  --color-bg-a78: rgb(10 10 15 / 0.78);
-  --color-bg-a96: rgb(10 10 15 / 0.96);
-  --color-surface-a90: rgb(17 17 26 / 0.9);
+  --color-cyan-a06: rgb(0 221 235 / 0.06);
+  --color-cyan-a12: rgb(0 221 235 / 0.12);
+  --color-cyan-a25: rgb(0 221 235 / 0.25);
+  --color-cyan-a42: rgb(0 221 235 / 0.42);
+  --color-violet-a12: rgb(167 139 250 / 0.12);
+  --color-violet-a25: rgb(167 139 250 / 0.25);
+  --color-bg-a50: rgb(5 6 8 / 0.5);
+  --color-bg-a78: rgb(5 6 8 / 0.78);
+  --color-bg-a96: rgb(5 6 8 / 0.96);
+  --color-surface-a90: rgb(11 13 16 / 0.9);
 
   /* Glass y brillos */
   --glass-bg: var(--color-surface-a90);
   --glass-border: var(--color-border-strong);
   --glass-blur: blur(16px);
-  --glow-cyan: 0 0 32px rgb(0 240 255 / 0.18);
+  --glow-cyan: 0 0 24px rgb(0 221 235 / 0.12);
   --glow-violet: 0 0 32px rgb(124 58 237 / 0.2);
-  --bg-ambient:
-    radial-gradient(ellipse at 15% 12%, rgb(0 240 255 / 0.055), transparent 33%),
-    radial-gradient(ellipse at 86% 55%, rgb(124 58 237 / 0.055), transparent 34%);
+  --bg-ambient: none;
 
   /* Tipografía */
   --font-heading: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;

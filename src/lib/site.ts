@@ -7,7 +7,7 @@ export const site = {
   legalName: 'Xapiensys', // TODO(xapiensys): razón social y RUC para /privacidad y Schema.
   alternateNames: ['Xapiens', 'Xapiensis', 'Xapiensys Perú'],
   url: 'https://xapiensys.com',
-  tagline: 'Apps propias y software a medida: sistemas, webs, IA y automatización.',
+  tagline: 'Software que evoluciona negocios.',
   description:
     'Xapiensys es una marca peruana de software: crea apps propias listas para usar y desarrolla sistemas, páginas web, chatbots con IA y automatizaciones a medida para empresas de Perú y Latinoamérica.',
   // TODO(xapiensys): reemplazar por el correo de dominio (ej. contacto@xapiensys.com) cuando exista.

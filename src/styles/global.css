@@ -316,33 +316,11 @@ main .card:focus-within .card-media img {
 /* Textos de acento con un brillo que se desplaza lentamente. */
 @supports (background-clip: text) or (-webkit-background-clip: text) {
   .accent-cyan {
-    background: linear-gradient(
-      90deg,
-      var(--color-cyan),
-      var(--color-cyan-bright),
-      var(--color-violet-soft),
-      var(--color-cyan)
-    );
-    background-size: 300% auto;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: accent-flow 9s ease-in-out infinite alternate;
+    color: var(--color-cyan);
   }
 
   .accent-violet {
-    background: linear-gradient(
-      90deg,
-      var(--color-violet-soft),
-      var(--color-violet-pale),
-      var(--color-cyan-bright),
-      var(--color-violet-soft)
-    );
-    background-size: 300% auto;
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    animation: accent-flow 9s ease-in-out infinite alternate;
+    color: var(--color-violet-soft);
   }
 }
 
@@ -359,11 +337,7 @@ main .card {
 main .card::before {
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    320px circle at var(--mx, 50%) var(--my, 0%),
-    rgb(0 240 255 / 0.14),
-    transparent 60%
-  );
+  background: transparent;
   opacity: 0;
   transition: opacity 0.25s ease;
   content: '';
@@ -379,10 +353,57 @@ header nav a[data-active]:not(.button) {
 }
 
 .hero h1 {
-  background: linear-gradient(120deg, #fff 0%, #dff9ff 45%, #b9a4ff 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--color-text);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+
+.hero-bg {
+  opacity: 0.12 !important;
+}
+
+.hero-main {
+  min-height: min(720px, calc(100svh - var(--header-height)));
+}
+
+.hero-visual::before {
+  background: radial-gradient(circle, rgb(0 221 235 / 0.08), transparent 68%);
+}
+
+.button-primary {
+  border-color: var(--color-text);
+  color: #050608;
+  background: var(--color-text);
+}
+
+.button-primary:hover,
+.button-primary:focus-visible {
+  color: #050608;
+  background: #d9dce1;
+}
+
+#main-nav .nav-whatsapp {
+  color: var(--color-text-soft);
+  background: transparent;
+  box-shadow: none;
+}
+
+#main-nav .nav-whatsapp:hover,
+#main-nav .nav-whatsapp:focus-visible {
+  color: var(--color-text);
+  background: transparent;
+}
+
+#main-nav .nav-cta {
+  border-color: rgb(244 245 247 / 0.4);
+  color: var(--color-text);
+}
+
+#main-nav .nav-cta:hover,
+#main-nav .nav-cta:focus-visible {
+  border-color: var(--color-text);
+  color: #050608;
+  background: var(--color-text);
 }
 
 @media (prefers-reduced-motion: reduce) {
