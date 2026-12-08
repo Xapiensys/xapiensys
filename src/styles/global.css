@@ -352,28 +352,25 @@ header nav a[data-active]:not(.button) {
   color: var(--color-cyan);
 }
 
-.hero h1 {
-  color: var(--color-text);
-  background: none;
-  -webkit-text-fill-color: currentColor;
-}
-
-.hero-bg {
-  opacity: 0.12 !important;
-}
-
-.hero-main {
-  min-height: min(720px, calc(100svh - var(--header-height)));
-}
-
-.hero-visual::before {
-  background: radial-gradient(circle, rgb(0 221 235 / 0.08), transparent 68%);
-}
-
 .button-primary {
   border-color: var(--color-text);
   color: #050608;
   background: var(--color-text);
+}
+
+body[data-home] .promo,
+body[data-home] #main-nav .nav-whatsapp,
+body[data-home] #main-nav .sfx-toggle {
+  display: none;
+}
+
+body[data-home] .cursor-glow {
+  display: none;
+}
+
+html.js body[data-home]:not([data-show-home-docks]) :is(.wa-dock, .dock-launcher, .dock-panel),
+body[data-home] .scroll-progress {
+  display: none;
 }
 
 .button-primary:hover,

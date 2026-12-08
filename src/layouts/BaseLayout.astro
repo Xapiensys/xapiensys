@@ -82,7 +82,7 @@ const avatar = await getImage({ src: tommyAvatar, width: 96, height: 96, format:
     <!-- Navegación sin recarga: la música y Tommy siguen entre páginas. -->
     <ClientRouter fallback="swap" />
   </head>
-  <body>
+  <body data-home={Astro.url.pathname === '/' ? '' : undefined}>
     <IntroLoader />
     <div class="nav-progress" aria-hidden="true" transition:persist="nav-progress"></div>
     <a class="skip-link" href="#contenido">

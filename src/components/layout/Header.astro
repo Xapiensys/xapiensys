@@ -34,7 +34,7 @@ const isActive = (href: string) => current === href || current.startsWith(`${hre
       data-track="cta_quote_click"
       data-track-location="header"
     >
-      Cotizar
+      {current === '/' ? 'Cotizar proyecto' : 'Cotizar'}
     </a>
     <button
       type="button"

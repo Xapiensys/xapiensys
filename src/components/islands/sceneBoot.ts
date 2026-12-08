@@ -41,6 +41,7 @@ function bootHeroModel(signal: AbortSignal): void {
 
 /** Monta la escena de la página actual; `signal` la desmonta al navegar. */
 export function bootScene(signal: AbortSignal): void {
+  if (document.querySelector('[data-evolution-scene]')) return;
   const canvas = document.getElementById('bg');
   if (!(canvas instanceof HTMLCanvasElement)) return;
   const quality = pickQuality();

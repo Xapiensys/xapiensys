@@ -1,0 +1,2 @@
+Earth texture: NASA Blue Marble Next Generation, January base map. Credit: NASA Earth Observatory / NASA Goddard Space Flight Center.
+Country boundary: Natural Earth, via datasets/geo-countries. Public Domain / ODC-PDDL.
