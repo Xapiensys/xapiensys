@@ -34,12 +34,10 @@ const isActive = (href: string) => current === href || current.startsWith(`${hre
       data-track="cta_quote_click"
       data-track-location="header"
     >
-      {current === '/' ? 'Cotizar proyecto' : 'Cotizar'}
-      {current === '/' && (
-        <span class="nav-cta-arrow" aria-hidden="true">
-          ↗
-        </span>
-      )}
+      Cotizar proyecto
+      <span class="nav-cta-arrow" aria-hidden="true">
+        ↗
+      </span>
     </a>
     <button
       type="button"
@@ -172,17 +170,6 @@ const isActive = (href: string) => current === href || current.startsWith(`${hre
     display: inline;
   }
 
-  #main-nav .nav-cta {
-    border: 1px solid var(--color-cyan-a42);
-    color: var(--color-cyan);
-  }
-
-  #main-nav .nav-cta:hover,
-  #main-nav .nav-cta:focus-visible {
-    color: var(--color-on-cyan);
-    background: var(--color-cyan);
-  }
-
   @media (width < 900px) {
     :global(html.js) #main-nav {
       display: none;
@@ -220,30 +207,29 @@ const isActive = (href: string) => current === href || current.startsWith(`${hre
     }
   }
 
-  /* Home: logo en texto, menú centrado y CTA contorneado blanco (como la dirección de arte del
-     hero). Va aquí para ganar especificidad a los estilos con alcance de este componente. */
-  :global(body[data-home] .brand-mark),
-  :global(body[data-home]) #main-nav .nav-whatsapp,
-  :global(body[data-home]) #main-nav .sfx-toggle {
+  /* Dirección de arte común a todo el sitio (la del hero): logo en texto, menú centrado y CTA
+     contorneado blanco. El símbolo del logo se oculta en la cabecera; sigue en el footer y el favicon. */
+  .site-header :global(.brand-mark) {
     display: none;
   }
 
-  :global(body[data-home] .site-header .brand) {
+  .site-header :global(.brand) {
     font-size: 17px;
     font-weight: 500;
     letter-spacing: 0.42em;
   }
 
-  :global(body[data-home]) #main-nav .nav-cta {
+  #main-nav .nav-cta {
     gap: 12px;
-    border: 1px solid rgb(244 245 247 / 0.5);
+    border: 1px solid color-mix(in srgb, var(--color-text) 50%, transparent);
     border-radius: 6px;
     color: var(--color-text);
     background: transparent;
   }
 
-  :global(body[data-home]) #main-nav .nav-cta:hover,
-  :global(body[data-home]) #main-nav .nav-cta:focus-visible {
+  #main-nav .nav-cta:hover,
+  #main-nav .nav-cta:focus-visible,
+  #main-nav .nav-cta[aria-current='page'] {
     border-color: var(--color-text);
     color: var(--color-bg);
     background: var(--color-text);
@@ -255,56 +241,87 @@ const isActive = (href: string) => current === href || current.startsWith(`${hre
   }
 
   @media (min-width: 900px) {
-    :global(body[data-home]) .site-header {
+    .site-header {
       min-height: calc(var(--header-height) + 8px);
       padding-inline: max(var(--page-gutter), calc((100vw - 1440px) / 2));
     }
 
-    :global(body[data-home]) #main-nav {
+    #main-nav {
       flex: 1;
       gap: clamp(4px, 2.4vw, 44px);
     }
 
-    :global(body[data-home]) #main-nav > a:first-child {
+    #main-nav > a:first-child {
       margin-left: auto;
     }
 
-    :global(body[data-home]) #main-nav > a:not(.nav-cta) {
-      color: var(--color-text);
+    #main-nav > a:not(.nav-cta) {
+      color: var(--color-text-soft);
       font-size: 15px;
       font-weight: 400;
     }
 
-    :global(body[data-home]) #main-nav > a:not(.nav-cta):hover,
-    :global(body[data-home]) #main-nav > a:not(.nav-cta):focus-visible {
-      color: var(--color-cyan);
+    #main-nav > a:not(.nav-cta):hover,
+    #main-nav > a:not(.nav-cta):focus-visible,
+    #main-nav > a[aria-current='page']:not(.nav-cta) {
+      color: var(--color-text);
     }
 
-    :global(body[data-home]) #main-nav .nav-cta {
+    #main-nav > a[aria-current='page']:not(.nav-cta) {
+      text-decoration: underline;
+      text-decoration-color: var(--color-cyan);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 8px;
+    }
+
+    /* WhatsApp sigue a un clic en el botón flotante; en el menú de escritorio solo resta foco. */
+    #main-nav .nav-whatsapp {
+      display: none;
+    }
+
+    #main-nav .nav-cta {
       min-height: 46px;
       margin-left: auto;
       padding-inline: 20px;
       font-size: 15px;
       font-weight: 500;
     }
+
+    .sfx-toggle {
+      width: 34px;
+      height: 34px;
+      margin-left: -12px;
+      border-color: transparent;
+    }
+  }
+
+  /* Home: sin WhatsApp ni sonido en la cabecera (el hero va limpio). */
+  :global(body[data-home]) #main-nav .nav-whatsapp,
+  :global(body[data-home]) #main-nav .sfx-toggle {
+    display: none;
+  }
+
+  :global(body[data-home]) #main-nav > a:not(.nav-cta) {
+    color: var(--color-text);
+  }
+
+  :global(body[data-home]) #main-nav > a:not(.nav-cta):hover,
+  :global(body[data-home]) #main-nav > a:not(.nav-cta):focus-visible {
+    color: var(--color-cyan);
   }
 
   /* Escritorio angosto: menú más compacto para que quepan todos los enlaces sin desbordar. */
   @media (min-width: 900px) and (max-width: 1099px) {
-    .site-header {
-      gap: 0 16px;
+    #main-nav {
+      gap: 2px;
     }
 
-    #main-nav > a {
-      padding-inline: 7px;
-    }
-
-    #main-nav .nav-whatsapp {
-      padding-inline: 12px;
+    #main-nav > a:not(.nav-cta) {
+      padding-inline: 8px;
+      font-size: 14px;
     }
 
     #main-nav .nav-cta {
-      margin-left: 6px;
       padding-inline: 14px;
     }
   }

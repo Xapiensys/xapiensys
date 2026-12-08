@@ -16,6 +16,23 @@ const entries = (await getCollection('faq', (e) => e.data.pages.includes(page)))
 const rendered = await Promise.all(
   entries.map(async (e) => ({ e, Content: (await render(e)).Content })),
 );
+
+// FAQPage en JSON-LD: buscadores y asistentes de IA leen las respuestas como texto plano.
+const plain = (md = '') =>
+  md
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/[*_`#>]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+const faqJson = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: entries.map((e) => ({
+    '@type': 'Question',
+    name: e.data.question,
+    acceptedAnswer: { '@type': 'Answer', text: plain(e.body) },
+  })),
+});
 ---
 
 {rendered.length > 0 && (
@@ -30,6 +47,7 @@ const rendered = await Promise.all(
       </p>
     </div>
     <SectionVisual image={sectionVisuals.faq} />
+    <script type="application/ld+json" set:html={faqJson} is:inline />
     <div class="list">
       {rendered.map(({ e, Content }) => (
         <details>

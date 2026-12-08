@@ -50,9 +50,10 @@ const {
     gap: var(--space-3);
     padding: 0 19px;
     border: 1px solid transparent;
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-md);
     font-size: var(--text-sm);
-    font-weight: 700;
+    font-weight: 500;
+    letter-spacing: 0.01em;
     line-height: 1.35;
     transition:
       transform 0.18s ease,
@@ -123,28 +124,30 @@ const {
     }
   }
 
+  /* Misma dirección de arte que el hero: primario blanco sólido, secundario contorneado. */
   .button-primary {
-    border-color: var(--color-cyan);
-    color: var(--color-on-cyan);
-    background: var(--color-cyan);
+    border-color: var(--color-text);
+    color: var(--color-bg);
+    background: var(--color-text);
+    box-shadow: 0 10px 40px color-mix(in srgb, var(--color-text) 8%, transparent);
   }
 
   .button-primary:hover,
   .button-primary:focus-visible {
     color: var(--color-bg);
-    background: var(--color-cyan-bright);
+    background: var(--color-text-soft);
   }
 
   .button-secondary {
-    border-color: var(--color-border-cta);
+    border-color: color-mix(in srgb, var(--color-text) 42%, transparent);
     color: var(--color-text);
-    background: var(--color-fill-faint);
+    background: transparent;
   }
 
   .button-secondary:hover,
   .button-secondary:focus-visible {
-    border-color: var(--color-cyan-a42);
-    background: var(--color-cyan-a06);
+    border-color: var(--color-text);
+    background: color-mix(in srgb, var(--color-text) 6%, transparent);
   }
 
   .button-ghost {

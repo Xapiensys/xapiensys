@@ -87,24 +87,32 @@ p {
   margin-top: 0;
 }
 
+/* Títulos ligeros y amplios, como el hero: Space Grotesk 300 con acento lavanda. */
 h1,
 h2,
 h3 {
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-weight: 600;
-  letter-spacing: -0.045em;
+  font-weight: 300;
+  letter-spacing: -0.015em;
 }
 
 h1 {
   max-width: 850px;
   margin-bottom: 23px;
   font-size: var(--text-h1);
-  line-height: 0.99;
+  line-height: 1.02;
 }
 
 h3 {
-  letter-spacing: -0.025em;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+:is(h1, h2) em,
+:is(h1, h2) :is(.accent-cyan, .accent-violet) {
+  color: var(--color-violet-pale);
+  font-style: normal;
 }
 
 /* Utilidades */
@@ -142,13 +150,24 @@ h3 {
   align-items: center;
   gap: 10px;
   margin: 0 0 22px;
-  color: var(--color-muted);
+  color: var(--color-text-soft);
   font-family: var(--font-mono);
   font-size: var(--text-mono);
   font-weight: 600;
   letter-spacing: 0.12em;
   line-height: 1.5;
   text-transform: uppercase;
+}
+
+/* Prompt de terminal (› ) delante de cada etiqueta, como `› evolution.run()` del hero. */
+.eyebrow::before {
+  margin-right: -2px;
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1.6em;
+  font-weight: 300;
+  line-height: 0.6;
+  content: '›';
 }
 
 .accent-cyan {
@@ -352,12 +371,6 @@ header nav a[data-active]:not(.button) {
   color: var(--color-cyan);
 }
 
-.button-primary {
-  border-color: var(--color-text);
-  color: #050608;
-  background: var(--color-text);
-}
-
 body[data-home] .promo,
 body[data-home] #main-nav .nav-whatsapp,
 body[data-home] #main-nav .sfx-toggle {
@@ -404,12 +417,6 @@ body[data-home] .site-header:has(.menu-toggle[aria-expanded='true']) {
   }
 }
 
-.button-primary:hover,
-.button-primary:focus-visible {
-  color: #050608;
-  background: #d9dce1;
-}
-
 #main-nav .nav-whatsapp {
   color: var(--color-text-soft);
   background: transparent;
@@ -420,18 +427,6 @@ body[data-home] .site-header:has(.menu-toggle[aria-expanded='true']) {
 #main-nav .nav-whatsapp:focus-visible {
   color: var(--color-text);
   background: transparent;
-}
-
-#main-nav .nav-cta {
-  border-color: rgb(244 245 247 / 0.4);
-  color: var(--color-text);
-}
-
-#main-nav .nav-cta:hover,
-#main-nav .nav-cta:focus-visible {
-  border-color: var(--color-text);
-  color: #050608;
-  background: var(--color-text);
 }
 
 @media (prefers-reduced-motion: reduce) {
