@@ -115,6 +115,24 @@ const avatar = await getImage({ src: tommyAvatar, width: 96, height: 96, format:
       captureAttribution();
       scheduleGa4(PUBLIC_GA4_ID);
 
+      // Visitas propias para /admin/estadisticas (sin cookies; ver src/pages/api/pv.ts).
+      let firstView = true;
+      document.addEventListener('astro:page-load', () => {
+        const body = JSON.stringify({
+          p: location.pathname,
+          r: firstView ? document.referrer || undefined : undefined,
+          u: new URLSearchParams(location.search).get('utm_source')?.slice(0, 60) || undefined,
+        });
+        firstView = false;
+        try {
+          if (!navigator.sendBeacon?.('/api/pv', new Blob([body], { type: 'application/json' }))) {
+            void fetch('/api/pv', { method: 'POST', body, keepalive: true }).catch(() => {});
+          }
+        } catch {
+          // la medición nunca rompe la página
+        }
+      });
+
       // Todo CTA con data-track dispara su evento (sin JS por componente).
       document.addEventListener('click', (event) => {
         const el = (event.target as Element | null)?.closest<HTMLElement>('[data-track]');

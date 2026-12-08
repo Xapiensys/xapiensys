@@ -97,3 +97,21 @@ export const usageMonthly = pgTable(
   },
   (t) => [primaryKey({ columns: [t.month] })],
 );
+
+/**
+ * Visitas propias (sin cookies ni IP guardada). `visitor` es un hash diario de IP+navegador con sal:
+ * cuenta visitantes únicos del día, pero no permite seguir a nadie entre días.
+ */
+export const pageViews = pgTable(
+  'page_views',
+  {
+    id: serial('id').primaryKey(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    path: varchar('path', { length: 200 }).notNull(),
+    referrer: varchar('referrer', { length: 120 }),
+    device: varchar('device', { length: 8 }).notNull(),
+    visitor: varchar('visitor', { length: 16 }).notNull(),
+    utmSource: varchar('utm_source', { length: 60 }),
+  },
+  (t) => [index('page_views_created_at_idx').on(t.createdAt)],
+);

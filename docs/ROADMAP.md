@@ -135,6 +135,10 @@ Objetivo: páginas que rankean para búsquedas de compra.
 ## F6 — Laboratorio de demos y panel (opcional, después de tener tráfico)
 - [x] (2026-11-06) Demos navegables en `/demos/ferreteria`, `/demos/clinica`, `/demos/constructora` (ver `docs/LANZAMIENTO.md`). Faltan sus métricas medidas. (2026-11-09) Capturas reales como portada en `src/assets/proyectos/<slug>/portada.webp`; imágenes de marca por sector en `src/assets/marca/sector-*.webp` (fuente única: `src/lib/visuals.ts`). Original: 3 demos propias (Clínica, Constructora, Comercio) como páginas en `/proyectos/[slug]`, cada una etiquetada "Demo" y con métricas técnicas medidas. → Las páginas existen ("En construcción"); faltan las demos navegables, sus capturas (`src/assets/proyectos/`) y sus métricas.
 - [x] Panel `/admin` protegido (auth simple o proveedor externo) para ver leads, cambiar estado y notas. → Contraseña `ADMIN_PASSWORD` + cookie firmada, filtros, búsqueda por campaña, conversación del chat, exportación CSV.
+- [x] Panel ampliado (2026-12-08), solo con `ADMIN_PASSWORD` (Jefferson):
+  - `/admin/estadisticas`: contador de visitas propio, sin cookies (tabla `page_views`, beacon a `/api/pv`, visitante = hash de IP + navegador + día). Muestra visitantes, vistas, leads, conversión, celular, día a día, páginas y orígenes (utm o referrer).
+  - `/admin/guiones`: tablero de guiones de video. Lee `panel/data.json` del repo `videos-agencia` (`GUIONES_DATA_URL`, `GUIONES_DATA_TOKEN` si el repo es privado), con caché de 60 s y sin redesplegar. Incluye puerta de calidad, edición local con "Copiar cambios para Claude", teleprompter y máquina de ganchos.
+- [ ] 🧑 Mencionar en `/privacidad` el contador de visitas propio (sin cookies, hash diario, sin IP en claro).
 - [ ] 🧑 Configurar `ADMIN_PASSWORD` en Vercel.
 - [ ] Cuando exista el primer cliente con permiso: primer `proyectos` con `type: "caso"`.
 

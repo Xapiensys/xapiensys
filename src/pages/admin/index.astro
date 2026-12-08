@@ -1,6 +1,7 @@
 ---
 /** Panel interno de leads: ver, filtrar, cambiar estado, anotar y exportar. */
 import AdminLayout from '@/layouts/AdminLayout.astro';
+import AdminNav from '@/components/admin/AdminNav.astro';
 import { isAdmin } from '@/lib/server/adminAuth';
 import {
   chatTranscripts,
@@ -79,6 +80,7 @@ const soles = (n: number | null) => (n == null ? '' : `S/ ${n.toLocaleString('en
 ---
 
 <AdminLayout title="Leads">
+  <AdminNav current="leads" />
   <header class="top">
     <div>
       <p class="mono">PANEL XAPIENSYS</p>
@@ -88,11 +90,6 @@ const soles = (n: number | null) => (n == null ? '' : `S/ ${n.toLocaleString('en
       <a class="btn ghost" href={exportHref}>
         Exportar CSV
       </a>
-      <form method="post" action="/api/admin/logout">
-        <button class="btn ghost" type="submit">
-          Salir
-        </button>
-      </form>
     </div>
   </header>
 

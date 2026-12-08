@@ -1,0 +1,929 @@
+---
+/**
+ * Guiones de video (solo Jefferson). Los datos vienen del repo videos-agencia (`panel/data.json`):
+ * Claude los escribe allí y aparecen aquí sin redesplegar. Lo que se edita en esta página se guarda
+ * en el navegador y se pasa a Claude con "Copiar cambios".
+ */
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import AdminNav from '@/components/admin/AdminNav.astro';
+import { isAdmin } from '@/lib/server/adminAuth';
+import {
+  ESTADOS,
+  ESTADO_TXT,
+  guionId,
+  loadGuiones,
+  pasaPuerta,
+  puntaje,
+} from '@/lib/server/guiones';
+import { inline, miniMd } from '@/lib/server/miniMd';
+
+export const prerender = false;
+
+if (!isAdmin(Astro.cookies)) return Astro.redirect('/admin/login');
+Astro.response.headers.set('cache-control', 'no-store');
+Astro.response.headers.set('x-robots-tag', 'noindex');
+
+const { data, error } = await loadGuiones();
+const id = Astro.url.searchParams.get('id');
+const g = id && data ? (data.guiones.find((x) => guionId(x) === id) ?? null) : null;
+
+const XP: Record<string, number> = {
+  idea: 10,
+  aprobado: 40,
+  voz: 60,
+  produccion: 80,
+  publicado: 120,
+  medido: 150,
+};
+const xp = data
+  ? data.guiones.reduce(
+      (a, x) => a + (XP[x.meta['estado'] ?? 'idea'] ?? 0) + (pasaPuerta(x) ? 30 : 0),
+      0,
+    )
+  : 0;
+const nivel = Math.floor(xp / 250) + 1;
+const weekStart = (() => {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return d;
+})();
+const semana = data
+  ? data.guiones.filter((x) => {
+      const p = x.meta['publicado'];
+      return p ? new Date(`${p}T12:00:00`) >= weekStart : false;
+    }).length
+  : 0;
+const words = (s: string) =>
+  s
+    .replace(/(DUEÑO|ROBOT|CLIENTE|NARRADOR)[^:]*:/g, '')
+    .split(/\s+/)
+    .filter((w) => /[\p{L}\d]/u.test(w)).length;
+const spk = (s: string) =>
+  inline(s).replace(/(DUEÑO|ROBOT|CLIENTE|NARRADOR)([^:]*):/g, '<span class="spk">$1$2:</span>');
+
+const clientData = g
+  ? {
+      id: guionId(g),
+      file: g.file,
+      estado: g.meta['estado'] ?? 'idea',
+      puerta: g.puerta,
+      ganchos: g.ganchos.map((h) => ({ var: h.var, voz: h.voz })),
+      beats: g.beats.map((b) => ({ n: b.n, t: b.t, voz: b.voz })),
+    }
+  : null;
+const safeJson = (o: unknown) => JSON.stringify(o).replace(/</g, '\\u003c');
+---
+
+<AdminLayout title={g ? g.titulo : 'Guiones'}>
+  <AdminNav current="guiones" />
+
+  {error && <p class="notice error">{error}</p>}
+  {!data && (
+    <p class="notice">
+      Todavía no hay guiones que mostrar. Cuando la rama del repo <code>videos-agencia</code> esté
+      en <code>main</code> (o configures <code>GUIONES_DATA_URL</code> en Vercel), aparecen aquí.
+    </p>
+  )}
+
+  {data && !g && (
+    <>
+      <header class="top">
+        <div>
+          <p class="mono">PANEL XAPIENSYS</p>
+          <h1>Guiones</h1>
+        </div>
+        <div class="hud" aria-label="Progreso">
+          <div>
+            <span class="mono">NIVEL {nivel}</span>
+            <span class="xp">
+              <i style={`width:${((xp % 250) / 250) * 100}%`} />
+            </span>
+            <small>{xp} XP</small>
+          </div>
+          <div>
+            <span class="mono">META SEMANAL</span>
+            <strong class="hearts" aria-label={`${semana} de 3 videos publicados esta semana`}>
+              {'♥'.repeat(Math.min(3, semana))}
+              {'♡'.repeat(Math.max(0, 3 - semana))}
+            </strong>
+          </div>
+        </div>
+      </header>
+      <p class="lead">
+        Cada guion avanza de izquierda a derecha. Ninguno pasa a <b>Voz</b> sin 15/20 en la puerta.
+        Actualizado el{' '}
+        {new Date(data.generado).toLocaleString('es-PE', {
+          timeZone: 'America/Lima',
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        })}
+      </p>
+
+      <div class="board">
+        {ESTADOS.map((e) => {
+          const list = data.guiones.filter((x) => (x.meta['estado'] ?? 'idea') === e);
+          return (
+            <section class="col" aria-label={ESTADO_TXT[e]}>
+              <h2>
+                <span>{ESTADO_TXT[e]}</span>
+                <span>{list.length}</span>
+              </h2>
+              {list.length === 0 && <p class="empty">Vacío</p>}
+              {list.map((x) => (
+                <a class="card" href={`/admin/guiones?id=${encodeURIComponent(guionId(x))}`}>
+                  <strong>{x.titulo}</strong>
+                  <span class="chips">
+                    <span class:list={['chip', x.meta['marca'] === 'jefferson' ? 'j' : 'x']}>
+                      {x.meta['marca']}
+                    </span>
+                    <span class="chip">
+                      {x.meta['pilar']} · {x.meta['formato']}
+                    </span>
+                    <span class:list={['chip', pasaPuerta(x) ? 'ok' : 'no']}>{puntaje(x)}/20</span>
+                  </span>
+                </a>
+              ))}
+            </section>
+          );
+        })}
+      </div>
+
+      <section class="panel" aria-labelledby="t-maq">
+        <h2 id="t-maq">Máquina de ganchos</h2>
+        <div class="slot">
+          <div class="reel" id="reel" aria-live="polite">
+            ¿Qué familia toca?
+          </div>
+          <button class="btn" type="button" id="spin">
+            Tirar
+          </button>
+        </div>
+        <p id="fam" class="fam" />
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Familia</th>
+                <th>Plantilla</th>
+                <th>Ejemplo</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.ganchosBanco.map((b) => (
+                <tr data-familia={b.familia} data-plantilla={b.plantilla} data-ejemplo={b.ejemplo}>
+                  <td>
+                    <b>{b.familia}</b>
+                  </td>
+                  <td>{b.plantilla}</td>
+                  <td>{b.ejemplo}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </>
+  )}
+
+  {data && id && !g && (
+    <p class="notice">
+      No existe ese guion. <a href="/admin/guiones">Volver al tablero</a>
+    </p>
+  )}
+
+  {g && clientData && (
+    <article class="ficha">
+      <p>
+        <a href="/admin/guiones">← Tablero</a>
+      </p>
+      <header class="top">
+        <div>
+          <p class="mono">
+            {g.meta['marca']?.toUpperCase()} · {g.meta['pilar']} · FORMATO {g.meta['formato']} ·{' '}
+            {g.meta['objetivo']?.toUpperCase()}
+          </p>
+          <h1>{g.titulo}</h1>
+          <p class="edited-flag" id="edited" hidden>
+            Hay cambios en este navegador sin pasar a Claude.
+          </p>
+        </div>
+        <div class="actions">
+          <button class="btn" type="button" id="tp-open">
+            Teleprompter
+          </button>
+          <button class="btn ghost" type="button" id="cp-voz">
+            Copiar texto de voz
+          </button>
+          <button class="btn ghost" type="button" id="cp-claude">
+            Copiar cambios para Claude
+          </button>
+          <button class="btn ghost" type="button" id="reset">
+            Descartar cambios
+          </button>
+        </div>
+      </header>
+      <p class="toast" id="toast" role="status" aria-live="polite" />
+
+      {g.intro && <div class="md" set:html={miniMd(g.intro)} />}
+
+      <section class="panel meta">
+        <div>
+          <span class="mono">PALABRAS</span>
+          <b>
+            {g.beats.reduce((a, b) => a + words(b.voz), 0)} · ≈
+            {Math.round(g.beats.reduce((a, b) => a + words(b.voz), 0) / 2.5)} s
+          </b>
+        </div>
+        <div>
+          <span class="mono">OBJETIVO</span>
+          <b>{g.meta['duracion_objetivo_s']} s</b>
+        </div>
+        <div>
+          <span class="mono">VOZ</span>
+          <b>{g.meta['voz']}</b>
+        </div>
+        <div>
+          <span class="mono">MÚSICA</span>
+          <b>{g.meta['musica'] ?? '—'}</b>
+        </div>
+        <div class="wide">
+          <span class="mono">¿A QUIÉN SE LO MANDAN?</span>
+          <b>{g.meta['envio']}</b>
+        </div>
+        <div class="wide">
+          <span class="mono">CTA</span>
+          <b>{g.meta['cta']}</b>
+        </div>
+        <div class="wide steps" role="group" aria-label="Estado del guion">
+          {ESTADOS.map((e) => (
+            <button type="button" data-estado={e}>
+              {ESTADO_TXT[e]}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Ganchos</h2>
+        <div class="hooks">
+          {g.ganchos.map((h) => (
+            <div class="hook">
+              <span class="mono">
+                VAR {h.var} · {h.familia}
+              </span>
+              <div
+                class="editable"
+                contenteditable="plaintext-only"
+                data-hook={h.var}
+                set:html={inline(h.voz)}
+              />
+              <p>
+                <span class="chip">pantalla</span> <span set:html={inline(h.pantalla)} />
+              </p>
+              <p class="muted" set:html={inline(h.cuadro)} />
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Guion por beats</h2>
+        <p class="muted">Toca la columna Voz para editarla.</p>
+        <div class="scroll">
+          <table class="beats">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>t</th>
+                <th>Voz</th>
+                <th>Pantalla</th>
+                <th>Visual</th>
+                <th>Cámara</th>
+                <th>SFX</th>
+                <th>Énfasis</th>
+              </tr>
+            </thead>
+            <tbody>
+              {g.beats.map((b) => (
+                <tr>
+                  <td class="n">{b.n}</td>
+                  <td class="t">{b.t}</td>
+                  <td class="voz">
+                    <div
+                      class="editable"
+                      contenteditable="plaintext-only"
+                      data-beat={b.n}
+                      set:html={spk(b.voz)}
+                    />
+                  </td>
+                  <td data-l="Pantalla" set:html={inline(b.pantalla)} />
+                  <td data-l="Visual" set:html={inline(b.visual)} />
+                  <td data-l="Cámara" set:html={inline(b.camara)} />
+                  <td data-l="SFX" set:html={inline(b.sfx)} />
+                  <td data-l="Énfasis" set:html={inline(b.enfasis)} />
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Puerta de calidad</h2>
+        <p class="score">
+          <strong id="score">{puntaje(g)}/20</strong> <span id="verdict" />
+        </p>
+        <div class="gate">
+          {data!.puertaCriterios.map((c) => (
+            <div class="grow">
+              <b>{c.id}</b>
+              <div>
+                {c.nombre}
+                <small>
+                  0: {c.c0} · 2: {c.c2}
+                </small>
+              </div>
+              <div class="seg" role="group" aria-label={`Puntaje ${c.id}`}>
+                {[0, 1, 2].map((n) => (
+                  <button type="button" data-g={c.id} data-n={n}>
+                    {n}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        {g.notasPuerta.length > 0 && (
+          <>
+            <h3>Qué cambiar</h3>
+            <ul>
+              {g.notasPuerta.map((n) => (
+                <li set:html={inline(n)} />
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+
+      {g.fuentes.length > 0 && (
+        <section class="panel">
+          <h2>Datos y fuentes</h2>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Dato</th>
+                  <th>Fuente</th>
+                  <th>Verificado</th>
+                </tr>
+              </thead>
+              <tbody>
+                {g.fuentes.map((f) => (
+                  <tr>
+                    <td set:html={inline(f.dato)} />
+                    <td set:html={inline(f.fuente)} />
+                    <td set:html={inline(f.verificado)} />
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+      {g.extras.map((x) => (
+        <section class="panel md">
+          <h2 set:html={inline(x.titulo)} />
+          <Fragment set:html={miniMd(x.cuerpo)} />
+        </section>
+      ))}
+
+      <div class="tp" id="tp" hidden>
+        <div class="tp-bar">
+          <strong>{g.titulo}</strong>
+          <label>
+            Gancho{' '}
+            <select id="tp-hook">
+              {g.ganchos.map((h) => (
+                <option value={h.var}>{h.var}</option>
+              ))}
+            </select>
+          </label>
+          <button class="btn ghost" type="button" id="tp-close">
+            Cerrar
+          </button>
+        </div>
+        <div class="tp-view" id="tp-view">
+          <div class="tp-text" id="tp-text" />
+          <div class="tp-count" id="tp-count" hidden />
+        </div>
+        <div class="tp-bar">
+          <button class="btn" type="button" id="tp-play">
+            Iniciar
+          </button>
+          <button class="btn ghost" type="button" id="tp-restart">
+            Reiniciar
+          </button>
+          <button class="btn ghost" type="button" id="tp-slow">
+            − lento
+          </button>
+          <span id="tp-wps" class="mono" />
+          <button class="btn ghost" type="button" id="tp-fast">
+            + rápido
+          </button>
+          <span class="mono" id="tp-clock">
+            00:00
+          </span>
+        </div>
+      </div>
+      <script type="application/json" id="g-data" is:inline set:html={safeJson(clientData)} />
+    </article>
+  )}
+</AdminLayout>
+
+<script>
+  import { bootGuiones } from '@/components/admin/guionesClient';
+  bootGuiones();
+</script>
+
+<style>
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-4);
+  }
+  .top .mono {
+    margin: 0 0 6px;
+    color: var(--color-muted);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(1.7rem, 4vw, 2.2rem);
+  }
+  h2 {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 0 var(--space-3);
+    font-size: 1.1rem;
+  }
+  h3 {
+    margin: var(--space-4) 0 var(--space-2);
+    font-size: 1rem;
+  }
+  .lead,
+  .muted {
+    color: var(--color-text-dim);
+  }
+  .notice {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-surface);
+    color: var(--color-text-soft);
+  }
+  .notice.error {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+  }
+  .hud {
+    display: flex;
+    gap: var(--space-6);
+  }
+  .hud > div {
+    display: grid;
+    gap: 4px;
+  }
+  .hud .mono {
+    color: var(--color-muted);
+  }
+  .xp {
+    display: block;
+    width: 140px;
+    height: 6px;
+    background: var(--color-border-strong);
+  }
+  .xp i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-violet), var(--color-cyan));
+  }
+  .hud small {
+    color: var(--color-text-dim);
+  }
+  .hearts {
+    color: var(--color-cyan);
+    font-size: 1.3rem;
+    letter-spacing: 3px;
+  }
+  .board {
+    display: grid;
+    grid-auto-columns: minmax(220px, 1fr);
+    grid-auto-flow: column;
+    gap: 1px;
+    margin-bottom: var(--space-6);
+    overflow-x: auto;
+    border: 1px solid var(--color-border);
+    background: var(--color-border);
+    scroll-snap-type: x mandatory;
+  }
+  .col {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    min-height: 200px;
+    padding: var(--space-3);
+    background: var(--color-bg);
+    scroll-snap-align: start;
+  }
+  .col h2 {
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    text-transform: uppercase;
+  }
+  .empty {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+  .card {
+    display: grid;
+    gap: 8px;
+    padding: var(--space-3);
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-surface);
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .card:hover {
+    border-color: var(--color-cyan-a42);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .chip {
+    padding: 1px 8px;
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text-dim);
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+  .chip.j {
+    border-color: var(--color-violet);
+    color: var(--color-violet-pale);
+  }
+  .chip.x,
+  .chip.ok {
+    border-color: var(--color-cyan-a42);
+    color: var(--color-cyan);
+  }
+  .chip.no {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+  }
+  .panel {
+    margin-bottom: var(--space-6);
+    padding: 20px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+  .btn {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    padding: 0 16px;
+    border: 1px solid var(--color-cyan);
+    border-radius: var(--radius-sm);
+    color: var(--color-on-cyan);
+    background: var(--color-cyan);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn.ghost {
+    border-color: var(--color-border-cta);
+    color: var(--color-text);
+    background: transparent;
+  }
+  .btn:focus-visible,
+  .steps button:focus-visible,
+  .seg button:focus-visible,
+  .editable:focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 2px;
+  }
+  .slot {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: stretch;
+  }
+  .reel {
+    display: grid;
+    flex: 1;
+    min-width: 220px;
+    min-height: 64px;
+    place-items: center;
+    padding: 8px 16px;
+    border: 1px solid var(--color-cyan-a42);
+    color: var(--color-cyan);
+    font-family: var(--font-heading);
+    font-size: 1.4rem;
+    text-align: center;
+  }
+  tr:global(.pick) td {
+    background: var(--color-cyan-a06);
+  }
+  .fam {
+    min-height: 1.5em;
+    color: var(--color-text-soft);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th,
+  td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+  .scroll {
+    overflow-x: auto;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  .edited-flag {
+    margin: 8px 0 0;
+    color: var(--color-violet-pale);
+    font-size: var(--text-sm);
+  }
+  .toast {
+    min-height: 1.4em;
+    color: var(--color-cyan);
+    font-size: var(--text-sm);
+  }
+  .meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: var(--space-3) var(--space-4);
+  }
+  .meta > div {
+    display: grid;
+    gap: 2px;
+  }
+  .meta .mono {
+    color: var(--color-muted);
+  }
+  .meta .wide {
+    grid-column: 1 / -1;
+  }
+  .steps {
+    display: flex !important;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .steps button,
+  .seg button {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-soft);
+    background: transparent;
+    font: inherit;
+    font-size: var(--text-sm);
+    cursor: pointer;
+  }
+  .steps button.on,
+  .seg button.on {
+    border-color: var(--color-cyan);
+    color: var(--color-on-cyan);
+    background: var(--color-cyan);
+  }
+  .hooks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: var(--space-3);
+  }
+  .hook {
+    display: grid;
+    gap: 8px;
+    padding: var(--space-3);
+    border: 1px solid var(--color-border-strong);
+  }
+  .hook .mono {
+    color: var(--color-violet-pale);
+  }
+  .hook p {
+    margin: 0;
+  }
+  .editable {
+    padding: 4px 6px;
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+    cursor: text;
+  }
+  .edited {
+    box-shadow: inset 3px 0 0 var(--color-violet);
+  }
+  .beats .voz {
+    min-width: 260px;
+    font-weight: 600;
+  }
+  .beats .n {
+    color: var(--color-cyan);
+    font-family: var(--font-mono);
+  }
+  .beats .t {
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+  .ficha :global(.spk) {
+    color: var(--color-violet-pale);
+    font-weight: 800;
+  }
+  .score {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+  }
+  .score strong {
+    font-family: var(--font-heading);
+    font-size: 2.6rem;
+    line-height: 1;
+  }
+  .gate {
+    display: grid;
+  }
+  .grow {
+    display: grid;
+    grid-template-columns: 2.6em minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .grow small {
+    display: block;
+    color: var(--color-text-dim);
+  }
+  .seg {
+    display: flex;
+    gap: 4px;
+  }
+  .seg button {
+    width: 44px;
+    padding: 0;
+  }
+  .md :global(table) {
+    margin: 0.5em 0 1em;
+  }
+  .md :global(blockquote) {
+    margin: 0 0 1em;
+    padding: 8px 14px;
+    border-left: 3px solid var(--color-violet);
+    color: var(--color-text-soft);
+  }
+  .tp {
+    position: fixed;
+    z-index: 50;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    inset: 0;
+    background: var(--color-bg);
+  }
+  .tp[hidden] {
+    display: none;
+  }
+  .tp-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 14px;
+    background: var(--color-surface);
+  }
+  .tp-bar strong {
+    flex: 1;
+  }
+  .tp-bar select {
+    min-height: 44px;
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text);
+    background: var(--color-bg);
+    font-size: 16px;
+  }
+  .tp-view {
+    position: relative;
+    overflow: hidden;
+  }
+  .tp-view::after {
+    position: absolute;
+    top: 38%;
+    right: 0;
+    left: 0;
+    height: 2px;
+    background: var(--color-cyan-a42);
+    content: '';
+    pointer-events: none;
+  }
+  .tp-text {
+    position: absolute;
+    right: 0;
+    left: 0;
+    padding: 0 max(6vw, 18px);
+    font-family: var(--font-heading);
+    font-size: clamp(28px, 6vw, 56px);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .tp-text :global(p) {
+    margin: 0 0 0.9em;
+    opacity: 0.3;
+    transition: opacity 0.2s;
+  }
+  .tp-text :global(p.cur) {
+    opacity: 1;
+  }
+  .tp-text :global(.beat) {
+    display: block;
+    margin-bottom: 0.3em;
+    color: var(--color-cyan);
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+  .tp-count {
+    position: absolute;
+    display: grid;
+    inset: 0;
+    place-items: center;
+    color: var(--color-cyan);
+    font-family: var(--font-heading);
+    font-size: clamp(90px, 20vw, 180px);
+    background: rgb(10 10 15 / 0.85);
+  }
+  .tp-count[hidden] {
+    display: none;
+  }
+  @media (max-width: 640px) {
+    .grow {
+      grid-template-columns: 2.6em minmax(0, 1fr);
+    }
+    .grow .seg {
+      grid-column: 2;
+    }
+    .beats thead {
+      display: none;
+    }
+    .beats tr {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 2px 10px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .beats td {
+      padding: 2px 0;
+      border: 0;
+    }
+    .beats td.voz {
+      grid-column: 1 / -1;
+      min-width: 0;
+    }
+    .beats td[data-l] {
+      grid-column: 1 / -1;
+      color: var(--color-text-dim);
+      font-size: 13px;
+    }
+    .beats td[data-l]::before {
+      color: var(--color-text);
+      font-weight: 700;
+      content: attr(data-l) ': ';
+    }
+    .beats td:empty {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tp-text :global(p) {
+      transition: none;
+    }
+  }
+</style>

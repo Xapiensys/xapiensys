@@ -1,0 +1,74 @@
+---
+/** Navegación del panel /admin (solo Jefferson). */
+interface Props {
+  current: 'leads' | 'guiones' | 'estadisticas';
+}
+const { current } = Astro.props;
+const items = [
+  { id: 'leads', href: '/admin', label: 'Leads' },
+  { id: 'guiones', href: '/admin/guiones', label: 'Guiones' },
+  { id: 'estadisticas', href: '/admin/estadisticas', label: 'Estadísticas' },
+] as const;
+---
+
+<nav class="admin-nav" aria-label="Secciones del panel">
+  <div class="links">
+    {items.map((i) => (
+      <a href={i.href} aria-current={i.id === current ? 'page' : undefined}>
+        {i.label}
+      </a>
+    ))}
+  </div>
+  <form method="post" action="/api/admin/logout">
+    <button type="submit">Salir</button>
+  </form>
+</nav>
+
+<style>
+  .admin-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-6);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+  a,
+  button {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 0 16px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-soft);
+    background: transparent;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  a:hover,
+  button:hover {
+    border-color: var(--color-cyan-a42);
+    color: var(--color-text);
+  }
+  a[aria-current='page'] {
+    border-color: var(--color-cyan);
+    color: var(--color-on-cyan);
+    background: var(--color-cyan);
+  }
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 2px;
+  }
+</style>
