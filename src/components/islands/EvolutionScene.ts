@@ -202,9 +202,13 @@ export function mountEvolutionScene(section: HTMLElement, signal: AbortSignal): 
     section.style.setProperty('--morph-opacity', String(Math.min(0.78, journey * 1.15)));
     section.style.setProperty('--copy-planet-opacity', String(Math.max(0, (journey - 0.3) / 0.34)));
     section.style.setProperty('--copy-hero-opacity', String(Math.max(0, 1 - journey / 0.56)));
-    const startX = innerWidth < 700 ? 20 : 28;
-    const startY = innerHeight < 700 ? -28 : -34;
-    earth.style.transform = `translate3d(${startX * (1 - journey)}vw, ${startY * (1 - journey)}vh, 0) translate(-50%, -50%) scale(${0.77 + journey * 0.38})`;
+    const mobile = innerWidth < 700;
+    const startX = mobile ? 20 : 25;
+    const startY = mobile ? -28 : 0;
+    const startScale = mobile ? 0.68 : 0.9;
+    const endScale = mobile ? 1.15 : 1.12;
+    earth.style.transform = `translate3d(${startX * (1 - journey)}vw, ${startY * (1 - journey)}vh, 0) translate(-50%, -50%) scale(${startScale + journey * (endScale - startScale)})`;
+    earth.style.filter = `brightness(${0.7 + journey * 0.3})`;
     section.style.setProperty(
       '--primate-opacity',
       String((innerWidth < 700 ? 0.7 : 1) * (1 - journey)),
