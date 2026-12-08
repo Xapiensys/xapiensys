@@ -35,6 +35,11 @@ const isActive = (href: string) => current === href || current.startsWith(`${hre
       data-track-location="header"
     >
       {current === '/' ? 'Cotizar proyecto' : 'Cotizar'}
+      {current === '/' && (
+        <span class="nav-cta-arrow" aria-hidden="true">
+          ↗
+        </span>
+      )}
     </a>
     <button
       type="button"
@@ -212,6 +217,75 @@ const isActive = (href: string) => current === href || current.startsWith(`${hre
     #main-nav .nav-cta {
       margin-left: 10px;
       padding-inline: 18px;
+    }
+  }
+
+  /* Home: logo en texto, menú centrado y CTA contorneado blanco (como la dirección de arte del
+     hero). Va aquí para ganar especificidad a los estilos con alcance de este componente. */
+  :global(body[data-home] .brand-mark),
+  :global(body[data-home]) #main-nav .nav-whatsapp,
+  :global(body[data-home]) #main-nav .sfx-toggle {
+    display: none;
+  }
+
+  :global(body[data-home] .site-header .brand) {
+    font-size: 17px;
+    font-weight: 500;
+    letter-spacing: 0.42em;
+  }
+
+  :global(body[data-home]) #main-nav .nav-cta {
+    gap: 12px;
+    border: 1px solid rgb(244 245 247 / 0.5);
+    border-radius: 6px;
+    color: var(--color-text);
+    background: transparent;
+  }
+
+  :global(body[data-home]) #main-nav .nav-cta:hover,
+  :global(body[data-home]) #main-nav .nav-cta:focus-visible {
+    border-color: var(--color-text);
+    color: var(--color-bg);
+    background: var(--color-text);
+  }
+
+  .nav-cta-arrow {
+    font-size: 16px;
+    font-weight: 400;
+  }
+
+  @media (min-width: 900px) {
+    :global(body[data-home]) .site-header {
+      min-height: calc(var(--header-height) + 8px);
+      padding-inline: max(var(--page-gutter), calc((100vw - 1440px) / 2));
+    }
+
+    :global(body[data-home]) #main-nav {
+      flex: 1;
+      gap: clamp(4px, 2.4vw, 44px);
+    }
+
+    :global(body[data-home]) #main-nav > a:first-child {
+      margin-left: auto;
+    }
+
+    :global(body[data-home]) #main-nav > a:not(.nav-cta) {
+      color: var(--color-text);
+      font-size: 15px;
+      font-weight: 400;
+    }
+
+    :global(body[data-home]) #main-nav > a:not(.nav-cta):hover,
+    :global(body[data-home]) #main-nav > a:not(.nav-cta):focus-visible {
+      color: var(--color-cyan);
+    }
+
+    :global(body[data-home]) #main-nav .nav-cta {
+      min-height: 46px;
+      margin-left: auto;
+      padding-inline: 20px;
+      font-size: 15px;
+      font-weight: 500;
     }
   }
 

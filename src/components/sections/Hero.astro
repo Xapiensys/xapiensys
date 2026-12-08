@@ -1,480 +1,684 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import Button from '../ui/Button.astro';
-import primate from '@/assets/marca/primate-evolution.png';
+import primate from '@/assets/marca/evolucion/etapa-0-primate.webp';
+import hominido from '@/assets/marca/evolucion/etapa-1-hominido.webp';
+import humano from '@/assets/marca/evolucion/etapa-2-humano.webp';
+import cyborg from '@/assets/marca/evolucion/etapa-3-cyborg.webp';
+import androide from '@/assets/marca/evolucion/etapa-4-androide.webp';
+
+/**
+ * Hero "evolution.run()": el primate evoluciona con el tiempo hasta un androide, frente a un
+ * planeta 3D que se arrastra con el mouse. Las imágenes son retratos generados para la marca
+ * (no stock). Solo la primera etapa se pide al cargar; las demás, en segundo plano.
+ */
+const sizes = '(max-width: 900px) 150vw, 108vh';
+const widths = [640, 960, 1280, 1600];
+const stages = await Promise.all(
+  [
+    { src: primate, name: 'Primate' },
+    { src: hominido, name: 'Homínido' },
+    { src: humano, name: 'Humano' },
+    { src: cyborg, name: 'Cyborg' },
+    { src: androide, name: 'Androide' },
+  ].map(async (stage) => {
+    const img = await getImage({ src: stage.src, widths, format: 'webp', quality: 74 });
+    return { ...stage, src: img.src, srcset: img.srcSet.attribute };
+  }),
+);
+
+const capabilities = [
+  { href: '/servicios/sistemas-a-medida', label: 'Desarrollo a medida', icon: 'code' },
+  { href: '/servicios/automatizacion', label: 'IA y automatización', icon: 'layers' },
+  { href: '/servicios/chatbots-ia', label: 'Integraciones y sistemas', icon: 'cube' },
+  { href: '/soluciones', label: 'Escalabilidad empresarial', icon: 'bars' },
+] as const;
 ---
 
-<section class="evolution-story" id="inicio" aria-labelledby="hero-title" data-evolution-scene>
-  <div class="evolution-stage" data-evolution-stage>
-    <div class="stars" aria-hidden="true"></div>
+<section class="hero-evo" id="inicio" aria-labelledby="hero-title" data-evolution-scene>
+  <div class="stars" aria-hidden="true"></div>
+  <div class="planet-fallback" aria-hidden="true"></div>
+  <canvas
+    class="planet-canvas"
+    data-planet-canvas
+    tabindex="0"
+    role="img"
+    aria-label="Planeta Tierra en 3D con Lima marcada en cian. Arrástralo o usa las flechas para girarlo."
+  ></canvas>
 
-    <div class="earth-orb" data-earth-orb>
-      <img
-        class="earth-poster"
-        src="/earth/earth-fallback.webp"
-        alt=""
-        width="900"
-        height="900"
-        fetchpriority="high"
-      />
-      <canvas
-        class="earth-canvas"
-        data-earth-canvas
-        tabindex="0"
-        role="img"
-        aria-label="Planeta Tierra interactivo. Perú está resaltado y Lima marcada con un punto luminoso. Usa las flechas o arrastra para rotar."
-        aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown"
-      ></canvas>
-      <span class="earth-atmosphere" aria-hidden="true"></span>
-    </div>
+  <figure class="evo" data-evolution aria-hidden="true">
+    {stages.map((stage, i) =>
+      i === 0 ? (
+        <img
+          class="evo-layer is-active"
+          data-stage
+          data-name={stage.name}
+          src={stage.src}
+          srcset={stage.srcset}
+          sizes={sizes}
+          alt=""
+          width="1600"
+          height="1536"
+          fetchpriority="high"
+          decoding="async"
+        />
+      ) : (
+        <img
+          class="evo-layer"
+          data-stage
+          data-name={stage.name}
+          src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+          data-srcset={stage.srcset}
+          sizes={sizes}
+          alt=""
+          width="1600"
+          height="1536"
+          decoding="async"
+        />
+      ),
+    )}
+    <span class="evo-scan"></span>
+  </figure>
+  <div class="hero-shade" aria-hidden="true"></div>
 
-    <div class="primate-scene" data-primate-layer aria-hidden="true">
-      <Image
-        class="primate-photo"
-        src={primate}
-        alt=""
-        width={1600}
-        format="webp"
-        loading="eager"
-        decoding="async"
-        fetchpriority="high"
-      />
-      <Image
-        class="primate-digital"
-        src={primate}
-        alt=""
-        width={1600}
-        format="webp"
-        loading="eager"
-        decoding="async"
-      />
-      <svg class="evolution-lines" viewBox="0 0 1000 760" fill="none" aria-hidden="true">
-        <g stroke="currentColor" stroke-width="1.2">
-          <path d="m208 273 98-92 118 30 101-44 92 75-22 108 91 56-91 81-31 106-124 18-94-72-105-3-46-92 58-88-45-83Z" />
-          <path d="m208 273 98 94 118-156 101 154 92-75m-193-79 0 156 128 63-38 124m11-187 92 56-65 131m-220-163 96 102-138-5m138 5 91-80 36 146m-187-246 91-26 87 101" />
-        </g>
-        <g fill="currentColor">
-          <circle cx="208" cy="273" r="4" />
-          <circle cx="306" cy="181" r="4" />
-          <circle cx="424" cy="211" r="4" />
-          <circle cx="525" cy="167" r="4" />
-          <circle cx="617" cy="242" r="4" />
-          <circle cx="595" cy="350" r="4" />
-          <circle cx="686" cy="406" r="4" />
-          <circle cx="595" cy="487" r="4" />
-          <circle cx="564" cy="593" r="4" />
-          <circle cx="440" cy="611" r="4" />
-          <circle cx="346" cy="539" r="4" />
-          <circle cx="241" cy="536" r="4" />
-        </g>
-      </svg>
-    </div>
-
-    <article class="scene-copy evolution-copy" data-hero-copy>
-      <p class="terminal mono">
-        <span aria-hidden="true">›</span> evolution.run()<i aria-hidden="true"></i>
-      </p>
-      <h1 id="hero-title">
-        Software que
-        <br />
-        evoluciona <em>negocios.</em>
-      </h1>
-      <p class="lede">
-        Desarrollamos sistemas, aplicaciones e integraciones con IA que convierten ideas en
-        soluciones reales.
-      </p>
-      <div class="hero-actions">
-        <Button href="/soluciones" track="service_click" trackLocation="hero">
-          Ver soluciones <span aria-hidden="true">→</span>
-        </Button>
-        <Button href="/cotizar" variant="secondary" track="cta_quote_click" trackLocation="hero">
-          Iniciar proyecto
-        </Button>
-      </div>
-    </article>
-
-    <article class="scene-copy planet-copy" data-planet-copy aria-labelledby="planet-title">
-      <p class="planet-index mono">02 / NUESTRO LUGAR EN EL MUNDO</p>
-      <h2 id="planet-title">
-        Desde Perú.
-        <br />
-        <span>Sin fronteras.</span>
-      </h2>
-      <p class="lede">Construimos tecnología para un mundo conectado.</p>
-      <p class="planet-hint">
-        <span aria-hidden="true">↔</span> Arrastra para girar el planeta
-      </p>
-    </article>
-
-    <nav class="capabilities" aria-label="Capacidades">
-      <a href="/servicios/sistemas-a-medida">
-        <svg viewBox="0 0 32 32" aria-hidden="true">
-          <path d="M8 10 2 16l6 6m16-12 6 6-6 6M20 5l-8 22" />
-        </svg>
-        <span>Desarrollo a medida</span>
-      </a>
-      <a href="/servicios/automatizacion">
-        <svg viewBox="0 0 32 32" aria-hidden="true">
-          <path d="m16 3 13 7-13 7L3 10l13-7Zm-13 13 13 7 13-7M3 23l13 7 13-7" />
-        </svg>
-        <span>IA y automatización</span>
-      </a>
-      <a href="/servicios/chatbots-ia">
-        <svg viewBox="0 0 32 32" aria-hidden="true">
-          <path d="M16 3 28 10v12l-12 7-12-7V10L16 3Zm-12 7 12 7 12-7M16 17v12" />
-        </svg>
-        <span>Integraciones y sistemas</span>
-      </a>
-      <a href="/servicios/sistemas-a-medida">
-        <svg viewBox="0 0 32 32" aria-hidden="true">
-          <path d="M4 27V20h5v7m4 0V14h5v13m4 0V8h5v19" />
-        </svg>
-        <span>Escalabilidad empresarial</span>
-      </a>
-    </nav>
-
-    <p class="scroll-cue mono" aria-hidden="true">
-      <span></span> DESLIZA PARA EXPLORAR
+  <div class="hero-copy">
+    <p class="terminal mono">
+      <span class="prompt" aria-hidden="true">
+        ›
+      </span>
+      evolution.run()<i class="caret" aria-hidden="true"></i>
     </p>
-    <p class="lima-tag mono" aria-hidden="true">
-      LIMA · PERÚ
+    <h1 id="hero-title">
+      Software que <br />
+      evoluciona <em>negocios.</em>
+    </h1>
+    <p class="lede">
+      Desarrollamos sistemas, aplicaciones e integraciones con IA que convierten ideas en soluciones
+      reales.
+    </p>
+    <div class="hero-actions">
+      <Button href="/soluciones" track="service_click" trackLocation="hero">
+        Ver soluciones{' '}
+        <span class="arrow" aria-hidden="true">
+          →
+        </span>
+      </Button>
+      <Button href="/cotizar" variant="secondary" track="cta_quote_click" trackLocation="hero">
+        Iniciar proyecto
+      </Button>
+    </div>
+  </div>
+
+  <div class="evo-hud" data-evolution-hud>
+    <p class="hud-head mono">
+      <span>EVOLUCIÓN</span>
+      <span data-stage-count>01 / 05</span>
+    </p>
+    <ol class="hud-track" aria-label="Etapas de la evolución">
+      {stages.map((stage, i) => (
+        <li>
+          <button
+            type="button"
+            data-stage-go
+            data-done={i === 0 ? '' : undefined}
+            aria-current={i === 0 ? 'step' : 'false'}
+            aria-label={`Ver etapa ${i + 1}: ${stage.name}`}
+          />
+        </li>
+      ))}
+    </ol>
+    <p class="hud-foot">
+      <strong data-stage-label>Primate</strong>
+      <button
+        type="button"
+        class="hud-toggle"
+        data-evo-toggle
+        data-state="pause"
+        aria-label="Pausar la evolución"
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path class="i-pause" d="M5 3.5v9M11 3.5v9"></path>
+          <path class="i-play" d="M5 3.2v9.6L12.6 8 5 3.2Z"></path>
+          <path class="i-replay" d="M3.2 8a4.8 4.8 0 1 0 1.5-3.5M3.2 2.8v2.4h2.4"></path>
+        </svg>
+      </button>
     </p>
   </div>
+
+  <nav class="capabilities" aria-label="Capacidades">
+    {capabilities.map((item) => (
+      <a href={item.href} data-track="service_click" data-track-location="hero_capabilities">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          {item.icon === 'code' && <path d="M10 10 4 16l6 6M22 10l6 6-6 6M18.5 6l-5 20" />}
+          {item.icon === 'layers' && (
+            <path d="m16 4 12 6.4-12 6.4L4 10.4 16 4Zm-12 11.2 12 6.4 12-6.4M4 20.4l12 6.4 12-6.4" />
+          )}
+          {item.icon === 'cube' && (
+            <path d="M16 3.5 27 9.8v12.4l-11 6.3-11-6.3V9.8l11-6.3Zm-11 6.3 11 6.3 11-6.3M16 16.1v12.4" />
+          )}
+          {item.icon === 'bars' && (
+            <path d="M5 27v-5h3.5v5M11.5 27v-9H15v9M18 27V12h3.5v15M24.5 27V5H28v22" />
+          )}
+        </svg>
+        <span>{item.label}</span>
+      </a>
+    ))}
+  </nav>
 </section>
 
 <script>
   import { onPageLoad } from '@/lib/pageLifecycle';
+  import { mountEvolution } from '@/components/islands/evolution';
+  import { pickQuality } from '@/components/islands/sceneBoot';
 
   onPageLoad((signal) => {
-    const section = document.querySelector<HTMLElement>('[data-evolution-scene]');
-    if (!section) return;
-    void import('@/components/islands/EvolutionScene')
-      .then(({ mountEvolutionScene }) => mountEvolutionScene(section, signal))
-      .catch(() => {});
+    const hero = document.querySelector<HTMLElement>('[data-evolution-scene]');
+    if (!hero) return;
+    mountEvolution(hero, signal);
+
+    // Cabecera transparente sobre el hero; vidrio y docks al bajar.
+    const onScroll = () => {
+      document.body.toggleAttribute('data-scrolled', scrollY > 12);
+      document.body.toggleAttribute('data-show-home-docks', scrollY > innerHeight * 0.6);
+    };
+    addEventListener('scroll', onScroll, { passive: true, signal });
+    onScroll();
+    signal.addEventListener('abort', () => {
+      document.body.removeAttribute('data-scrolled');
+      document.body.removeAttribute('data-show-home-docks');
+    });
+
+    // Planeta 3D: después del contenido y solo en dispositivos aptos (si no, queda el CSS).
+    const canvas = hero.querySelector<HTMLCanvasElement>('[data-planet-canvas]');
+    if (!canvas || !pickQuality()) return;
+    const start = () => {
+      if (signal.aborted) return;
+      void import('@/components/islands/PlanetScene')
+        .then(({ mountPlanet }) => mountPlanet(hero, canvas, signal))
+        .catch(() => {});
+    };
+    const idle = () =>
+      'requestIdleCallback' in window
+        ? requestIdleCallback(start, { timeout: 1500 })
+        : setTimeout(start, 300);
+    if (document.readyState === 'complete') idle();
+    else addEventListener('load', idle, { once: true, signal });
   });
 </script>
 
 <style>
-  .evolution-story {
-    position: relative;
-    height: 220svh;
-    min-height: 1600px;
-    background: #050608;
-    --journey: 0;
-    --morph-opacity: 0;
-    --primate-opacity: 1;
-    --primate-shift: 0vw;
-    --primate-scale: 1;
-    --copy-hero-opacity: 1;
-    --copy-planet-opacity: 0;
-  }
+  /* Geometría del planeta (fracciones del hero). PlanetScene.ts lee estas mismas variables. */
+  .hero-evo {
+    --planet-x: 0.795;
+    --planet-y: 1.02;
+    --planet-rw: 0.52;
+    --planet-rh: 0.93;
+    --planet-r: min(calc(var(--planet-rw) * 100cqw), calc(var(--planet-rh) * 100cqh));
+    --evo-progress: 0;
 
-  .evolution-stage {
-    position: sticky;
-    top: var(--header-height);
-    width: 100%;
-    height: calc(100svh - var(--header-height));
-    min-height: 600px;
+    position: relative;
+    height: 100svh;
+    min-height: 640px;
     overflow: hidden;
     isolation: isolate;
-    background: #050608;
+    container-type: size;
+    background: var(--color-bg);
   }
 
   .stars {
     position: absolute;
     z-index: -1;
     inset: 0;
-    opacity: 0.34;
+    opacity: 0.5;
     background-image:
-      radial-gradient(1px 1px at 14% 24%, rgb(244 245 247 / 0.8) 50%, transparent 100%),
-      radial-gradient(1px 1px at 71% 16%, rgb(244 245 247 / 0.6) 50%, transparent 100%),
-      radial-gradient(1px 1px at 84% 45%, rgb(244 245 247 / 0.5) 50%, transparent 100%),
-      radial-gradient(1px 1px at 42% 64%, rgb(244 245 247 / 0.48) 50%, transparent 100%),
-      radial-gradient(1px 1px at 92% 72%, rgb(244 245 247 / 0.65) 50%, transparent 100%);
+      radial-gradient(1px 1px at 12% 18%, var(--color-text) 50%, transparent 100%),
+      radial-gradient(1px 1px at 37% 9%, var(--color-text-dim) 50%, transparent 100%),
+      radial-gradient(1px 1px at 58% 22%, var(--color-text-dim) 50%, transparent 100%),
+      radial-gradient(1px 1px at 66% 6%, var(--color-text) 50%, transparent 100%),
+      radial-gradient(1px 1px at 91% 12%, var(--color-text-dim) 50%, transparent 100%),
+      radial-gradient(1px 1px at 47% 41%, var(--color-muted) 50%, transparent 100%),
+      radial-gradient(1px 1px at 24% 33%, var(--color-muted) 50%, transparent 100%);
     pointer-events: none;
   }
 
-  .earth-orb {
+  /* Planeta sin WebGL: disco oscuro con el borde iluminado arriba a la derecha. */
+  .planet-fallback {
     position: absolute;
     z-index: 0;
-    top: 50%;
-    left: 50%;
-    width: min(96vw, 96svh);
+    top: calc(var(--planet-y) * 100cqh - var(--planet-r));
+    left: calc(var(--planet-x) * 100cqw - var(--planet-r));
+    width: calc(var(--planet-r) * 2);
     aspect-ratio: 1;
     border-radius: 50%;
-    transform: translate3d(25vw, 0, 0) translate(-50%, -50%) scale(0.9);
-    transform-origin: center;
-    will-change: transform;
+    background:
+      radial-gradient(
+        circle at 62% 8%,
+        color-mix(in srgb, var(--color-text-dim) 16%, transparent),
+        transparent 30%
+      ),
+      radial-gradient(circle at 50% 50%, var(--color-bg) 60%, var(--color-surface) 100%);
+    box-shadow:
+      0 -2px 0 color-mix(in srgb, var(--color-cyan-bright) 45%, transparent),
+      0 -6px 26px color-mix(in srgb, var(--color-cyan) 22%, transparent);
+    transition: opacity 0.9s ease;
+    pointer-events: none;
   }
 
-  .earth-poster,
-  .earth-canvas,
-  .earth-atmosphere {
+  .planet-canvas {
     position: absolute;
+    z-index: 0;
     inset: 0;
-    display: block;
     width: 100%;
     height: 100%;
-    border-radius: 50%;
-  }
-
-  .earth-poster {
-    object-fit: contain;
-    filter: saturate(0.88) brightness(1.12);
-    transition: opacity 0.5s ease;
-  }
-
-  .earth-canvas {
-    z-index: 1;
     opacity: 0;
     outline: none;
+    transition: opacity 1.1s ease;
+  }
+
+  .hero-evo:global(.planet-ready) .planet-canvas {
+    opacity: 1;
+  }
+
+  .hero-evo:global(.planet-ready) .planet-fallback {
+    opacity: 0;
+  }
+
+  .planet-canvas:focus-visible {
+    outline: 1px solid var(--color-cyan);
+    outline-offset: -6px;
+  }
+
+  .hero-evo:global(.is-over-planet) {
     cursor: grab;
-    touch-action: pan-y;
-    transition: opacity 0.5s ease;
   }
 
-  .earth-canvas.is-ready {
-    opacity: 1;
-  }
-
-  .earth-canvas.is-ready ~ .earth-atmosphere {
-    opacity: 1;
-  }
-
-  .earth-canvas.is-dragging {
+  .hero-evo:global(.is-dragging) {
     cursor: grabbing;
+    user-select: none;
   }
 
-  .earth-canvas:focus-visible {
-    outline: 2px solid var(--color-cyan);
-    outline-offset: 6px;
-  }
-
-  .earth-orb.is-ready .earth-poster {
-    opacity: 0;
-  }
-
-  .earth-atmosphere {
-    z-index: 2;
-    border: 1px solid rgb(122 215 255 / 0.25);
-    box-shadow:
-      0 0 42px rgb(37 131 235 / 0.24),
-      0 0 120px rgb(37 131 235 / 0.08),
-      inset -24px -18px 40px rgb(0 0 0 / 0.16);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.5s ease;
-  }
-
-  .primate-scene {
+  /* --- Evolución ------------------------------------------------------------------------ */
+  .evo {
     position: absolute;
     z-index: 1;
-    bottom: -5svh;
-    left: -8vw;
-    width: min(112vw, 1680px);
-    aspect-ratio: 2.23;
-    opacity: var(--primate-opacity);
-    transform: translate3d(var(--primate-shift), 0, 0) scale(var(--primate-scale));
-    transform-origin: left bottom;
-    will-change: opacity, transform;
+    bottom: 0;
+    left: 0;
+    height: 100%;
+    margin: 0;
+    aspect-ratio: 1600 / 1536;
+    mix-blend-mode: lighten;
     pointer-events: none;
+    mask-image: linear-gradient(90deg, #000 62%, transparent 98%);
   }
 
-  .primate-photo,
-  .primate-digital {
+  .evo-layer {
     position: absolute;
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
     object-position: left bottom;
+    opacity: 0;
+    transition: opacity 0.6s ease;
   }
 
-  .primate-photo {
-    filter: brightness(0.8) contrast(1.1);
+  .evo-layer:global(.is-active) {
+    opacity: 1;
   }
 
-  .primate-digital {
-    opacity: var(--morph-opacity);
-    filter: grayscale(0.9) sepia(0.25) saturate(1.35) hue-rotate(126deg) brightness(1.25);
-    mix-blend-mode: screen;
-    mask-image: linear-gradient(105deg, transparent 8%, #000 57%, #000 76%, transparent 94%);
+  /* Entrada: se revela de izquierda a derecha con borde suave, siguiendo la línea de luz. */
+  .evo-layer:global(.is-entering) {
+    z-index: 2;
+    opacity: 1;
+    transition: none;
+    mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+    mask-size: 300% 100%;
+    animation: evo-reveal 1.5s cubic-bezier(0.65, 0, 0.35, 1) both;
   }
 
-  .evolution-lines {
-    position: absolute;
-    inset: 2% auto auto 7%;
-    width: 55%;
-    height: 93%;
-    color: #47e7f1;
-    opacity: var(--morph-opacity);
-    filter: drop-shadow(0 0 7px rgb(0 221 235 / 0.75));
-    mask-image: linear-gradient(110deg, transparent 8%, #000 55%, #000 72%, transparent 95%);
+  .evo-layer:global(.is-leaving) {
+    z-index: 1;
+    opacity: 1;
+    animation: evo-leave 1.5s ease both;
   }
 
-  .scene-copy {
+  .evo-scan {
     position: absolute;
     z-index: 3;
-    width: min(39vw, 620px);
-    right: max(8vw, calc((100vw - 1440px) / 2 + 8px));
-    color: var(--color-text);
-    will-change: opacity, transform;
+    top: 4%;
+    bottom: 0;
+    left: 0;
+    width: 2px;
+    opacity: 0;
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--color-cyan-bright) 22%,
+      var(--color-cyan) 78%,
+      transparent
+    );
+    box-shadow:
+      0 0 14px var(--color-cyan),
+      0 0 44px var(--color-cyan);
   }
 
-  .evolution-copy {
-    top: 22%;
-    opacity: var(--copy-hero-opacity);
+  .hero-evo:global(.is-sweeping) .evo-scan {
+    animation: evo-scan 1.5s cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+
+  @keyframes evo-reveal {
+    from {
+      mask-position: 100% 0;
+      filter: brightness(1.9) contrast(1.15);
+    }
+    60% {
+      filter: brightness(1.15);
+    }
+    to {
+      mask-position: 0% 0;
+      filter: none;
+    }
+  }
+
+  @keyframes evo-leave {
+    from {
+      filter: none;
+    }
+    to {
+      filter: brightness(0.4) blur(2px);
+    }
+  }
+
+  @keyframes evo-scan {
+    from {
+      left: 0%;
+      opacity: 0;
+    }
+    12% {
+      opacity: 1;
+    }
+    88% {
+      opacity: 1;
+    }
+    to {
+      left: 72%;
+      opacity: 0;
+    }
+  }
+
+  /* Sombra inferior: asienta la figura y deja legibles el HUD y las capacidades. */
+  .hero-shade {
+    position: absolute;
+    z-index: 2;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 34%;
+    background: linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--color-bg) 92%, transparent),
+      color-mix(in srgb, var(--color-bg) 55%, transparent) 45%,
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  /* --- Texto ---------------------------------------------------------------------------- */
+  .hero-copy {
+    position: absolute;
+    z-index: 3;
+    top: 28.5%;
+    left: 47.9%;
+    width: min(47%, 760px);
   }
 
   .terminal {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin: 0 0 clamp(20px, 3vw, 38px);
-    color: var(--color-text-soft);
-    font-size: clamp(13px, 1.1vw, 17px);
-    letter-spacing: 0.02em;
-  }
-
-  .terminal > span {
+    gap: 14px;
+    margin: 0 0 clamp(22px, 3.2cqh, 40px);
     color: var(--color-text);
+    font-size: clamp(14px, 1.05vw, 17px);
+    letter-spacing: 0.04em;
+  }
+
+  .prompt {
     font-family: var(--font-body);
-    font-size: 28px;
-    line-height: 0.8;
+    font-size: 1.7em;
+    font-weight: 300;
+    line-height: 0.6;
   }
 
-  .terminal i {
-    width: 7px;
-    height: 16px;
-    margin-left: -8px;
+  .caret {
+    width: 0.5em;
+    height: 1.2em;
+    margin-left: -10px;
     background: var(--color-text);
-    animation: terminal-blink 1s step-end infinite;
+    animation: caret-blink 1.05s step-end infinite;
   }
 
-  .evolution-copy h1 {
+  h1 {
     max-width: none;
-    margin: 0 0 24px;
-    color: #f4f5f7;
-    font-size: clamp(42px, 4.35vw, 76px);
-    font-weight: 400;
-    letter-spacing: -0.055em;
-    line-height: 1.03;
+    margin: 0 0 clamp(20px, 3.4cqh, 34px);
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-size: clamp(44px, 3.95vw, 80px);
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    line-height: 1.02;
   }
 
-  .evolution-copy h1 em {
-    color: #c7b5f6;
+  h1 em {
+    color: var(--color-violet-pale);
     font-style: normal;
   }
 
   .lede {
-    max-width: 560px;
-    margin: 0 0 30px;
-    color: #c7cbd1;
-    font-size: clamp(16px, 1.32vw, 20px);
-    line-height: 1.6;
+    max-width: 32em;
+    margin: 0 0 clamp(28px, 5cqh, 50px);
+    color: var(--color-text-soft);
+    font-size: clamp(16px, 1.18vw, 21px);
+    font-weight: 300;
+    line-height: 1.55;
   }
 
   .hero-actions {
     display: flex;
     flex-wrap: wrap;
-    gap: 16px;
+    gap: 24px;
   }
 
   .hero-actions :global(.button) {
-    min-width: 190px;
-    min-height: 54px;
-    border-radius: 8px;
-    font-size: 14px;
+    min-width: clamp(180px, 12.4vw, 230px);
+    min-height: clamp(48px, 5.5cqh, 56px);
+    justify-content: center;
+    gap: 18px;
+    border-radius: 6px;
+    font-size: 15px;
     font-weight: 500;
   }
 
   .hero-actions :global(.button-primary) {
-    justify-content: space-between;
-    border-color: #f4f5f7;
-    color: #050608;
-    background: #f4f5f7;
+    border-color: var(--color-text);
+    color: var(--color-bg);
+    background: var(--color-text);
+    box-shadow: 0 10px 40px color-mix(in srgb, var(--color-text) 8%, transparent);
+  }
+
+  .hero-actions :global(.button-primary:hover),
+  .hero-actions :global(.button-primary:focus-visible) {
+    color: var(--color-bg);
+    background: var(--color-text-soft);
   }
 
   .hero-actions :global(.button-secondary) {
-    border-color: rgb(244 245 247 / 0.5);
-    color: #f4f5f7;
-    background: rgb(5 6 8 / 0.1);
+    border-color: color-mix(in srgb, var(--color-text) 42%, transparent);
+    color: var(--color-text);
+    background: transparent;
   }
 
-  .hero-actions :global(.button span) {
-    font-size: 22px;
-    font-weight: 400;
+  .hero-actions :global(.button-secondary:hover),
+  .hero-actions :global(.button-secondary:focus-visible) {
+    border-color: var(--color-text);
+    background: color-mix(in srgb, var(--color-text) 6%, transparent);
   }
 
-  .planet-copy {
-    right: auto;
-    top: 34%;
-    left: clamp(32px, 8vw, 136px);
-    width: min(42vw, 640px);
-    opacity: var(--copy-planet-opacity);
-  }
-
-  .planet-index {
-    margin: 0 0 22px;
-    color: rgb(244 245 247 / 0.64);
-    font-size: 11px;
-    letter-spacing: 0.14em;
-  }
-
-  .planet-copy h2 {
-    margin: 0 0 20px;
-    color: #f4f5f7;
-    font-size: clamp(44px, 5vw, 82px);
-    font-weight: 400;
-    letter-spacing: -0.05em;
-    line-height: 1.05;
-  }
-
-  .planet-copy h2 span {
-    color: #f4f5f7;
-  }
-
-  .planet-hint {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin: 12px 0 0;
-    color: rgb(244 245 247 / 0.56);
-    font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-  }
-
-  .planet-hint span {
-    color: var(--color-cyan);
+  .arrow {
     font-size: 20px;
+    font-weight: 300;
+    transition: transform 0.25s ease;
   }
 
-  .capabilities {
+  .hero-actions :global(.button:hover) .arrow {
+    transform: translateX(4px);
+  }
+
+  /* --- HUD de evolución ---------------------------------------------------------------- */
+  .evo-hud {
     position: absolute;
     z-index: 4;
-    right: clamp(26px, 7.5vw, 124px);
-    bottom: 12%;
-    left: clamp(26px, 7.5vw, 124px);
+    bottom: clamp(26px, 5.5cqh, 54px);
+    left: max(var(--page-gutter), calc((100vw - 1440px) / 2));
+    width: clamp(190px, 15vw, 250px);
+    color: var(--color-text-dim);
+  }
+
+  .hud-head {
+    display: flex;
+    justify-content: space-between;
+    margin: 0 0 10px;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+  }
+
+  .hud-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .hud-track button {
+    display: block;
+    width: 100%;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .hud-track button::before {
+    display: block;
+    height: 2px;
+    background: color-mix(in srgb, var(--color-text) 16%, transparent);
+    transition:
+      background 0.4s ease,
+      box-shadow 0.4s ease;
+    content: '';
+  }
+
+  .hud-track button[data-done]::before {
+    background: var(--color-text);
+  }
+
+  .hud-track button[aria-current='step']::before {
+    background: var(--color-cyan);
+    box-shadow: 0 0 10px var(--color-cyan);
+  }
+
+  .hud-track button:hover::before {
+    background: var(--color-text-soft);
+  }
+
+  .hud-track button:focus-visible {
+    outline: 1px solid var(--color-cyan);
+    outline-offset: 2px;
+  }
+
+  .hud-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 6px 0 0;
+  }
+
+  .hud-foot strong {
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-size: 15px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+
+  .hud-toggle {
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    padding: 0;
+    border: 1px solid color-mix(in srgb, var(--color-text) 22%, transparent);
+    border-radius: 50%;
+    color: var(--color-text-soft);
+    background: transparent;
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .hud-toggle:hover,
+  .hud-toggle:focus-visible {
+    border-color: var(--color-text);
+    color: var(--color-text);
+  }
+
+  .hud-toggle svg {
+    width: 13px;
+    height: 13px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .hud-toggle path {
+    display: none;
+  }
+
+  .hud-toggle[data-state='pause'] .i-pause,
+  .hud-toggle[data-state='play'] .i-play,
+  .hud-toggle[data-state='replay'] .i-replay {
+    display: inline;
+  }
+
+  /* --- Capacidades --------------------------------------------------------------------- */
+  .capabilities {
+    position: absolute;
+    z-index: 3;
+    right: max(var(--page-gutter), calc((100vw - 1500px) / 2));
+    bottom: clamp(48px, 10.5cqh, 110px);
+    left: 34.5%;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    opacity: var(--copy-hero-opacity);
-    transition: opacity 0.2s ease;
   }
 
   .capabilities a {
     display: flex;
-    min-height: 88px;
+    min-height: 76px;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 9px;
-    padding: 0 18px;
-    border-left: 1px solid rgb(244 245 247 / 0.12);
-    color: rgb(244 245 247 / 0.9);
-    font-size: 13px;
-    line-height: 1.4;
+    gap: 12px;
+    padding: 4px 14px;
+    border-left: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent);
+    color: var(--color-text);
+    font-size: clamp(13px, 0.92vw, 15px);
+    line-height: 1.35;
     text-align: center;
     transition: color 0.2s ease;
   }
@@ -483,187 +687,182 @@ import primate from '@/assets/marca/primate-evolution.png';
     border-left: 0;
   }
 
-  .capabilities a:hover {
+  .capabilities a:hover,
+  .capabilities a:focus-visible {
     color: var(--color-cyan);
   }
 
   .capabilities svg {
-    width: 28px;
-    height: 28px;
+    width: 30px;
+    height: 30px;
     fill: none;
     stroke: currentColor;
-    stroke-width: 1.35;
+    stroke-width: 1.3;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
 
-  .scroll-cue {
-    position: absolute;
-    z-index: 4;
-    bottom: 3.2%;
-    left: 50%;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 0;
-    color: rgb(244 245 247 / 0.42);
-    font-size: 9px;
-    letter-spacing: 0.1em;
-    opacity: var(--copy-hero-opacity);
-    transform: translateX(-50%);
+  .capabilities span {
+    max-width: 11em;
   }
 
-  .scroll-cue span {
-    width: 1px;
-    height: 24px;
-    background: linear-gradient(180deg, rgb(244 245 247 / 0.72), transparent);
-  }
-
-  .lima-tag {
-    position: absolute;
-    z-index: 3;
-    right: 12%;
-    bottom: 23%;
-    margin: 0;
-    color: rgb(244 245 247 / 0.66);
-    font-size: 10px;
-    letter-spacing: 0.12em;
-    opacity: var(--copy-planet-opacity);
-  }
-
-  @keyframes terminal-blink {
+  @keyframes caret-blink {
     50% {
       opacity: 0;
     }
   }
 
-  @media (max-width: 1100px) {
-    .scene-copy {
-      right: 5vw;
-      width: 43vw;
+  /* Escritorio angosto / tablet horizontal */
+  @media (max-width: 1180px) and (min-width: 901px) {
+    .hero-copy {
+      left: 45%;
+      width: 50%;
     }
 
     .capabilities {
-      right: 4vw;
-      left: 4vw;
+      left: 30%;
     }
   }
 
-  @media (max-width: 700px) {
-    .evolution-story {
-      height: 205svh;
-      min-height: 1400px;
+  /* --- Móvil y tablet vertical: composición en columna ---------------------------------- */
+  @media (max-width: 900px) {
+    .hero-evo {
+      /* En columna la altura depende del texto: el planeta se ancla al ancho (--planet-yw). */
+      --planet-x: 0.9;
+      --planet-yw: 1.02;
+      --planet-rw: 0.8;
+      --planet-rh: 9;
+
+      display: flex;
+      height: auto;
+      min-height: 100svh;
+      flex-direction: column;
+      padding: calc(var(--header-height) + min(52svh, 118vw)) var(--page-gutter) 28px;
+      container-type: normal;
     }
 
-    .evolution-stage {
-      min-height: 620px;
+    .planet-fallback {
+      --planet-r: calc(var(--planet-rw) * 100vw);
+
+      top: calc(var(--planet-yw) * 100vw - var(--planet-r));
+      left: calc(var(--planet-x) * 100vw - var(--planet-r));
     }
 
-    .earth-orb {
-      width: min(124vw, 72svh);
-      transform: translate3d(20vw, -28vh, 0) translate(-50%, -50%) scale(0.68);
+    .evo {
+      top: calc(var(--header-height) - 1svh);
+      bottom: auto;
+      left: -16vw;
+      height: min(58svh, 130vw);
+      mask-image:
+        linear-gradient(90deg, #000 60%, transparent 96%),
+        linear-gradient(180deg, #000 72%, transparent 100%);
+      mask-composite: intersect;
     }
 
-    .primate-scene {
-      bottom: -3svh;
-      left: -35vw;
-      width: 170vw;
-      opacity: var(--primate-opacity);
+    .hero-shade {
+      display: none;
     }
 
-    .scene-copy,
-    .planet-copy {
-      top: 28%;
-      right: 7vw;
-      left: 7vw;
-      width: auto;
+    .hero-copy {
+      position: relative;
+      order: 1;
+      top: auto;
+      left: auto;
+      width: 100%;
+      max-width: 560px;
     }
 
-    .evolution-copy {
-      top: 26%;
+    h1 {
+      font-size: clamp(38px, 10.4vw, 60px);
     }
 
-    .evolution-copy h1 {
-      max-width: 520px;
-      font-size: clamp(42px, 10vw, 64px);
+    .terminal {
+      margin-bottom: 18px;
+      font-size: 13px;
     }
 
     .lede {
-      max-width: 440px;
+      margin-bottom: 26px;
       font-size: 16px;
     }
 
     .hero-actions {
-      gap: 10px;
+      gap: 12px;
     }
 
     .hero-actions :global(.button) {
       min-width: 0;
-      min-height: 48px;
-      padding-inline: 14px;
-      font-size: 12px;
+      min-height: 50px;
+      flex: 1 1 auto;
+      gap: 10px;
+      padding-inline: 16px;
+      font-size: 14px;
+      white-space: nowrap;
     }
 
-    .planet-copy {
-      top: 35%;
-    }
-
-    .planet-copy h2 {
-      font-size: clamp(42px, 10vw, 62px);
+    .evo-hud {
+      position: relative;
+      order: 0;
+      bottom: auto;
+      left: auto;
+      width: min(230px, 64vw);
+      margin: 0 0 26px;
     }
 
     .capabilities {
-      right: 5vw;
-      bottom: 6%;
-      left: 5vw;
+      position: relative;
+      order: 2;
+      right: auto;
+      bottom: auto;
+      left: auto;
       grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: 30px;
+      border-top: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
     }
 
     .capabilities a {
-      min-height: 68px;
+      min-height: 62px;
       flex-direction: row;
       justify-content: flex-start;
       gap: 10px;
-      padding: 8px 12px;
+      padding: 12px 10px 12px 0;
       border-left: 0;
-      font-size: 11px;
+      border-bottom: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
+      font-size: 13px;
       text-align: left;
     }
 
     .capabilities a:nth-child(even) {
-      border-left: 1px solid rgb(244 245 247 / 0.12);
+      padding-left: 14px;
+      border-left: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
     }
 
     .capabilities svg {
-      width: 23px;
-      height: 23px;
+      width: 22px;
+      height: 22px;
       flex: 0 0 auto;
-    }
-
-    .scroll-cue {
-      display: none;
-    }
-
-    .lima-tag {
-      right: 8%;
-      bottom: 20%;
     }
   }
 
-  @media (max-width: 380px) {
-    .evolution-copy h1 {
-      font-size: 38px;
+  @media (max-width: 900px) and (min-width: 600px) {
+    .hero-evo {
+      --planet-yw: 0.82;
+      --planet-rw: 0.62;
     }
 
-    .hero-actions :global(.button) {
-      padding-inline: 11px;
-      font-size: 11px;
+    .evo {
+      left: -4vw;
+      height: min(56svh, 96vw);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .terminal i {
+    .caret {
       animation: none;
+    }
+
+    .evo-layer {
+      transition: none;
     }
   }
 </style>
