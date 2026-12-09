@@ -116,3 +116,25 @@ function groupSources(rows: { k: string | null; n: number | string }[]) {
     .sort((a, b) => b.n - a.n)
     .slice(0, 10);
 }
+
+/** Resumen de hoy (hora de Lima) para la barra del equipo en la web pública. */
+export async function todayStats() {
+  const db = getDb();
+  if (!db) return null;
+  const today = sql`(now() at time zone 'America/Lima')::date`;
+  const [[v], [l]] = await Promise.all([
+    db
+      .select({ views: count(), visitors: countDistinct(pv.visitor) })
+      .from(pv)
+      .where(sql`(${pv.createdAt} at time zone 'America/Lima')::date = ${today}`),
+    db
+      .select({ n: count() })
+      .from(schema.leads)
+      .where(sql`(${schema.leads.createdAt} at time zone 'America/Lima')::date = ${today}`),
+  ]);
+  return {
+    visitors: Number(v?.visitors ?? 0),
+    views: Number(v?.views ?? 0),
+    leads: Number(l?.n ?? 0),
+  };
+}

@@ -7,6 +7,7 @@ import type { APIRoute } from 'astro';
 import { z } from 'zod';
 import { getDb, schema } from '@/lib/server/db';
 import { clientIp, hashIp, log, readJson } from '@/lib/server/http';
+import { isAdmin } from '@/lib/server/adminAuth';
 import { rateLimit } from '@/lib/server/rateLimit';
 
 export const prerender = false;
@@ -21,10 +22,12 @@ const BOT = /bot|crawl|spider|slurp|preview|headless|lighthouse|pagespeed|facebo
 const noContent = () =>
   new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
 
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async ({ request, cookies }) => {
   try {
     const ua = request.headers.get('user-agent') ?? '';
     if (!ua || BOT.test(ua)) return noContent();
+    // Las visitas de Jefferson con sesión abierta no cuentan.
+    if (isAdmin(cookies)) return noContent();
     const db = getDb();
     if (!db) return noContent();
 

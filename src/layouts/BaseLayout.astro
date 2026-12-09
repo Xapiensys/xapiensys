@@ -111,8 +111,10 @@ const avatar = await getImage({ src: tommyAvatar, width: 96, height: 96, format:
     <script>
       import { captureAttribution, scheduleGa4, track, type AnalyticsEvent } from '@/lib/analytics';
       import { PUBLIC_GA4_ID } from 'astro:env/client';
+      import { bootTeamPill } from '@/components/admin/teamPill';
 
       captureAttribution();
+      bootTeamPill();
       scheduleGa4(PUBLIC_GA4_ID);
 
       // Visitas propias para /admin/estadisticas (sin cookies; ver src/pages/api/pv.ts).

@@ -95,16 +95,29 @@ const maxPage = stats ? Math.max(1, ...stats.topPages.map((p) => p.n)) : 1;
 
       <section class="panel" aria-labelledby="t-dias">
         <h2 id="t-dias">Visitantes por día</h2>
-        <div class="bars" role="img" aria-label={`Visitas de los últimos ${days} días`}>
+        {/* SVG con atributos: la CSP del sitio bloquea los style="" en línea. */}
+        <svg
+          class="bars"
+          viewBox={`0 0 ${stats.series.length} 100`}
+          preserveAspectRatio="none"
+          role="img"
+          aria-label={`Visitas de los últimos ${days} días`}
+        >
+          {stats.series.map((s, i) => {
+            const hv = (s.views / maxViews) * 100;
+            const hu = (s.visitors / maxViews) * 100;
+            return (
+              <g>
+                <title>{`${s.d}: ${s.visitors} visitantes, ${s.views} vistas, ${s.leads} leads`}</title>
+                <rect class="v" x={i + 0.08} width="0.84" y={100 - hv} height={hv} />
+                <rect class="u" x={i + 0.08} width="0.84" y={100 - hu} height={hu} />
+              </g>
+            );
+          })}
+        </svg>
+        <div class="leadrow" aria-hidden="true">
           {stats.series.map((s) => (
-            <div
-              class="bar"
-              title={`${s.d}: ${s.visitors} visitantes, ${s.views} vistas, ${s.leads} leads`}
-            >
-              <i style={`height:${(s.views / maxViews) * 100}%`} />
-              <b style={`height:${(s.visitors / maxViews) * 100}%`} />
-              {s.leads > 0 && <em aria-hidden="true">●</em>}
-            </div>
+            <span>{s.leads > 0 ? '●' : ''}</span>
           ))}
         </div>
         <div class="axis">
@@ -125,9 +138,15 @@ const maxPage = stats ? Math.max(1, ...stats.topPages.map((p) => p.n)) : 1;
             {stats.topPages.map((p) => (
               <li>
                 <span class="k">{p.k}</span>
-                <span class="meter">
-                  <i style={`width:${(p.n / maxPage) * 100}%`} />
-                </span>
+                <svg
+                  class="meter"
+                  viewBox="0 0 100 4"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <rect class="bg" width="100" height="4" />
+                  <rect width={(p.n / maxPage) * 100} height="4" />
+                </svg>
                 <span class="n">{p.n}</span>
               </li>
             ))}
@@ -270,41 +289,28 @@ const maxPage = stats ? Math.max(1, ...stats.topPages.map((p) => p.n)) : 1;
     background: var(--color-surface);
   }
   .bars {
-    display: flex;
-    height: 180px;
-    align-items: flex-end;
-    gap: 2px;
-  }
-  .bar {
-    position: relative;
-    display: flex;
-    height: 100%;
-    flex: 1;
-    align-items: flex-end;
-    min-width: 0;
-  }
-  .bar i,
-  .bar b {
-    position: absolute;
-    bottom: 0;
-    left: 0;
+    display: block;
     width: 100%;
+    height: 180px;
   }
-  .bar i {
-    background: var(--color-violet);
+  .bars .v {
+    fill: var(--color-violet);
     opacity: 0.45;
   }
-  .bar b {
-    background: var(--color-cyan);
+  .bars .u {
+    fill: var(--color-cyan);
   }
-  .bar em {
-    position: absolute;
-    top: -2px;
-    left: 50%;
+  .leadrow {
+    display: flex;
+    height: 14px;
     color: var(--color-violet-pale);
     font-size: 9px;
-    font-style: normal;
-    transform: translateX(-50%);
+    line-height: 14px;
+    text-align: center;
+  }
+  .leadrow span {
+    flex: 1;
+    min-width: 0;
   }
   .axis {
     display: flex;
@@ -367,15 +373,17 @@ const maxPage = stats ? Math.max(1, ...stats.topPages.map((p) => p.n)) : 1;
     text-align: right;
   }
   .meter {
+    display: block;
     grid-column: 1 / -1;
     grid-row: 2;
+    width: 100%;
     height: 4px;
-    background: var(--color-border);
   }
-  .meter i {
-    display: block;
-    height: 100%;
-    background: var(--color-cyan);
+  .meter rect {
+    fill: var(--color-cyan);
+  }
+  .meter .bg {
+    fill: var(--color-border);
   }
   .links {
     display: grid;
