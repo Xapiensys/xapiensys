@@ -91,6 +91,12 @@ const year = new Date().getFullYear();
     <span>
       © {year} {site.name}
     </span>
+    <span class="footer-legal">
+      <a href="/privacidad">Política de privacidad</a>
+      <a class="footer-team" href="/admin/login" rel="nofollow" data-astro-reload>
+        Equipo
+      </a>
+    </span>
     <div class="footer-socials">
       {site.socials.map((s) => (
         <a href={s.url} target="_blank" rel="noopener noreferrer me">
@@ -98,12 +104,6 @@ const year = new Date().getFullYear();
         </a>
       ))}
     </div>
-    <span class="footer-legal">
-      <a href="/privacidad">Política de privacidad</a>
-      <a class="footer-team" href="/admin/login" rel="nofollow" data-astro-reload>
-        Equipo
-      </a>
-    </span>
   </div>
 </footer>
 
@@ -173,9 +173,11 @@ const year = new Date().getFullYear();
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 6px 20px;
-    padding-block: 12px 20px;
+    /* Todo a la izquierda: la esquina derecha es de los botones flotantes y su burbuja. */
+    justify-content: flex-start;
+    gap: 6px 28px;
+    /* Abajo deja libre la altura de los botones flotantes (WhatsApp + asistente, música) para que no tapen los enlaces. */
+    padding-block: 12px calc(max(16px, env(safe-area-inset-bottom)) + 148px);
     border-top: 1px solid var(--color-border);
     color: var(--color-muted);
     font-size: var(--text-xs);
