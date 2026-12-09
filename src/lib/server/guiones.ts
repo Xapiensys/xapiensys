@@ -38,9 +38,41 @@ const Guion = z.object({
   notasPuerta: z.array(z.string()).catch([]),
   extras: z.array(z.object({ titulo: str, cuerpo: str })).catch([]),
 });
+const num = z.number().catch(0);
+const AgendaIdea = z.object({
+  id: z.string(),
+  canal: z.string(),
+  dia: z.string(),
+  estado: z.enum(['candidato', 'elegido', 'descartado']).catch('candidato'),
+  titulo: str,
+  pilar: str,
+  formato: str,
+  objetivo: str,
+  puerta: num,
+  seg: num,
+  palabras: num,
+  gancho: str,
+  texto: str,
+  guion: z.array(z.object({ quien: str, texto: str })).catch([]),
+  remate: str,
+  cta: str,
+  envio: str,
+  fuente: str,
+  verificar: str,
+  ficha: str,
+  fichaId: str,
+});
+const AgendaSemana = z.object({
+  file: z.string(),
+  inicio: z.string(),
+  dias: z.number().catch(7),
+  meta: z.object({ min: z.number(), max: z.number() }).catch({ min: 3, max: 5 }),
+  ideas: z.array(AgendaIdea).catch([]),
+});
 const Data = z.object({
   generado: z.string(),
   guiones: z.array(Guion),
+  agenda: z.array(AgendaSemana).catch([]),
   ganchosBanco: z.array(z.object({ familia: str, plantilla: str, ejemplo: str })).catch([]),
   puertaCriterios: z.array(z.object({ id: str, nombre: str, c0: str, c1: str, c2: str })).catch([]),
   docs: z.record(z.string(), z.string()).catch({}),
@@ -48,6 +80,8 @@ const Data = z.object({
 
 export type GuionesData = z.infer<typeof Data>;
 export type Guion = z.infer<typeof Guion>;
+export type AgendaIdea = z.infer<typeof AgendaIdea>;
+export type AgendaSemana = z.infer<typeof AgendaSemana>;
 
 export const ESTADOS = ['idea', 'aprobado', 'voz', 'produccion', 'publicado', 'medido'] as const;
 export const ESTADO_TXT: Record<string, string> = {

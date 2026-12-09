@@ -1,0 +1,184 @@
+---
+/**
+ * Agenda de reels (solo Jefferson). Dos canales, cada uno con su semana: por día, los guiones
+ * elegidos y los candidatos de reserva. Las ideas vienen de videos-agencia (`agenda/*.md`);
+ * elegir, quitar, mover de día y marcar hecho se guarda en la base (`agenda_picks`).
+ */
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import AdminNav from '@/components/admin/AdminNav.astro';
+import '@/components/admin/agenda.css';
+import { isAdmin } from '@/lib/server/adminAuth';
+import { loadGuiones } from '@/lib/server/guiones';
+import { diasDe, hoyLima, ideasEfectivas, semanaActual } from '@/lib/server/agenda';
+import { log } from '@/lib/server/http';
+
+export const prerender = false;
+
+if (!isAdmin(Astro.cookies)) return Astro.redirect('/admin/login');
+Astro.response.headers.set('cache-control', 'no-store');
+Astro.response.headers.set('x-robots-tag', 'noindex');
+
+const hoy = hoyLima();
+const { data, error } = await loadGuiones();
+const semanas = data?.agenda ?? [];
+const pedida = Astro.url.searchParams.get('semana');
+const semana = semanas.find((s) => s.inicio === pedida) ?? semanaActual(semanas, hoy);
+
+let ideas: Awaited<ReturnType<typeof ideasEfectivas>>['ideas'] = [];
+let conDb = false;
+let dbError = false;
+if (semana) {
+  try {
+    const r = await ideasEfectivas(semana);
+    ideas = r.ideas;
+    conDb = r.db;
+  } catch (e) {
+    log('admin.agenda.load', e);
+    ideas = semana.ideas.map((i, k) => ({
+      ...i,
+      diaOriginal: i.dia,
+      estadoOriginal: i.estado,
+      hecho: false,
+      orden: k,
+    }));
+    dbError = true;
+  }
+}
+
+const orden = [...semanas].sort((a, b) => a.inicio.localeCompare(b.inicio));
+const idx = semana ? orden.findIndex((s) => s.inicio === semana.inicio) : -1;
+const prev = idx > 0 ? orden[idx - 1] : null;
+const next = idx >= 0 && idx < orden.length - 1 ? orden[idx + 1] : null;
+
+const fmt = (iso: string, o: Intl.DateTimeFormatOptions) =>
+  new Date(`${iso}T12:00:00Z`).toLocaleDateString('es-PE', { timeZone: 'UTC', ...o });
+const dias = semana ? diasDe(semana) : [];
+const rango = semana
+  ? `${fmt(dias[0]!, { day: 'numeric', month: 'short' })} – ${fmt(dias[dias.length - 1]!, { day: 'numeric', month: 'short' })}`
+  : '';
+
+const clientData = semana
+  ? {
+      hoy,
+      file: semana.file,
+      inicio: semana.inicio,
+      dias,
+      meta: semana.meta,
+      db: conDb && !dbError,
+      ideas,
+    }
+  : null;
+const safeJson = (o: unknown) => JSON.stringify(o).replace(/</g, '\\u003c');
+---
+
+<AdminLayout title="Agenda">
+  <AdminNav current="agenda" />
+
+  {error && <p class="ag-notice error">{error}</p>}
+  {dbError && (
+    <p class="ag-notice error">
+      La base de datos no respondió: ves la agenda tal como está en el archivo y no se puede
+      guardar.
+    </p>
+  )}
+  {semana && !conDb && !dbError && (
+    <p class="ag-notice">
+      Sin <code>DATABASE_URL</code>: la agenda se ve, pero lo que elijas no se guarda.
+    </p>
+  )}
+
+  {!semana && (
+    <section class="ag-empty">
+      <p class="ag-eyebrow">AGENDA</p>
+      <h1>Todavía no hay semana cargada</h1>
+      <p>
+        Pide a Claude en <code>videos-agencia</code> la agenda de la semana: se escribe en
+        <code>agenda/AAAA-MM-DD.md</code>, se ejecuta <code>npm run panel</code> y aparece aquí en
+        un minuto.
+      </p>
+    </section>
+  )}
+
+  {semana && clientData && (
+    <div class="ag" id="ag" data-canal="xapiensys">
+      <header class="ag-hero">
+        <div class="ag-hero-text">
+          <p class="ag-eyebrow">
+            AGENDA DE REELS · META {semana.meta.min}–{semana.meta.max} POR DÍA Y CANAL
+          </p>
+          <h1>
+            Semana del <span class="ag-range">{rango}</span>
+          </h1>
+          <nav class="ag-weeks" aria-label="Otras semanas">
+            {prev ? (
+              <a href={`/admin/agenda?semana=${prev.inicio}`}>← Semana anterior</a>
+            ) : (
+              <span />
+            )}
+            {next && <a href={`/admin/agenda?semana=${next.inicio}`}>Semana siguiente →</a>}
+          </nav>
+        </div>
+        <div class="ag-tabs" role="tablist" aria-label="Canal">
+          <button
+            type="button"
+            role="tab"
+            class="ag-tab x"
+            data-canal="xapiensys"
+            aria-selected="true"
+          >
+            <span class="ag-tab-dot" aria-hidden="true"></span>
+            <span>
+              <strong>Xapiensys</strong>
+              <small>Negocios y clientes</small>
+            </span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="ag-tab j"
+            data-canal="jefferson"
+            aria-selected="false"
+          >
+            <span class="ag-tab-dot" aria-hidden="true"></span>
+            <span>
+              <strong>Jefferson</strong>
+              <small>Marca personal</small>
+            </span>
+          </button>
+        </div>
+      </header>
+
+      <section class="ag-kpis" id="ag-kpis" aria-live="polite"></section>
+
+      <section class="ag-week" aria-label="Días de la semana">
+        <div class="ag-strip" id="ag-strip" role="tablist" aria-label="Día"></div>
+      </section>
+
+      <section class="ag-day" id="ag-day" aria-live="polite"></section>
+
+      <footer class="ag-foot">
+        <button type="button" class="ag-btn ghost" id="ag-copy-plan">
+          Copiar plan para Claude
+        </button>
+        <p>
+          Ideas: <code>videos-agencia/agenda/{semana.file}</code>. Tus decisiones se guardan aquí y
+          mandan sobre el archivo. Antes de producir, cada elegido pasa a ficha completa y otra vez
+          por la puerta (≥ 15/20).
+        </p>
+      </footer>
+
+      <dialog class="ag-sheet" id="ag-sheet" aria-labelledby="ag-sheet-title">
+        <div class="ag-sheet-inner" id="ag-sheet-body"></div>
+      </dialog>
+      <div class="ag-toast" id="ag-toast" role="status" aria-live="polite"></div>
+      <div class="ag-confetti" id="ag-confetti" aria-hidden="true"></div>
+
+      <script type="application/json" id="ag-data" is:inline set:html={safeJson(clientData)} />
+    </div>
+  )}
+</AdminLayout>
+
+<script>
+  import { bootAgenda } from '@/components/admin/agendaClient';
+  bootAgenda();
+</script>

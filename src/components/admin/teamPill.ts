@@ -69,6 +69,7 @@ function render(today: Today) {
     menu.append(stats);
   }
   for (const [href, txt] of [
+    ['/admin/agenda', 'Agenda'],
     ['/admin/guiones', 'Guiones'],
     ['/admin/estadisticas', 'Estadísticas'],
     ['/admin', 'Leads'],

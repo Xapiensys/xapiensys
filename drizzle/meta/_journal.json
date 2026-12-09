@@ -29,6 +29,13 @@
       "when": 1796766244332,
       "tag": "0003_visitas",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796838073646,
+      "tag": "0004_agenda",
+      "breakpoints": true
     }
   ]
 }

@@ -56,11 +56,14 @@ const semana = data
   : 0;
 const words = (s: string) =>
   s
-    .replace(/(DUEÑO|ROBOT|CLIENTE|NARRADOR)[^:]*:/g, '')
+    .replace(/\b[A-ZÁÉÍÓÚÑ]{3,}(?: [A-ZÁÉÍÓÚÑ]{3,})?(?: \([^)]*\))?:/g, '')
     .split(/\s+/)
     .filter((w) => /[\p{L}\d]/u.test(w)).length;
 const spk = (s: string) =>
-  inline(s).replace(/(DUEÑO|ROBOT|CLIENTE|NARRADOR)([^:]*):/g, '<span class="spk">$1$2:</span>');
+  inline(s).replace(
+    /\b([A-ZÁÉÍÓÚÑ]{3,}(?: [A-ZÁÉÍÓÚÑ]{3,})?)( \([^)]*\))?:/g,
+    '<span class="spk">$1$2:</span>',
+  );
 
 const clientData = g
   ? {

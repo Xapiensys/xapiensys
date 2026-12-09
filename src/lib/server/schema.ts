@@ -10,6 +10,8 @@ import {
   primaryKey,
   numeric,
   index,
+  boolean,
+  date,
 } from 'drizzle-orm/pg-core';
 
 export const leadStatus = ['nuevo', 'contactado', 'propuesta', 'ganado', 'perdido'] as const;
@@ -114,4 +116,25 @@ export const pageViews = pgTable(
     utmSource: varchar('utm_source', { length: 60 }),
   },
   (t) => [index('page_views_created_at_idx').on(t.createdAt)],
+);
+
+export const agendaEstados = ['candidato', 'elegido', 'descartado'] as const;
+
+/**
+ * Decisiones del equipo sobre la agenda de reels. Las ideas viven en videos-agencia (agenda/*.md);
+ * aquí solo se guarda lo que se cambió en el admin: estado, día, orden y si ya se hizo.
+ * Sin fila, manda lo que dice el archivo.
+ */
+export const agendaPicks = pgTable(
+  'agenda_picks',
+  {
+    ideaId: varchar('idea_id', { length: 40 }).primaryKey(),
+    canal: varchar('canal', { length: 16 }).notNull(),
+    dia: date('dia', { mode: 'string' }).notNull(),
+    estado: varchar('estado', { length: 12, enum: agendaEstados }).notNull(),
+    orden: integer('orden').notNull().default(0),
+    hecho: boolean('hecho').notNull().default(false),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('agenda_picks_dia_idx').on(t.dia)],
 );
