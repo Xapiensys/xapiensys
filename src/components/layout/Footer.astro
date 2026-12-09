@@ -28,6 +28,10 @@ const year = new Date().getFullYear();
           {site.phone.display}
         </a>
         <a href={`mailto:${site.email}`}>{site.email}</a>
+        <!-- Acceso del equipo: arriba a la izquierda, donde ningún botón flotante lo tapa. -->
+        <a class="footer-team" href="/admin/login" rel="nofollow" data-astro-reload>
+          Equipo
+        </a>
       </address>
     </div>
     <nav aria-label="Productos">
@@ -93,9 +97,6 @@ const year = new Date().getFullYear();
     </span>
     <span class="footer-legal">
       <a href="/privacidad">Política de privacidad</a>
-      <a class="footer-team" href="/admin/login" rel="nofollow" data-astro-reload>
-        Equipo
-      </a>
     </span>
     <div class="footer-socials">
       {site.socials.map((s) => (
@@ -197,7 +198,7 @@ const year = new Date().getFullYear();
     transition: color 0.18s ease;
   }
 
-  .footer-legal .footer-team {
+  .footer-brand .footer-team {
     color: var(--color-muted);
   }
 
