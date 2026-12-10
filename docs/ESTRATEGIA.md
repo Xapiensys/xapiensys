@@ -5,14 +5,14 @@
 Xapiensys es una agencia B2B de software, automatización y producción creativa, con alcance internacional. Su prioridad inmediata es generar ingresos reales mediante soluciones empresariales repetibles. Sales First, Development Second: identificar demanda, presentar una oferta, validar con un piloto pagado, desarrollar, entregar, medir y reutilizar. No desarrollar aplicaciones especulativas sin evidencia comercial.
 
 ### 2. Catálogo oficial inicial
-Los tres productos insignia son hipótesis comerciales aprobadas para validación, no éxitos de ventas demostrados. Los precios son iniciales orientativos en USD, sujetos a alcance y costos.
+Los tres productos insignia son hipótesis comerciales aprobadas para validación, no éxitos de ventas demostrados. Para Perú, los precios de entrada son los valores en soles de la tabla y corresponden a alcances limitados; antes de iniciar se confirma por escrito alcance, costos de terceros y tributos aplicables.
 
 | Producto | Oferta | Precio inicial |
 |---|---|---|
-| X-Sales AI | Asistente comercial IA: consultas, captura de prospectos, derivación humana y seguimiento autorizado | Desde $249 + mensualidad según consumo |
-| X-Quote | Cotizaciones, materiales, mano de obra, márgenes, clientes y PDF profesional | Desde $149; módulos adicionales cotizados |
-| X-Studio | Creatividades publicitarias, edición de videos verticales y variantes para marcas y ecommerce | Desde $99 por paquete |
-| Web Express | Landing comercial adaptable, contacto, WhatsApp y SEO técnico básico | Desde S/350 en Perú; cotización internacional |
+| X-Sales AI | Asistente comercial IA: consultas, captura de prospectos, derivación humana y seguimiento autorizado | Desde S/199 + servicio mensual desde S/69 (consumo externo aparte) |
+| X-Quote | Cotizaciones, materiales, mano de obra, márgenes, clientes y PDF profesional | Desde S/149 para un flujo acotado |
+| X-Studio | Creatividades publicitarias, edición de videos verticales y variantes para marcas y ecommerce | Desde S/79 por edición básica con material del cliente |
+| Web Express | Landing comercial adaptable, contacto, WhatsApp y SEO técnico básico | Desde S/249 para una landing de entrada |
 
 Web Express es el servicio base, no un cuarto producto insignia. Desarrollo personalizado queda disponible mediante cotización, sin distraer del catálogo principal.
 

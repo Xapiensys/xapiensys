@@ -11,8 +11,18 @@ import QuoteRequest from '@/components/sections/QuoteRequest.astro';
 import SectionLabel from '@/components/ui/SectionLabel.astro';
 import Button from '@/components/ui/Button.astro';
 import OfferIcon from '@/components/ui/OfferIcon.astro';
-import { formatPrice, getOffers, offerPath, stageLabel, type Offer } from '@/lib/ofertas';
-import type { OfferId } from '@/lib/quoteOptions';
+import { getOffers, offerId, offerPath, type Offer } from '@/lib/ofertas';
+import {
+  CATALOG_CURRENCY,
+  catalogPriceNotice,
+  formatFrom,
+  formatPen,
+  formatPlan,
+  fromAmount,
+  monthlyLine,
+  offerPricing,
+  planSummaries,
+} from '@/lib/catalogPricing';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import { ogPath } from '@/lib/ogPages';
 
@@ -30,6 +40,9 @@ interface Props {
 }
 const { offer, others } = Astro.props;
 const d = offer.data;
+const id = offerId(offer);
+const pricing = offerPricing[id];
+const monthly = monthlyLine(id);
 const path = offerPath(offer.id);
 const waHref = buildWhatsAppUrl({ intent: 'oferta', topic: d.waTopic });
 const track = `oferta_${offer.id}`;
@@ -48,13 +61,13 @@ const track = `oferta_${offer.id}`;
   service={{
     name: d.name,
     description: d.description,
-    priceFrom: d.price.amount,
-    currency: d.price.currency,
+    priceFrom: fromAmount(id),
+    currency: CATALOG_CURRENCY,
   }}
   waIntent="oferta"
   waTopic={d.waTopic}
 >
-  <PageHero label={`${d.kind} · ${stageLabel[d.stage]}`} title={d.h1} lede={d.lede} ctas={false}>
+  <PageHero label={d.kind} title={d.h1} lede={d.lede} ctas={false}>
     <div class="hero-actions">
       <Button href="#solicitud" track="cta_quote_click" trackLocation={track}>
         Cotizar {d.name}
@@ -71,8 +84,8 @@ const track = `oferta_${offer.id}`;
     </div>
     <p class="hero-price">
       <OfferIcon name={d.icon} size={20} />
-      Desde <strong>{formatPrice(d.price)}</strong>
-      {d.price.suffix}
+      Desde <strong>{formatFrom(id)}</strong>
+      <a href="#planes">Ver planes</a>
     </p>
   </PageHero>
 
@@ -116,26 +129,27 @@ const track = `oferta_${offer.id}`;
         ))}
       </ul>
     </div>
-    <aside class="price-card" aria-label={`Precio orientativo de ${d.name}`}>
-      <p class="stage mono">{stageLabel[d.stage]}</p>
-      <p class="amount">
-        <span>Desde</span>
-        <strong>{formatPrice(d.price)}</strong>
-        {d.price.suffix && <span>{d.price.suffix}</span>}
-      </p>
-      <p class="note">{d.price.note}</p>
-      {d.stage === 'piloto' && (
-        <p class="note">
-          Empezamos con un piloto pagado de alcance acotado para validarlo en tu negocio antes de
-          escalar.
-        </p>
-      )}
+    <aside class="price-card" id="planes" aria-labelledby="plans-title">
+      <h3 id="plans-title" class="plans-title mono">
+        Planes de entrada
+      </h3>
+      <ul class="plans">
+        {pricing.plans.map((p) => (
+          <li>
+            <p class="plan-head">
+              <span class="plan-name">{p.name}</span>
+              <strong>{p.orMore ? formatPlan(p) : formatPen(p.amount)}</strong>
+            </p>
+            <p class="plan-text">{planSummaries[p.id]}</p>
+          </li>
+        ))}
+      </ul>
+      <p class="note">{d.entryScope}</p>
+      {monthly && <p class="note">{monthly}</p>}
       <Button href="#solicitud" track="cta_quote_click" trackLocation={`${track}_precio`}>
         Solicitar cotización
       </Button>
-      <p class="fine">
-        Precio orientativo. El monto final se confirma por escrito antes de cobrar.
-      </p>
+      <p class="fine">{catalogPriceNotice}</p>
     </aside>
   </section>
 
@@ -167,7 +181,7 @@ const track = `oferta_${offer.id}`;
     index="03"
     steps={d.steps}
     title="Cómo empezamos"
-    intro="Tres pasos, con alcance y precio aprobados por ti antes de empezar."
+    intro="Empezamos con un alcance acotado: alcance, plazo y precio quedan por escrito y los apruebas antes de pagar. Normalmente pedimos un anticipo del 50 % y el saldo a la entrega."
     visual={false}
   />
 
@@ -194,7 +208,7 @@ const track = `oferta_${offer.id}`;
         .
       </p>
     </div>
-    <QuoteRequest product={offer.id as OfferId} waTopic={d.waTopic} />
+    <QuoteRequest product={id} waTopic={d.waTopic} />
   </section>
 
   <nav class="section-shell section-pad others" aria-labelledby="others-title">
@@ -212,7 +226,7 @@ const track = `oferta_${offer.id}`;
             <OfferIcon name={o.data.icon} size={24} />
             <span>
               <b>{o.data.name}</b>
-              {o.data.kind} · desde {formatPrice(o.data.price)}
+              {o.data.kind} · desde {formatFrom(offerId(o))}
             </span>
           </a>
         </li>

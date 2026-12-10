@@ -1,8 +1,8 @@
 ---
 /**
- * Portada «Commercial First» (docs/ESTRATEGIA.md): primero el catálogo que se vende
- * (X-Sales AI, X-Quote, X-Studio y Web Express) con su camino a cotización; debajo, todo lo
- * que ya construimos —apps propias, simulador, demos y desarrollo a medida— como «Más de Xapiensys».
+ * Portada (Commercial Update 2.0, brief en docs/AI_HANDOFF.md): Hero → 4 ofertas → Simulador →
+ * Demos → Tommy → Metodología → A medida → Apps → Empresa/internacional → FAQ y contacto.
+ * Los montos vienen de src/lib/catalogPricing.ts (fuente única).
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Hero from '@/components/sections/Hero.astro';
@@ -14,11 +14,17 @@ import ProductsCatalog from '@/components/sections/ProductsCatalog.astro';
 import SimulatorTeaser from '@/components/sections/SimulatorTeaser.astro';
 import DemoShowcase from '@/components/sections/DemoShowcase.astro';
 import ServicesGrid from '@/components/sections/ServicesGrid.astro';
+import Coverage from '@/components/sections/Coverage.astro';
 import FAQ from '@/components/sections/FAQ.astro';
 import FinalCTA from '@/components/sections/FinalCTA.astro';
 import { getReadyProducts } from '@/lib/productos';
+import { formatPen, fromAmount } from '@/lib/catalogPricing';
+import { offerOptions } from '@/lib/quoteOptions';
 
-// Apps publicadas: el «plus» que acompaña a las tres soluciones principales.
+// Precio de entrada más bajo del catálogo, para la meta description.
+const lowestFrom = formatPen(Math.min(...offerOptions.map((o) => fromAmount(o.value))));
+
+// Apps publicadas: el plus que acompaña a las cuatro soluciones.
 const appCount = (await getReadyProducts()).length;
 const appCountWord =
   [
@@ -40,78 +46,52 @@ const salesSteps = [
     text: 'Alcance, plazos, criterios de aceptación y precio, antes de cobrar nada.',
   },
   {
-    title: 'Piloto pagado',
-    text: 'Arrancamos con un alcance acotado, normalmente con un anticipo del 50 %.',
+    title: 'Puesta en marcha acotada',
+    text: 'Arrancamos con el alcance aprobado, normalmente con un anticipo del 50 %.',
   },
   {
     title: 'Entrega y medición',
-    text: 'Entregamos, medimos contigo lo que cambió y decidimos juntos si escalar.',
+    text: 'Entregamos, medimos contigo lo que cambió y decidimos juntos si ampliar.',
   },
 ];
 ---
 
 <BaseLayout
   title="Xapiensys | Software, IA y contenido para vender más"
-  description="Asistente comercial con IA, sistema de cotizaciones, producción creativa y landing pages para empresas. Precios claros y piloto pagado. Cotiza hoy."
+  description={`Asistente comercial con IA, cotizaciones, producción creativa y landing pages para empresas en Perú. Planes desde ${lowestFrom}. Cotiza hoy.`}
   path="/"
 >
   <Hero />
   <OffersCatalog index="01" trackLocation="home_catalogo" />
+  <SimulatorTeaser index="02" />
+  <DemoShowcase index="03" />
+  <ChatSection index="04" />
   <ProcessSteps
-    index="02"
+    index="05"
     steps={salesSteps}
-    title="Primero validamos. Después escalamos."
-    intro="Sin proyectos eternos ni promesas en el aire: cada solución empieza pequeña, se prueba en tu negocio y crece con resultados."
+    title="Primero validamos. Después ampliamos."
+    intro="Sin proyectos eternos ni promesas en el aire: cada solución empieza con un alcance acotado, se prueba en tu negocio y crece solo si lo apruebas."
     visual={false}
   />
-  <Commitments index="03" />
-  <ChatSection index="04" />
-
-  <div class="section-shell more" role="presentation">
-    <p class="mono">MÁS DE XAPIENSYS</p>
-    <span aria-hidden="true"></span>
-  </div>
-
-  <ProductsCatalog
-    index="05"
-    id="apps"
-    label="EL PLUS · APPS XAPIENSYS"
-    title="Y un plus:"
-    titleAccent={`${appCountWord} para usar.`}
-    intro="Además de nuestras tres soluciones principales, diseñamos, publicamos y mantenemos apps propias. Las abres en tu celular o tu PC y empiezas hoy."
-    showAllLink
-    trackLocation="home_productos"
-  />
-  <SimulatorTeaser index="06" />
-  <DemoShowcase index="07" />
+  <Commitments index="06" />
   <ServicesGrid
-    index="08"
+    index="07"
     label="A MEDIDA"
     title="¿Necesitas algo propio?"
     titleAccent="Lo cotizamos aparte."
     intro="Sistemas, webs, tiendas, chatbots y automatizaciones a la medida de tu empresa, con la misma ingeniería de nuestros productos."
   />
-  <FAQ page="home" index="09" />
-  <FinalCTA index="10" />
+  <ProductsCatalog
+    index="08"
+    id="apps"
+    label="EL PLUS · APPS XAPIENSYS"
+    title="Y un plus:"
+    titleAccent={`${appCountWord} para usar.`}
+    intro="Además de nuestras cuatro soluciones, diseñamos, publicamos y mantenemos apps propias. Las abres en tu celular o tu PC y empiezas hoy."
+    showAllLink
+    trackLocation="home_productos"
+  />
+  <Coverage index="09" />
+  <FAQ page="home" index="10" />
+  <FinalCTA index="11" />
 </BaseLayout>
-
-<style>
-  .more {
-    display: flex;
-    align-items: center;
-    gap: var(--space-5);
-    padding-top: var(--space-8);
-  }
-
-  .more p {
-    margin: 0;
-    color: var(--color-text-dim);
-    white-space: nowrap;
-  }
-
-  .more span {
-    height: 1px;
-    flex: 1;
-    background: linear-gradient(90deg, var(--color-border-strong), transparent);
-  }
-</style>

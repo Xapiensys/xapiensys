@@ -27,8 +27,8 @@ export const site = {
     countryName: 'Perú',
   },
   areaServed: ['Lima', 'Perú', 'Latinoamérica'],
-  // Sin montos públicos: cada proyecto se cotiza a medida.
-  priceRange: 'A cotizar',
+  // Rango inicial publicado para las ofertas de Perú; el precio final depende del alcance.
+  priceRange: 'Desde S/79',
   knowsAbout: [
     'Desarrollo de software',
     'Ingeniería de software',
@@ -58,17 +58,26 @@ export const site = {
 
 export const absoluteUrl = (path: string): string => new URL(path, site.url).toString();
 
-export type NavItem = { label: string; href: string };
+export type NavLink = { label: string; href: string; note?: string };
+export type NavItem = NavLink & { children?: NavLink[] };
 
 /**
- * Commercial First (docs/ESTRATEGIA.md): el menú vende el catálogo. Apps propias, servicios a
- * medida, sectores y proyectos siguen en el sitio (pie de página y portada, más abajo).
+ * Commercial Update 2.0 (brief en docs/AI_HANDOFF.md): Soluciones agrupa las cuatro ofertas;
+ * después Simulador, Demos, Apps y Empresa. El CTA «Cotizar proyecto» va aparte en la cabecera.
  */
 export const mainNav: NavItem[] = [
-  { label: 'X-Sales AI', href: '/x-sales' },
-  { label: 'X-Quote', href: '/x-quote' },
-  { label: 'X-Studio', href: '/x-studio' },
-  { label: 'Web Express', href: '/web-express' },
+  {
+    label: 'Soluciones',
+    href: '/#soluciones',
+    children: [
+      { label: 'X-Sales AI', href: '/x-sales', note: 'Asistente comercial con IA' },
+      { label: 'X-Quote', href: '/x-quote', note: 'Sistema de cotizaciones' },
+      { label: 'X-Studio', href: '/x-studio', note: 'Producción creativa' },
+      { label: 'Web Express', href: '/web-express', note: 'Landing comercial' },
+    ],
+  },
+  { label: 'Simulador', href: '/simulador' },
+  { label: 'Demos', href: '/proyectos' },
   { label: 'Apps', href: '/productos' },
   { label: 'Empresa', href: '/empresa' },
 ];

@@ -6,7 +6,8 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { getReadyProducts } from '@/lib/productos';
-import { formatPrice, getOffers, offerPath } from '@/lib/ofertas';
+import { getOffers, offerId, offerPath } from '@/lib/ofertas';
+import { monthlyLine, planLine } from '@/lib/catalogPricing';
 import { absoluteUrl, site } from '@/lib/site';
 
 export const prerender = true;
@@ -38,7 +39,7 @@ ${site.name} (también escrito ${site.alternateNames.slice(0, 2).join(' o ')}) e
 
 ## Soluciones comerciales (precios orientativos «desde»)
 
-${list(ofertas.map((o) => ({ url: absoluteUrl(offerPath(o.id)), name: o.data.name, text: `${o.data.kind}. ${o.data.short} Desde ${formatPrice(o.data.price)}${o.data.price.suffix ? ` ${o.data.price.suffix}` : ''}.` })))}
+${list(ofertas.map((o) => ({ url: absoluteUrl(offerPath(o.id)), name: o.data.name, text: `${o.data.kind}. ${o.data.short} Planes: ${planLine(offerId(o))}. ${monthlyLine(offerId(o)) ?? ''} Alcance acotado; monto final por escrito.` })))}
 
 ## Apps propias (listas para usar)
 

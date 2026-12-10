@@ -12,11 +12,37 @@ const isActive = (href: string) => current === href || current.startsWith(`${hre
   <Logo label="Xapiensys, inicio" />
   <MobileMenu />
   <nav id="main-nav" aria-label="Navegación principal">
-    {mainNav.map((item) => (
-      <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
-        {item.label}
-      </a>
-    ))}
+    {mainNav.map((item) =>
+      item.children ? (
+        <details class="nav-group" data-nav-group>
+          <summary class:list={[{ 'is-current': item.children.some((c) => isActive(c.href)) }]}>
+            {item.label}
+            <svg viewBox="0 0 12 12" aria-hidden="true">
+              <path d="M3 4.5 6 7.5 9 4.5" />
+            </svg>
+          </summary>
+          <ul>
+            {item.children.map((child) => (
+              <li>
+                <a
+                  href={child.href}
+                  aria-current={isActive(child.href) ? 'page' : undefined}
+                  data-track="service_click"
+                  data-track-location="header_soluciones"
+                >
+                  <b>{child.label}</b>
+                  {child.note && <span>{child.note}</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : (
+        <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>
+          {item.label}
+        </a>
+      ),
+    )}
     <a
       class="nav-whatsapp"
       href={buildWhatsAppUrl({ intent: 'consultoria' })}
@@ -56,6 +82,184 @@ const isActive = (href: string) => current === href || current.startsWith(`${hre
     </button>
   </nav>
 </header>
+
+<script>
+  import { onPageLoad } from '@/lib/pageLifecycle';
+
+  // Menú «Soluciones»: se cierra con Escape, al hacer clic fuera o al elegir un enlace.
+  onPageLoad((signal) => {
+    const groups = [...document.querySelectorAll<HTMLDetailsElement>('[data-nav-group]')];
+    if (!groups.length) return;
+    const closeAll = (except?: Element) =>
+      groups.forEach((g) => {
+        if (g !== except) g.open = false;
+      });
+    document.addEventListener(
+      'click',
+      (e) => {
+        const inside = groups.find((g) => g.contains(e.target as Node));
+        closeAll(inside);
+        if (inside && (e.target as Element).closest('a')) inside.open = false;
+      },
+      { signal },
+    );
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key !== 'Escape') return;
+        const open = groups.find((g) => g.open);
+        if (!open) return;
+        open.open = false;
+        open.querySelector('summary')?.focus();
+      },
+      { signal },
+    );
+  });
+</script>
+
+<style>
+  /* --- Grupo «Soluciones» (details/summary: funciona sin JS y con teclado) --- */
+  .nav-group {
+    position: relative;
+    grid-column: 1 / -1;
+  }
+
+  .nav-group summary {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--color-muted);
+    font-size: 12px;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+    transition: color 0.18s ease;
+  }
+
+  .nav-group summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .nav-group summary:hover,
+  .nav-group summary:focus-visible,
+  .nav-group[open] summary,
+  .nav-group summary.is-current {
+    color: var(--color-text);
+  }
+
+  .nav-group summary svg {
+    width: 12px;
+    height: 12px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.2s ease;
+  }
+
+  .nav-group[open] summary svg {
+    transform: rotate(180deg);
+  }
+
+  .nav-group ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    margin: 0 0 8px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .nav-group a {
+    display: flex;
+    min-height: 44px;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .nav-group a b {
+    font-weight: 500;
+  }
+
+  .nav-group a span {
+    color: var(--color-muted);
+    font-size: 12px;
+  }
+
+  .nav-group a:hover,
+  .nav-group a:focus-visible,
+  .nav-group a[aria-current='page'] {
+    background: var(--color-fill-faint);
+  }
+
+  .nav-group a:hover b,
+  .nav-group a:focus-visible b,
+  .nav-group a[aria-current='page'] b {
+    color: var(--color-cyan);
+  }
+
+  @media (min-width: 900px) {
+    .nav-group {
+      grid-column: auto;
+      margin-left: auto;
+    }
+
+    .nav-group summary {
+      min-height: 46px;
+      padding-inline: 12px;
+      color: var(--color-text-soft);
+      font-size: 15px;
+      font-weight: 400;
+    }
+
+    .nav-group ul {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 50%;
+      width: 300px;
+      grid-template-columns: 1fr;
+      margin: 0;
+      padding: 8px;
+      border: 1px solid var(--color-border-strong);
+      border-radius: var(--radius-md);
+      background: var(--color-surface);
+      box-shadow: 0 18px 40px color-mix(in srgb, var(--color-bg) 70%, transparent);
+      transform: translateX(-50%);
+    }
+
+    .nav-group a {
+      font-size: 15px;
+    }
+
+    .nav-group a span {
+      font-size: 13px;
+    }
+
+    /* El primer enlace simple ya no empuja el menú: lo hace el grupo. */
+    #main-nav > .nav-group + a {
+      margin-left: 0;
+    }
+  }
+
+  @media (min-width: 900px) and (max-width: 1099px) {
+    .nav-group summary {
+      padding-inline: 8px;
+      font-size: 14px;
+    }
+  }
+
+  :global(body[data-home]) .nav-group summary {
+    color: var(--color-text);
+  }
+</style>
 
 <style>
   .site-header {

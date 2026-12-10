@@ -79,3 +79,11 @@ npx lighthouse http://localhost:4321 --preset=desktop   # y sin preset para móv
 3. Revisión visual en 360 px, 768 px y 1440 px.
 4. Navegación por teclado y foco visible en lo nuevo.
 5. Actualizar `docs/ROADMAP.md` marcando lo completado.
+
+
+## Actualización comercial vigente
+Para tareas de actualización comercial, lee también docs/COMMERCIAL_UPDATE_2.0.md. Esta directiva complementa docs/ESTRATEGIA.md; si discrepan en precios, navegación o prioridades de conversión, toma Commercial Update 2.0 como la instrucción más reciente y valida costos y márgenes antes de publicar precios. Conserva el resto de reglas de arquitectura, seguridad y calidad de este archivo.
+
+
+## Coordinación con ChatGPT/Codex
+Antes de una tarea compartida, lee docs/AI_COORDINATION.md y docs/AI_HANDOFF.md. Para una tarea comercial, lee también docs/COMMERCIAL_UPDATE_2.0.md. El handoff contiene el resumen vigente: evita volver a leer conversaciones completas, actualízalo al terminar y no empieces si otro agente está implementando la misma tarea.
