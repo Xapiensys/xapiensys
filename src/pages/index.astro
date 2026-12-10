@@ -16,6 +16,19 @@ import DemoShowcase from '@/components/sections/DemoShowcase.astro';
 import ServicesGrid from '@/components/sections/ServicesGrid.astro';
 import FAQ from '@/components/sections/FAQ.astro';
 import FinalCTA from '@/components/sections/FinalCTA.astro';
+import { getReadyProducts } from '@/lib/productos';
+
+// Apps publicadas: el «plus» que acompaña a las tres soluciones principales.
+const appCount = (await getReadyProducts()).length;
+const appCountWord =
+  [
+    '',
+    'una app lista',
+    'dos apps listas',
+    'tres apps listas',
+    'cuatro apps listas',
+    'cinco apps listas',
+  ][appCount] ?? `${appCount} apps listas`;
 
 const salesSteps = [
   {
@@ -62,10 +75,10 @@ const salesSteps = [
   <ProductsCatalog
     index="05"
     id="apps"
-    label="APPS XAPIENSYS"
-    title="Apps propias,"
-    titleAccent="listas para usar."
-    intro="Además de nuestras soluciones para empresas, diseñamos, publicamos y mantenemos apps propias. Las abres en tu celular o tu PC y empiezas hoy."
+    label="EL PLUS · APPS XAPIENSYS"
+    title="Y un plus:"
+    titleAccent={`${appCountWord} para usar.`}
+    intro="Además de nuestras tres soluciones principales, diseñamos, publicamos y mantenemos apps propias. Las abres en tu celular o tu PC y empiezas hoy."
     showAllLink
     trackLocation="home_productos"
   />

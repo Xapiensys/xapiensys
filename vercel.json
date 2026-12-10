@@ -7,6 +7,11 @@
       "permanent": true
     },
     {
+      "source": "/productos/koti",
+      "destination": "/x-quote",
+      "permanent": true
+    },
+    {
       "source": "/koti",
       "destination": "/koti/index.html",
       "permanent": false

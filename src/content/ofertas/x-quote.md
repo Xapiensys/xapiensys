@@ -36,11 +36,5 @@ steps:
     text: Cargamos tu catálogo y tus precios, y dejamos el PDF con tu marca.
   - title: Piloto con cotizaciones reales
     text: Lo usas con clientes reales y ajustamos cálculos y formato antes de la entrega final.
-demo:
-  label: Referencia real · no es X-Quote
-  title: Mira cómo resolvemos cotizaciones hoy con Koti
-  text: Koti es nuestra app de cotizaciones rápidas, ya publicada y descargable. X-Quote es la versión para tu operación, con materiales, mano de obra, márgenes y clientes.
-  cta: Ver Koti
-  href: /productos/koti
 waTopic: X-Quote, el sistema de cotizaciones.
 ---
