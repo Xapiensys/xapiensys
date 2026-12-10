@@ -7,6 +7,12 @@ import type { AstroCookies } from 'astro';
 import { ADMIN_PASSWORD, IP_HASH_SALT } from 'astro:env/server';
 
 export const ADMIN_COOKIE = 'xp_admin';
+/**
+ * Pista NO secreta (legible por JS) para que la web pública sepa que vale la pena preguntar
+ * por la barra del equipo. No da acceso a nada: /api/admin/pill vuelve a validar ADMIN_COOKIE.
+ * Así los visitantes normales no hacen ninguna petición extra.
+ */
+export const TEAM_HINT_COOKIE = 'xp_team';
 const TTL_SECONDS = 12 * 60 * 60;
 
 export const adminEnabled = (): boolean => Boolean(ADMIN_PASSWORD && ADMIN_PASSWORD.length >= 12);
@@ -36,10 +42,18 @@ export function startSession(cookies: AstroCookies): void {
     path: '/',
     maxAge: TTL_SECONDS,
   });
+  cookies.set(TEAM_HINT_COOKIE, '1', {
+    httpOnly: false,
+    secure: import.meta.env.PROD,
+    sameSite: 'strict',
+    path: '/',
+    maxAge: TTL_SECONDS,
+  });
 }
 
 export function endSession(cookies: AstroCookies): void {
   cookies.delete(ADMIN_COOKIE, { path: '/' });
+  cookies.delete(TEAM_HINT_COOKIE, { path: '/' });
 }
 
 export function isAdmin(cookies: AstroCookies): boolean {

@@ -1,0 +1,397 @@
+---
+/** Estadísticas del sitio: visitas propias (tabla page_views) cruzadas con leads. Solo Jefferson. */
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import AdminNav from '@/components/admin/AdminNav.astro';
+import { isAdmin } from '@/lib/server/adminAuth';
+import { log } from '@/lib/server/http';
+import { trafficStats } from '@/lib/server/trafficStats';
+
+export const prerender = false;
+
+if (!isAdmin(Astro.cookies)) return Astro.redirect('/admin/login');
+Astro.response.headers.set('cache-control', 'no-store');
+Astro.response.headers.set('x-robots-tag', 'noindex');
+
+const RANGES = [7, 30, 90] as const;
+const asked = Number(Astro.url.searchParams.get('dias'));
+const days = (RANGES as readonly number[]).includes(asked) ? asked : 30;
+
+let stats: Awaited<ReturnType<typeof trafficStats>> = null;
+let dbError = false;
+try {
+  stats = await trafficStats(days);
+} catch (error) {
+  log('admin.stats', error);
+  dbError = true;
+}
+
+const pct = (x: number | null) => (x == null ? '—' : `${(x * 100).toFixed(1)} %`);
+const maxViews = stats ? Math.max(1, ...stats.series.map((s) => s.views)) : 1;
+const shortDay = (d: string) => d.slice(8, 10) + '/' + d.slice(5, 7);
+const maxPage = stats ? Math.max(1, ...stats.topPages.map((p) => p.n)) : 1;
+---
+
+<AdminLayout title="Estadísticas">
+  <AdminNav current="estadisticas" />
+  <header class="top">
+    <div>
+      <p class="mono">PANEL XAPIENSYS</p>
+      <h1>Estadísticas del sitio</h1>
+    </div>
+    <nav class="range" aria-label="Rango">
+      {RANGES.map((r) => (
+        <a href={`/admin/estadisticas?dias=${r}`} aria-current={r === days ? 'page' : undefined}>
+          {r} días
+        </a>
+      ))}
+    </nav>
+  </header>
+
+  {!stats && !dbError && (
+    <p class="notice">
+      Sin base de datos no hay estadísticas. Configura <code>DATABASE_URL</code> en Vercel.
+    </p>
+  )}
+  {dbError && <p class="notice error">No se pudo leer la base de datos. Revisa los logs.</p>}
+
+  {stats && (
+    <>
+      <section class="kpis" aria-label="Resumen">
+        <div class="kpi">
+          <span class="mono">VISITANTES</span>
+          <strong>{stats.visitors.toLocaleString('es-PE')}</strong>
+          <small>únicos por día, sumados</small>
+        </div>
+        <div class="kpi">
+          <span class="mono">PÁGINAS VISTAS</span>
+          <strong>{stats.views.toLocaleString('es-PE')}</strong>
+          <small>
+            {stats.visitors ? (stats.views / stats.visitors).toFixed(1) : '—'} por visitante
+          </small>
+        </div>
+        <div class="kpi">
+          <span class="mono">LEADS</span>
+          <strong>{stats.leads}</strong>
+          <small>formularios, cotizador, chat y diagnóstico</small>
+        </div>
+        <div class="kpi hot">
+          <span class="mono">CONVERSIÓN</span>
+          <strong>{pct(stats.conversion)}</strong>
+          <small>leads ÷ visitantes</small>
+        </div>
+        <div class="kpi">
+          <span class="mono">DESDE CELULAR</span>
+          <strong>{pct(stats.mobileShare)}</strong>
+          <small>de las páginas vistas</small>
+        </div>
+      </section>
+
+      {stats.views === 0 && (
+        <p class="notice">
+          Aún no hay visitas registradas. El contador empezó con este despliegue: los datos aparecen
+          desde hoy.
+        </p>
+      )}
+
+      <section class="panel" aria-labelledby="t-dias">
+        <h2 id="t-dias">Visitantes por día</h2>
+        {/* SVG con atributos: la CSP del sitio bloquea los style="" en línea. */}
+        <svg
+          class="bars"
+          viewBox={`0 0 ${stats.series.length} 100`}
+          preserveAspectRatio="none"
+          role="img"
+          aria-label={`Visitas de los últimos ${days} días`}
+        >
+          {stats.series.map((s, i) => {
+            const hv = (s.views / maxViews) * 100;
+            const hu = (s.visitors / maxViews) * 100;
+            return (
+              <g>
+                <title>{`${s.d}: ${s.visitors} visitantes, ${s.views} vistas, ${s.leads} leads`}</title>
+                <rect class="v" x={i + 0.08} width="0.84" y={100 - hv} height={hv} />
+                <rect class="u" x={i + 0.08} width="0.84" y={100 - hu} height={hu} />
+              </g>
+            );
+          })}
+        </svg>
+        <div class="leadrow" aria-hidden="true">
+          {stats.series.map((s) => (
+            <span>{s.leads > 0 ? '●' : ''}</span>
+          ))}
+        </div>
+        <div class="axis">
+          <span>{shortDay(stats.series[0]!.d)}</span>
+          <span>{shortDay(stats.series[stats.series.length - 1]!.d)}</span>
+        </div>
+        <p class="legend">
+          <span class="sw v" /> vistas <span class="sw u" /> visitantes <span class="dot">●</span>{' '}
+          día con lead
+        </p>
+      </section>
+
+      <div class="two">
+        <section class="panel" aria-labelledby="t-pag">
+          <h2 id="t-pag">Páginas más vistas</h2>
+          {stats.topPages.length === 0 && <p class="muted">Sin datos todavía.</p>}
+          <ol class="rank">
+            {stats.topPages.map((p) => (
+              <li>
+                <span class="k">{p.k}</span>
+                <svg
+                  class="meter"
+                  viewBox="0 0 100 4"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <rect class="bg" width="100" height="4" />
+                  <rect width={(p.n / maxPage) * 100} height="4" />
+                </svg>
+                <span class="n">{p.n}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+        <section class="panel" aria-labelledby="t-ref">
+          <h2 id="t-ref">De dónde llegan</h2>
+          <p class="muted small">
+            Visitas por origen. «Directo» son enlaces pegados, favoritos y apps que no dicen de
+            dónde vienen (WhatsApp suele caer aquí si el enlace no lleva utm_source).
+          </p>
+          {stats.topRefs.length === 0 && <p class="muted">Sin datos todavía.</p>}
+          <ol class="rank">
+            {stats.topRefs.map((r) => (
+              <li>
+                <span class="k">{r.k}</span>
+                <span class="n">{r.n}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      </div>
+
+      <section class="panel">
+        <h2>Para ver más</h2>
+        <ul class="links">
+          <li>
+            <a href="https://search.google.com/search-console" target="_blank" rel="noopener">
+              Search Console
+            </a>{' '}
+            — con qué búsquedas apareces en Google y en qué posición.
+          </li>
+          <li>
+            <a href="https://analytics.google.com" target="_blank" rel="noopener">
+              Google Analytics 4
+            </a>{' '}
+            — eventos de cada botón (WhatsApp, cotizador, demos), si <code>PUBLIC_GA4_ID</code> está
+            configurado.
+          </li>
+        </ul>
+        <p class="muted">
+          Este contador es propio: no usa cookies ni guarda IPs, así que no lo bloquean los avisos
+          de cookies y cuenta visitas que GA4 pierde.
+        </p>
+      </section>
+    </>
+  )}
+</AdminLayout>
+
+<style>
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+  }
+  .top .mono {
+    margin: 0 0 6px;
+    color: var(--color-muted);
+  }
+  h1 {
+    margin: 0;
+    font-size: 2.2rem;
+  }
+  h2 {
+    margin: 0 0 var(--space-4);
+    font-size: 1.15rem;
+  }
+  .range {
+    display: flex;
+    gap: var(--space-2);
+  }
+  .range a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 0 14px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-soft);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+  .range a[aria-current='page'] {
+    border-color: var(--color-cyan);
+    color: var(--color-cyan);
+  }
+  .notice {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-surface);
+    color: var(--color-text-soft);
+  }
+  .notice.error {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+  }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1px;
+    margin-bottom: var(--space-6);
+    border: 1px solid var(--color-border);
+    background: var(--color-border);
+  }
+  .kpi {
+    display: grid;
+    gap: 4px;
+    padding: var(--space-4);
+    background: var(--color-bg);
+  }
+  .kpi .mono {
+    color: var(--color-muted);
+  }
+  .kpi strong {
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-size: 2rem;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .kpi.hot strong {
+    color: var(--color-cyan);
+  }
+  .kpi small,
+  .small {
+    margin: -6px 0 var(--space-3);
+    font-size: var(--text-sm);
+  }
+  .muted {
+    color: var(--color-text-dim);
+    font-size: var(--text-sm);
+  }
+  .panel {
+    margin-bottom: var(--space-6);
+    padding: var(--space-5, 20px);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+  .bars {
+    display: block;
+    width: 100%;
+    height: 180px;
+  }
+  .bars .v {
+    fill: var(--color-violet);
+    opacity: 0.45;
+  }
+  .bars .u {
+    fill: var(--color-cyan);
+  }
+  .leadrow {
+    display: flex;
+    height: 14px;
+    color: var(--color-violet-pale);
+    font-size: 9px;
+    line-height: 14px;
+    text-align: center;
+  }
+  .leadrow span {
+    flex: 1;
+    min-width: 0;
+  }
+  .axis {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 10px;
+    margin: var(--space-3) 0 0;
+    color: var(--color-text-dim);
+    font-size: var(--text-sm);
+  }
+  .sw {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+  }
+  .sw.v {
+    background: var(--color-violet);
+    opacity: 0.45;
+  }
+  .sw.u {
+    background: var(--color-cyan);
+  }
+  .dot {
+    color: var(--color-violet-pale);
+  }
+  .two {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    gap: var(--space-6);
+  }
+  .rank {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .rank li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    align-items: center;
+  }
+  .rank .k {
+    overflow: hidden;
+    color: var(--color-text-soft);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .rank .n {
+    color: var(--color-text);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .meter {
+    display: block;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    height: 4px;
+  }
+  .meter rect {
+    fill: var(--color-cyan);
+  }
+  .meter .bg {
+    fill: var(--color-border);
+  }
+  .links {
+    display: grid;
+    gap: 8px;
+    padding-left: 18px;
+    color: var(--color-text-soft);
+  }
+  .links a {
+    color: var(--color-cyan);
+  }
+</style>

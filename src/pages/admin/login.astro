@@ -4,7 +4,7 @@ import { adminEnabled, isAdmin } from '@/lib/server/adminAuth';
 
 export const prerender = false;
 
-if (isAdmin(Astro.cookies)) return Astro.redirect('/admin');
+if (isAdmin(Astro.cookies)) return Astro.redirect('/admin/agenda');
 const error = Astro.url.searchParams.get('error');
 const messages: Record<string, string> = {
   clave: 'Contraseña incorrecta.',

@@ -82,6 +82,9 @@ export default defineConfig({
       /** Contraseña del panel /admin (larga y única). Sin ella el panel queda desactivado. */
       ADMIN_PASSWORD: envField.string({ context: 'server', access: 'secret', optional: true }),
       IP_HASH_SALT: envField.string({ context: 'server', access: 'secret', optional: true }),
+      /** /admin/guiones: JSON del panel de guiones (repo videos-agencia). Token solo si el repo es privado. */
+      GUIONES_DATA_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      GUIONES_DATA_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
       /** Respuesta automática de WhatsApp (Cloud API de Meta). Sin ellas, /api/whatsapp queda apagado. */
       WHATSAPP_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
       WHATSAPP_PHONE_NUMBER_ID: envField.string({

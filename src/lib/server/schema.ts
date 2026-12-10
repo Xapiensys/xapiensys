@@ -10,6 +10,8 @@ import {
   primaryKey,
   numeric,
   index,
+  boolean,
+  date,
 } from 'drizzle-orm/pg-core';
 
 export const leadStatus = ['nuevo', 'contactado', 'propuesta', 'ganado', 'perdido'] as const;
@@ -96,4 +98,43 @@ export const usageMonthly = pgTable(
     costEstimate: numeric('cost_estimate', { precision: 10, scale: 4 }).notNull().default('0'),
   },
   (t) => [primaryKey({ columns: [t.month] })],
+);
+
+/**
+ * Visitas propias (sin cookies ni IP guardada). `visitor` es un hash diario de IP+navegador con sal:
+ * cuenta visitantes únicos del día, pero no permite seguir a nadie entre días.
+ */
+export const pageViews = pgTable(
+  'page_views',
+  {
+    id: serial('id').primaryKey(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    path: varchar('path', { length: 200 }).notNull(),
+    referrer: varchar('referrer', { length: 120 }),
+    device: varchar('device', { length: 8 }).notNull(),
+    visitor: varchar('visitor', { length: 16 }).notNull(),
+    utmSource: varchar('utm_source', { length: 60 }),
+  },
+  (t) => [index('page_views_created_at_idx').on(t.createdAt)],
+);
+
+export const agendaEstados = ['candidato', 'elegido', 'descartado'] as const;
+
+/**
+ * Decisiones del equipo sobre la agenda de reels. Las ideas viven en videos-agencia (agenda/*.md);
+ * aquí solo se guarda lo que se cambió en el admin: estado, día, orden y si ya se hizo.
+ * Sin fila, manda lo que dice el archivo.
+ */
+export const agendaPicks = pgTable(
+  'agenda_picks',
+  {
+    ideaId: varchar('idea_id', { length: 40 }).primaryKey(),
+    canal: varchar('canal', { length: 16 }).notNull(),
+    dia: date('dia', { mode: 'string' }).notNull(),
+    estado: varchar('estado', { length: 12, enum: agendaEstados }).notNull(),
+    orden: integer('orden').notNull().default(0),
+    hecho: boolean('hecho').notNull().default(false),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('agenda_picks_dia_idx').on(t.dia)],
 );
