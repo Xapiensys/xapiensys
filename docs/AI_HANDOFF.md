@@ -1,0 +1,79 @@
+# AI Handoff — Xapiensys
+
+Última actualización: 2026-12-10
+
+## Visión vigente
+
+Aplicar `docs/COMMERCIAL_UPDATE_2.0.md` como la instrucción más reciente sobre navegación, oferta comercial y conversión. Preservar las aplicaciones, demos, simulador e identidad visual que ya aportan valor. Los precios allí son hipótesis; no publicarlos hasta estimar costos, horas y margen.
+
+## Estado actual
+
+- Commercial Update 2.0 está guardada en el repositorio y enlazada desde `CLAUDE.md`.
+- Claude Code leyó y confirmó la directiva en una sesión de solo lectura.
+- No se han hecho cambios al sitio como parte de esta coordinación.
+- La consola de ChatGPT/Codex no pudo consultar Git desde este entorno; Claude Code sí verificó el estado durante la auditoría.
+
+## Tarea activa
+
+**Estado (2026-12-10):** Claude Code implementando el «Brief aprobado» en la rama `codex/commercial-update-2-0-2026-12-10` (desde `origin/main`). ChatGPT/Codex: no editar `src/` hasta que este estado cambie a «lista para revisión».
+
+**Estado anterior:** auditoría completada y registrada; no hay cambios de producto. Falta priorizar la implementación.
+
+**Objetivo:** coordinar estrategia, implementación y revisión para actualizar Xapiensys según Commercial Update 2.0, minimizando exploración repetida y evitando que ChatGPT y Claude Code trabajen sobre los mismos archivos simultáneamente.
+
+**Resultado:** Claude Code revisó Git y auditó menú, portada, catálogo, simulador, demos, apps y precios. ChatGPT/Codex revisó y resumió los hallazgos abajo. No se modificó código del sitio. Próxima fase por definir: priorizar mejoras de conversión, luego definir alcance y costos de los planes antes de publicar precios.
+
+## Decisiones confirmadas
+
+- Mercado inicial: Perú; expansión internacional gradual.
+- Productos: X-Sales AI, X-Quote, X-Studio y Web Express.
+- Recuperar acceso visible al simulador y conservar las funcionalidades valiosas existentes.
+- Los precios publicados requieren estimación previa y aprobación de Jefferson.
+- No inventar clientes, resultados, testimonios ni capacidades.
+- No publicar ni incurrir en gastos nuevos sin autorización.
+
+## Registro breve
+
+- 2026-12-10 — Se compartió y confirmó la lectura de Commercial Update 2.0 en Claude Code (solo lectura).
+- 2026-12-10 — Se asignó a Claude Code la auditoría inicial del sitio, sin cambios de producto; ChatGPT/Codex revisará el informe.
+- 2026-12-10 — Auditoría revisada y registrada en este handoff. La implementación queda pendiente de priorización.
+## Auditoría inicial de Claude Code — 2026-12-10
+
+**Estado:** revisión de solo lectura; sin cambios de producto ni pruebas.
+
+- Git: rama `mejora-comercial-lanzamiento`, ya fusionada en `main` vía PR #6 (`6494d87f`); sin commits propios. Hay cambios locales de coordinación: `CLAUDE.md` modificado y `docs/AI_COORDINATION.md`, `docs/AI_HANDOFF.md`, `docs/COMMERCIAL_UPDATE_2.0.md`, `.claude/` sin seguimiento. Verificar estado antes de abrir una rama de implementación.
+- Brechas principales: precios en USD/PEN duplicados entre colecciones, FAQ, Tommy, cotizador y datos estructurados; no hay planes Essential/Pro/Business; el menú muestra productos separados y no enlaza directamente al simulador; «Piloto pagado» es repetitivo; la portada relega simulador/demos; no hay índice de demos ni demos específicas de X-Quote/X-Studio.
+- Lo que se conserva: simulador, demos de clínica/constructora/ferretería, Casero, Dharma, Prompta y escena 3D. No se necesita revertir código.
+- Estimación muy preliminar de Claude: 45–60 h para la actualización sin inglés ni demos nuevas; +25–50 h para demos específicas; +25–40 h para traducción completa. No es una cotización ni una medición validada.
+- Costos operativos presentes pero sin montos: Vercel, Neon, Resend, Turnstile, Anthropic, Gemini, Meta WhatsApp y YouTube. Para márgenes faltan horas y alcance exacto por paquete, costo de uso de IA/WhatsApp, planes y asignación de infraestructura, hosting de clientes, IGV, comisiones y licencias de producción.
+
+**Recomendación de ChatGPT/Codex:** dividir el trabajo. Primero un pase comercial acotado sobre navegación, orden del home, coherencia de información y etiquetado honesto; luego planes y demos solo cuando su alcance y costos estén definidos. No publicar los precios propuestos hasta cerrar esas cifras. Posponer inglés y demos nuevas para proteger tiempo y presupuesto.
+
+**Decisiones pendientes antes de publicar precios:** IGV incluido o separado; alcance de cada nivel; quién asume hosting; selector PEN/USD (tipo de cambio fijo o actualizado); si se lanzan demos de X-Quote y X-Studio en esta fase. No bloquean una auditoría ni cambios de navegación.
+## Brief aprobado para implementación y publicación
+
+### Precios y alcance
+
+Usa los precios de Commercial Update 2.0 (PEN): X-Sales AI S/199 / S/499 / S/899+; X-Quote S/149 / S/299 / S/599+; X-Studio S/79 / S/179 / S/349+; Web Express S/249 / S/449 / S/799+. X-Sales AI indica servicio desde S/69 al mes. Todos son precios de entrada para alcances limitados, con CTA de cotización y alcance final por escrito; no convertirlos en compra automática ni dar a entender que el software completo ya está construido. Los consumos de IA/WhatsApp y demás proveedores se detallan y aprueban antes de contratar; no ocultar cargos ni sumar costos sorpresa. Mostrar importes en soles como precio total anunciado y aclarar los límites.
+
+Referencia rápida de mercado consultada el 2026-12-10:
+- Landing de agencia en Perú: S/400–S/1,850 antes de IGV; el paquete de entrada suele ser una sola página con plantilla, formulario y WhatsApp. Web Express desde S/249 debe limitarse a una landing con contenido entregado por el cliente, sin dominio/hosting, páginas extra o integraciones.
+- Edición de video corto publicada desde S/90 por pieza; X-Studio desde S/79 debe ser solo una edición básica con material del cliente, sin filmación ni licencias de pago.
+- Un proveedor peruano publica bots de WhatsApp a S/99/mes con instalación incluida. X-Sales a S/69/mes solo es viable con soporte y consumo acotados; Meta/API/modelo se cotizan por uso y se aprueban de antemano.
+- No se encontró un comparable limpio para X-Quote; presentar S/149 como entrada a un flujo acotado, no como un ERP o sistema ilimitado.
+
+Fuentes: https://agenciasdigitales.pe/blog/cuanto-cuesta-una-landing-page-en-peru/ · https://cernextec.com/es/servicios/edicion-video · https://ventixs.com/pricing/ · https://repositorio.indecopi.gob.pe/backend/api/core/bitstreams/2ff03d52-c9e1-4990-8096-f735ba00a35f/content
+
+### Asistencia visual de ChatGPT/Codex
+
+Reutiliza activos existentes y trátalos como ilustraciones conceptuales, nunca como capturas de un producto terminado: `src/assets/marca/chatbot.webp` (X-Sales AI), `src/assets/marca/seccion-precios.webp` o la demo demostrativa de cotizador (X-Quote), `src/assets/marca/seccion-entregables.webp` (X-Studio), `src/assets/marca/web.webp` (Web Express). Usa `alt` descriptivo y carga optimizada. No generar ni comprar imágenes nuevas; no agregar dependencias de pago. Conserva el estilo oscuro/cian/violeta. Las demos deben seguir etiquetadas como demostración.
+
+### Alcance de esta entrega
+
+- Navegación agrupada en Soluciones (4 ofertas), Simulador, Demos, Apps, Empresa y CTA de cotización; no mostrar selector de inglés/idioma hasta que exista una versión traducida completa.
+- Reordenar la portada a Hero → 4 ofertas → Simulador → Demos → Tommy IA → Metodología → A medida → Apps → Empresa/internacional (solo datos reales) → FAQ/contacto.
+- Tarjetas compactas con visual auténtico/conceptual bien identificado, beneficio, precio desde y CTA. Web Express con igual jerarquía.
+- Quitar la etiqueta repetida «Piloto pagado», conservando una descripción honesta del proceso acotado.
+- Unificar precios entre catálogo, páginas, FAQ, Tommy, cotizador y JSON-LD; los precios del catálogo en PEN, y el cotizador aún puede pedir presupuesto en USD solo si el texto lo identifica explícitamente como preferencia de presupuesto, no precio de venta.
+- No crear demos nuevas ni selector de divisas en esta entrega; usar las demos ya existentes. No cambiar apps.
+- Rama/repo tienen cambios locales de documentación de coordinación; preservarlos y no descartar. Revisar `git status`/`diff` antes de editar y desplegar. No incluir `.env`, credenciales ni datos privados en el build.

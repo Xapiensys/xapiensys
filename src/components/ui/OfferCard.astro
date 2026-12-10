@@ -1,11 +1,14 @@
 ---
 /**
- * Tarjeta de un producto insignia: problema, resultado, alcance, precio orientativo y su
- * propio camino a cotización. El texto sale de `src/content/ofertas`.
+ * Tarjeta compacta de una oferta del catálogo (las cuatro con la misma jerarquía):
+ * ilustración conceptual, beneficio, precio «desde» en soles, demo si existe, planes y cotización.
+ * Texto en `src/content/ofertas`; montos en `src/lib/catalogPricing.ts`.
  */
 import Button from './Button.astro';
 import OfferIcon from './OfferIcon.astro';
-import { formatPrice, offerPath, offerQuotePath, stageLabel, type Offer } from '@/lib/ofertas';
+import ProjectImage from './ProjectImage.astro';
+import { formatFrom, formatPen, offerPricing } from '@/lib/catalogPricing';
+import { offerId, offerPath, offerPlansPath, offerQuotePath, type Offer } from '@/lib/ofertas';
 
 interface Props {
   offer: Offer;
@@ -13,63 +16,67 @@ interface Props {
 }
 const { offer, trackLocation } = Astro.props;
 const d = offer.data;
+const id = offerId(offer);
+const monthly = offerPricing[id].monthlyFrom;
 const titleId = `offer-${offer.id}-title`;
+const track = `${trackLocation}_${offer.id}`;
 ---
 
 <article class="offer-card" aria-labelledby={titleId}>
-  <header class="head">
-    <span class="icon">
-      <OfferIcon name={d.icon} />
-    </span>
-    <p class="kind mono">{d.kind}</p>
-    <span class="stage mono">{stageLabel[d.stage]}</span>
-  </header>
+  <figure class="visual">
+    <ProjectImage
+      src={d.visual}
+      alt={d.visualAlt}
+      sizes="(min-width: 1100px) 300px, (min-width: 700px) 45vw, 100vw"
+    />
+    <figcaption class="mono">Ilustración</figcaption>
+  </figure>
 
-  <h3 id={titleId}>
-    <a href={offerPath(offer.id)} data-track="service_click" data-track-location={trackLocation}>
-      {d.name}
-    </a>
-  </h3>
-  <p class="short">{d.short}</p>
+  <div class="body">
+    <p class="kind mono">
+      <OfferIcon name={d.icon} size={16} />
+      {d.kind}
+    </p>
+    <h3 id={titleId}>
+      <a href={offerPath(offer.id)} data-track="service_click" data-track-location={track}>
+        {d.name}
+      </a>
+    </h3>
+    <p class="benefit">{d.short}</p>
 
-  <dl class="pb">
-    <div>
-      <dt class="mono">El problema</dt>
-      <dd>{d.problem}</dd>
-    </div>
-    <div>
-      <dt class="mono">Lo que ganas</dt>
-      <dd>{d.benefit}</dd>
-    </div>
-  </dl>
-
-  <ul class="scope" aria-label={`Alcance de ${d.name}`}>
-    {d.includes.slice(0, 3).map((item) => (
-      <li>{item}</li>
-    ))}
-  </ul>
-
-  <div class="foot">
     <p class="price">
       <span class="from">Desde</span>
-      <strong>{formatPrice(d.price)}</strong>
-      {d.price.suffix && <span class="suffix">{d.price.suffix}</span>}
+      <strong>{formatFrom(id)}</strong>
+      {monthly && <span class="extra">+ servicio mensual desde {formatPen(monthly)}</span>}
     </p>
+
     <div class="actions">
-      <Button
-        href={offerQuotePath(offer.id)}
-        track="cta_quote_click"
-        trackLocation={`${trackLocation}_${offer.id}`}
-      >
-        Cotizar {d.name}
+      <Button href={offerQuotePath(offer.id)} track="cta_quote_click" trackLocation={track}>
+        Cotizar <span class="visually-hidden">{d.name}</span>
       </Button>
+      {d.demo &&
+        (d.demo.href === 'assistant' ? (
+          <button type="button" class="link" data-open-assistant={track}>
+            {d.demo.cta}
+          </button>
+        ) : (
+          <a
+            class="link"
+            href={d.demo.href}
+            data-track="cta_demo_click"
+            data-track-location={track}
+          >
+            {d.demo.cta}
+          </a>
+        ))}
       <a
-        class="more"
-        href={offerPath(offer.id)}
+        class="link"
+        href={offerPlansPath(offer.id)}
         data-track="service_click"
-        data-track-location={`${trackLocation}_${offer.id}`}
+        data-track-location={track}
       >
-        Ver alcance completo <span aria-hidden="true">→</span>
+        Ver planes <span class="visually-hidden">de {d.name}</span>
+        <span aria-hidden="true">→</span>
       </a>
     </div>
   </div>
@@ -80,8 +87,7 @@ const titleId = `offer-${offer.id}-title`;
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
-    padding: clamp(22px, 2.4vw, 30px);
+    overflow: hidden;
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius-md);
     background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
@@ -95,42 +101,55 @@ const titleId = `offer-${offer.id}-title`;
     border-color: var(--color-cyan-a42);
   }
 
-  .head {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-  }
-
-  .icon {
-    display: grid;
-    width: 46px;
-    height: 46px;
-    place-items: center;
-    border: 1px solid var(--color-cyan-a25);
-    border-radius: var(--radius-md);
-    color: var(--color-cyan);
-    background: var(--color-cyan-a06);
-  }
-
-  .kind {
-    flex: 1;
+  .visual {
+    position: relative;
     margin: 0;
-    color: var(--color-text-dim);
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-bg);
+  }
+
+  .visual :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .visual figcaption {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 3px 8px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-full);
+    color: var(--color-text-soft);
+    background: var(--color-bg-a78);
+    font-size: 11px;
     text-transform: uppercase;
   }
 
-  .stage {
-    padding: 4px 8px;
-    border: 1px solid var(--color-violet-a25);
-    border-radius: var(--radius-full);
-    color: var(--color-violet-pale);
-    background: var(--color-violet-a12);
-    white-space: nowrap;
+  .body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: clamp(18px, 2vw, 24px);
+  }
+
+  .kind {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--color-cyan);
+    text-transform: uppercase;
   }
 
   h3 {
     margin: 0;
-    font-size: clamp(26px, 2.4vw, 32px);
+    font-size: clamp(24px, 2.2vw, 28px);
     font-weight: 400;
     letter-spacing: -0.02em;
   }
@@ -155,91 +174,38 @@ const titleId = `offer-${offer.id}-title`;
     outline-offset: 3px;
   }
 
-  .short {
-    margin: 0;
-    color: var(--color-text-soft);
-    font-size: 15px;
-    line-height: 1.6;
-  }
-
-  .pb {
-    display: grid;
-    gap: var(--space-4);
-    margin: 0;
-    padding: var(--space-4) 0;
-    border-block: 1px solid var(--color-border);
-  }
-
-  .pb dt {
-    margin-bottom: 4px;
-    color: var(--color-cyan);
-    text-transform: uppercase;
-  }
-
-  .pb dd {
+  .benefit {
     margin: 0;
     color: var(--color-text-dim);
     font-size: var(--text-sm);
-    line-height: 1.65;
-  }
-
-  .scope {
-    display: grid;
-    gap: var(--space-2);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .scope li {
-    position: relative;
-    padding-left: 22px;
-    color: var(--color-text-soft);
-    font-size: var(--text-sm);
-    line-height: 1.55;
-  }
-
-  .scope li::before {
-    position: absolute;
-    top: 0.45em;
-    left: 2px;
-    width: 9px;
-    height: 5px;
-    border-bottom: 1.5px solid var(--color-cyan);
-    border-left: 1.5px solid var(--color-cyan);
-    content: '';
-    transform: rotate(-45deg);
-  }
-
-  .foot {
-    display: grid;
-    gap: var(--space-4);
-    margin-top: auto;
+    line-height: 1.6;
   }
 
   .price {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 8px;
-    margin: 0;
+    gap: 2px 8px;
+    margin: auto 0 0;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border);
   }
 
   .from,
-  .suffix {
+  .extra {
     color: var(--color-text-dim);
     font-size: var(--text-sm);
   }
 
-  /* Siempre en su propia línea: los precios quedan alineados entre tarjetas. */
-  .suffix {
+  .extra {
     flex-basis: 100%;
+    font-size: var(--text-xs);
   }
 
   .price strong {
     color: var(--color-text);
     font-family: var(--font-heading);
-    font-size: clamp(30px, 2.6vw, 36px);
+    font-size: clamp(28px, 2.4vw, 32px);
     font-weight: 500;
     letter-spacing: -0.02em;
   }
@@ -250,21 +216,25 @@ const titleId = `offer-${offer.id}-title`;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-3) var(--space-5);
+    gap: var(--space-2) var(--space-4);
   }
 
-  .actions :global(.button) {
-    flex: 1 1 auto;
-  }
-
-  .more {
+  .link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    padding: 0;
+    border: 0;
     color: var(--color-text-soft);
+    background: none;
+    font: inherit;
     font-size: var(--text-sm);
     white-space: nowrap;
+    cursor: pointer;
   }
 
-  .more:hover,
-  .more:focus-visible {
+  .link:hover,
+  .link:focus-visible {
     color: var(--color-cyan);
   }
 

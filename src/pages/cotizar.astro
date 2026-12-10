@@ -6,7 +6,8 @@ import SectionLabel from '@/components/ui/SectionLabel.astro';
 import Quoter from '@/components/islands/Quoter';
 import FAQ from '@/components/sections/FAQ.astro';
 import { ogPath } from '@/lib/ogPages';
-import { formatPrice, getOffers, offerPath } from '@/lib/ofertas';
+import { getOffers, offerId, offerPath } from '@/lib/ofertas';
+import { formatFrom, monthlyLine } from '@/lib/catalogPricing';
 
 const offers = await getOffers();
 ---
@@ -33,8 +34,8 @@ const offers = await getOffers();
         <li>
           <a href={offerPath(o.id)}>{o.data.name}</a>
           <span>
-            desde {formatPrice(o.data.price)}
-            {o.data.price.suffix ? ` ${o.data.price.suffix}` : ''}
+            Desde {formatFrom(offerId(o))}
+            {monthlyLine(offerId(o)) && <small>{monthlyLine(offerId(o))}</small>}
           </span>
         </li>
       ))}

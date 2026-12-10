@@ -89,6 +89,8 @@ const faq = defineCollection({
     order: z.number(),
     /** Páginas donde aparece: 'home' o el id de un servicio/sector. */
     pages: z.array(z.string()).min(1),
+    /** Añade al final la lista de precios del catálogo (src/lib/catalogPricing.ts): sin montos a mano. */
+    priceList: z.boolean().default(false),
   }),
 });
 
@@ -171,54 +173,49 @@ const productos = defineCollection({
 });
 
 /**
- * Catálogo comercial (dirección «Commercial First», docs/ESTRATEGIA.md): tres productos
- * insignia y el servicio base Web Express. Cada oferta tiene su página en /<id> y su camino
- * a cotización. Los precios son orientativos («desde»); el monto final se confirma por escrito.
+ * Catálogo comercial (docs/COMMERCIAL_UPDATE_2.0.md): X-Sales AI, X-Quote, X-Studio y Web Express,
+ * con la misma jerarquía. Cada oferta tiene su página en /<id> y su camino a cotización.
+ * Los montos NO van aquí: viven en `src/lib/catalogPricing.ts` (fuente única, en soles).
  */
 const ofertas = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/ofertas' }),
-  schema: z.object({
-    ...seo,
-    name: z.string(),
-    order: z.number(),
-    /** `insignia`: producto principal; `base`: servicio de entrada (Web Express). */
-    tier: z.enum(['insignia', 'base']),
-    /** `piloto`: se vende con piloto pagado de alcance acotado. Nunca «probado» sin evidencia. */
-    stage: z.enum(['piloto', 'disponible']),
-    kind: z.string(),
-    icon: z.enum(['chat', 'quote', 'play', 'web']),
-    h1: z.string(),
-    lede: z.string(),
-    short: z.string().max(170),
-    audience: z.string(),
-    problem: z.string(),
-    benefit: z.string(),
-    /** Lo que entra en el precio «desde» (las 3 primeras salen en la tarjeta). */
-    includes: z.array(z.string()).min(3),
-    /** Lo que se cotiza aparte: evita prometer de más. */
-    excludes: z.array(z.string()).min(1),
-    price: z.object({
-      amount: z.number().positive(),
-      currency: z.enum(['USD', 'PEN']),
-      /** Complemento junto al monto (ej. «+ mensualidad según consumo»). */
-      suffix: z.string().optional(),
-      note: z.string(),
+  schema: ({ image }) =>
+    z.object({
+      ...seo,
+      name: z.string(),
+      order: z.number(),
+      kind: z.string(),
+      /** Ilustración conceptual (no es captura del producto); el `alt` lo dice. */
+      visual: image(),
+      visualAlt: z.string().min(10),
+      icon: z.enum(['chat', 'quote', 'play', 'web']),
+      h1: z.string(),
+      lede: z.string(),
+      short: z.string().max(170),
+      audience: z.string(),
+      problem: z.string(),
+      benefit: z.string(),
+      /** Lo que entra en el precio «desde» (las 3 primeras salen en la tarjeta). */
+      includes: z.array(z.string()).min(3),
+      /** Lo que se cotiza aparte: evita prometer de más. */
+      excludes: z.array(z.string()).min(1),
+      /** Límites del plan de entrada (Essential), dichos sin letra chica. */
+      entryScope: z.string(),
+      steps: z.array(z.object({ title: z.string(), text: z.string() })).length(3),
+      /** Solo demos que existen y funcionan, con su etiqueta honesta. */
+      demo: z
+        .object({
+          label: z.string(),
+          title: z.string(),
+          text: z.string(),
+          cta: z.string(),
+          /** Ruta interna, o `assistant` para abrir el asistente IA del sitio. */
+          href: z.union([z.string().startsWith('/'), z.literal('assistant')]),
+        })
+        .optional(),
+      /** Complemento del mensaje de WhatsApp («Hola Xapiensys, me interesa …»). */
+      waTopic: z.string(),
     }),
-    steps: z.array(z.object({ title: z.string(), text: z.string() })).length(3),
-    /** Solo demos que existen y funcionan, con su etiqueta honesta. */
-    demo: z
-      .object({
-        label: z.string(),
-        title: z.string(),
-        text: z.string(),
-        cta: z.string(),
-        /** Ruta interna, o `assistant` para abrir el asistente IA del sitio. */
-        href: z.union([z.string().startsWith('/'), z.literal('assistant')]),
-      })
-      .optional(),
-    /** Complemento del mensaje de WhatsApp («Hola Xapiensys, me interesa …»). */
-    waTopic: z.string(),
-  }),
 });
 
 export const collections = { servicios, soluciones, proyectos, faq, productos, ofertas };

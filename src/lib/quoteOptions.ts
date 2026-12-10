@@ -76,12 +76,12 @@ export const countryOptions = [
   { value: 'otro', label: 'Otro país' },
 ] as const;
 
-/** Presupuesto aproximado (opcional), en dólares para que sirva dentro y fuera de Perú. */
+/** Presupuesto aproximado opcional para el mercado inicial de Perú; no es el precio del proyecto. */
 export const budgetOptions = [
-  { value: 'lt150', label: 'Menos de US$150' },
-  { value: '150-300', label: 'US$150 – US$300' },
-  { value: '300-600', label: 'US$300 – US$600' },
-  { value: 'gt600', label: 'Más de US$600' },
+  { value: 'lt500', label: 'Menos de S/500' },
+  { value: '500-1000', label: 'S/500 – S/1,000' },
+  { value: '1000-2500', label: 'S/1,000 – S/2,500' },
+  { value: 'gt2500', label: 'Más de S/2,500' },
   { value: 'no-se', label: 'Aún no lo sé' },
 ] as const;
 
