@@ -1,0 +1,155 @@
+---
+/**
+ * Cuenta regresiva real hasta el fin de la campaña de Navidad (src/lib/promo.ts). El HTML trae los
+ * días restantes calculados en build; el script la mantiene al día (días, horas y minutos) sin
+ * mover el maquetado: cada cifra tiene ancho fijo. Sin campaña vigente no se renderiza.
+ */
+import { combo, isComboActive } from '@/lib/promo';
+
+interface Props {
+  /** `compact` = una línea (hero); `blocks` = cifras grandes en cajas (sección del combo). */
+  variant?: 'compact' | 'blocks';
+}
+const { variant = 'compact' } = Astro.props;
+
+const end = new Date(combo.endsAt).getTime();
+const left = Math.max(0, end - Date.now());
+const d = Math.floor(left / 86_400_000);
+const h = Math.floor((left % 86_400_000) / 3_600_000);
+const m = Math.floor((left % 3_600_000) / 60_000);
+const pad = (n: number) => String(n).padStart(2, '0');
+---
+
+{isComboActive() && (
+  <p
+    class:list={['countdown', variant]}
+    data-countdown={combo.endsAt}
+    aria-label={`La oferta termina el ${combo.endLabel}`}
+  >
+    <span class="label">{variant === 'blocks' ? 'La oferta termina en' : 'Termina en'}</span>
+    <span class="units" aria-hidden="true">
+      <span class="unit">
+        <b data-cd="d">{pad(d)}</b>
+        <small>días</small>
+      </span>
+      <span class="unit">
+        <b data-cd="h">{pad(h)}</b>
+        <small>horas</small>
+      </span>
+      <span class="unit">
+        <b data-cd="m">{pad(m)}</b>
+        <small>min</small>
+      </span>
+    </span>
+  </p>
+)}
+
+<script>
+  import { onPageLoad, onLeave } from '@/lib/pageLifecycle';
+
+  const pad = (n: number) => String(n).padStart(2, '0');
+
+  onPageLoad((signal) => {
+    const nodes = [...document.querySelectorAll<HTMLElement>('[data-countdown]')];
+    if (!nodes.length) return;
+    const tick = () => {
+      for (const node of nodes) {
+        const left = Math.max(0, new Date(node.dataset.countdown ?? '').getTime() - Date.now());
+        const parts: Record<string, number> = {
+          d: Math.floor(left / 86_400_000),
+          h: Math.floor((left % 86_400_000) / 3_600_000),
+          m: Math.floor((left % 3_600_000) / 60_000),
+        };
+        node.querySelectorAll<HTMLElement>('[data-cd]').forEach((el) => {
+          const v = pad(parts[el.dataset.cd ?? ''] ?? 0);
+          if (el.textContent !== v) el.textContent = v;
+        });
+      }
+    };
+    tick();
+    const id = window.setInterval(tick, 20_000);
+    onLeave(signal, () => window.clearInterval(id));
+  });
+</script>
+
+<style>
+  .countdown {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 0;
+  }
+
+  .label {
+    color: var(--color-xmas-gold);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .units {
+    display: inline-flex;
+    gap: 6px;
+  }
+
+  .unit {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+  }
+
+  .unit b {
+    min-width: 2ch;
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .unit small {
+    color: var(--color-text-dim);
+    font-size: 11px;
+  }
+
+  /* Cifras grandes en cajas */
+  .blocks {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .blocks .label {
+    text-align: center;
+  }
+
+  .blocks .units {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .blocks .unit {
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 10px 6px;
+    border: 1px solid var(--color-xmas-gold-a25);
+    border-radius: var(--radius-sm);
+    background: var(--color-xmas-gold-a12);
+  }
+
+  .blocks .unit b {
+    color: var(--color-xmas-gold);
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  .blocks .unit small {
+    font-family: var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+</style>

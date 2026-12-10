@@ -2,6 +2,7 @@
 name: Prompta
 order: 4
 status: disponible
+price: 29
 category: personal
 audience: Para quien usa IA a diario
 short: Convierte una idea o un prompt inicial en una instrucción clara para la IA que elijas, en cinco pasos guiados.

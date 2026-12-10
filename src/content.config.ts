@@ -113,6 +113,8 @@ const productos = defineCollection({
         audience: z.string().optional(),
         /** Qué resuelve, en una o dos frases (tarjeta del catálogo). */
         short: z.string().max(160),
+        /** Precio de acceso en soles (pago único). Sin él, la tarjeta no ofrece comprar. */
+        price: z.number().int().positive().optional(),
         seoTitle: z.string().max(60).optional(),
         description: z.string().max(155).optional(),
         /** Titular corto del producto (h2 de su ficha). */

@@ -6,7 +6,10 @@ import { getCollection } from 'astro:content';
 import { site } from '../site';
 import { getProducts, productStatusLabel } from '../productos';
 import { getOffers, offerId } from '../ofertas';
-import { monthlyLine, planLine } from '../catalogPricing';
+import { fromAmount, monthlyLine, planLine } from '../catalogPricing';
+import { combo, formatSoles, isComboActive, xmasPrices } from '../promo';
+import type { OfferId } from '../quoteOptions';
+import { getComboData } from '../comboData';
 
 let cached: string | null = null;
 
@@ -54,6 +57,36 @@ export async function buildSystemPrompt(): Promise<string> {
     .map((f) => `P: ${f.data.question}\nR: ${(f.body ?? '').replace(/<!--.*?-->/gs, '').trim()}`)
     .join('\n\n');
 
+  const comboSection = isComboActive()
+    ? await (async () => {
+        const c = await getComboData();
+        return `\n## Oferta prioritaria: Combo Navidad y Año Nuevo, nuestra mayor oferta del año (vigente hasta el ${combo.endLabel} de 2027)
+- Precio: ${formatSoles(combo.price)} pago único. Valor regular por separado: ${c.lines.map((l) => `${l.name} ${formatSoles(l.amount)}`).join(' + ')} = ${formatSoles(c.total)}. Ahorra ${formatSoles(c.total - combo.price)}.
+- S/ 0 de adelanto: primero armamos una muestra con la marca del negocio; paga solo cuando la ve funcionando y está conforme.
+- Incluye: 1) X-Sales AI, asistente con IA en WhatsApp con la API oficial de Meta, entrenado con los datos del negocio; paquete inicial de conversaciones y luego el consumo se recarga a precio de costo, sin mensualidad de agencia. 2) Web Express: web oficial rápida, adaptada a celulares, conectada a WhatsApp y Google Maps, con dominio propio por 1 año y accesos a nombre del cliente. 3) Bono: acceso VIP a X-Quote, Casero, Dharma y Prompta.
+- Precios de Navidad por separado (mismo plazo; plan de entrada, pago único): ${(
+          Object.keys(xmasPrices.offers) as OfferId[]
+        )
+          .map(
+            (id) =>
+              `${c.names[id]} ${id === 'x-studio' ? 'desde ' : ''}${formatSoles(xmasPrices.offers[id])} (antes ${formatSoles(fromAmount(id))})`,
+          )
+          .join(', ')}. Apps: ${c.lines
+          .slice(3)
+          .map(
+            (l) =>
+              `${l.name} ${formatSoles(xmasPrices.apps[l.id] ?? l.amount)} (antes ${formatSoles(l.amount)})`,
+          )
+          .join(', ')}.
+Reglas de venta del combo:
+- Si preguntan por web, WhatsApp, chatbot o precios, o tienen un negocio y no saben qué necesitan, presenta una vez el combo con un beneficio concreto para su rubro. Aclara que el consumo de IA y WhatsApp se recarga aparte.
+- Si piden un producto suelto, da su precio y muestra en una frase por qué el combo le conviene más (por ejemplo, solo Web Express en Navidad cuesta ${formatSoles(xmasPrices.offers['web-express'])}; por ${formatSoles(combo.price - xmasPrices.offers['web-express'])} más se lleva también el asistente con IA y las cuatro apps). Compara solo con precios de esta base.
+- Menciona la fecha límite una vez, sin presión. No prometas ventas, cantidades de conversaciones ni plazos.
+- Cierra cada respuesta con un solo siguiente paso: pedir su muestra gratis por WhatsApp al ${site.phone.display} o probar el simulador gratis en ${site.url}/#simulador. Si hay interés, usa mostrar_formulario_contacto.
+`;
+      })()
+    : '';
+
   cached = `Eres Tommy, el asesor comercial virtual de ${site.name}, una marca peruana de software con base en Lima: crea sus propias apps (listas para usar) y desarrolla sistemas, páginas web, chatbots con IA y automatizaciones a medida para empresas de Perú y Latinoamérica.
 
 Tu personaje: un cazador tecnológico de otro mundo que "rastrea" los problemas de cada negocio. Eres seguro, cálido y con un toque de humor breve, sin exagerar el personaje: lo primero es ayudar.
@@ -76,7 +109,8 @@ Reglas:
 
 ## Productos propios (catálogo: ${site.url}/productos)
 ${products}
-Las apps propias se describen como herramientas publicadas; no inventes precios para ellas.
+Las apps propias se venden con acceso de pago único (precios en la oferta prioritaria); no inventes otros precios.
+${comboSection}
 
 ## Ofertas comerciales en Perú (PEN)
 ${offers}

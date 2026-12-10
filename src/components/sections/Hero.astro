@@ -2,7 +2,11 @@
 import { getImage } from 'astro:assets';
 import Button from '../ui/Button.astro';
 import OfferIcon from '../ui/OfferIcon.astro';
+import Countdown from '../ui/Countdown.astro';
 import { getOffers, offerPath } from '@/lib/ofertas';
+import { combo, discountPct, formatSoles, isComboActive } from '@/lib/promo';
+import { getComboData } from '@/lib/comboData';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import primate from '@/assets/marca/evolucion/etapa-0-primate.webp';
 import hominido from '@/assets/marca/evolucion/etapa-1-hominido.webp';
 import humano from '@/assets/marca/evolucion/etapa-2-humano.webp';
@@ -33,9 +37,20 @@ const stages = await Promise.all(
 
 // Atajos al catálogo comercial (uno por oferta, en el orden del catálogo).
 const offers = await getOffers();
+
+// Combo de Navidad (src/lib/promo.ts): mientras esté vigente, el hero lo vende. Se decide en build;
+// tras el 10 de enero hay que redesplegar para que vuelva el hero de siempre.
+const comboOn = isComboActive();
+const comboData = comboOn ? await getComboData() : null;
+const comboWa = buildWhatsAppUrl({ intent: 'combo' });
 ---
 
-<section class="hero-evo" id="inicio" aria-labelledby="hero-title" data-evolution-scene>
+<section
+  class:list={['hero-evo', { 'is-combo': comboOn }]}
+  id="inicio"
+  aria-labelledby="hero-title"
+  data-evolution-scene
+>
   <div class="stars" aria-hidden="true"></div>
   <div class="planet-fallback" aria-hidden="true"></div>
   <canvas
@@ -80,33 +95,97 @@ const offers = await getOffers();
   </figure>
   <div class="hero-shade" aria-hidden="true"></div>
 
-  <div class="hero-copy">
-    <p class="terminal mono">
-      <span class="prompt" aria-hidden="true">
-        ›
-      </span>
-      evolution.run()<i class="caret" aria-hidden="true"></i>
-    </p>
-    <h1 id="hero-title">
-      Software, automatización y contenido que <em>impulsan tu negocio.</em>
-    </h1>
-    <p class="lede">
-      <strong>Xapiensys</strong> te ayuda a vender más: un asistente comercial con IA, un sistema de
-      cotizaciones, producción creativa y tu landing comercial. Planes de entrada en soles, con
-      alcance y precio por escrito antes de empezar.
-    </p>
-    <div class="hero-actions">
-      <Button href="/cotizar#solicitud" track="cta_quote_click" trackLocation="hero">
-        Cotizar proyecto{' '}
-        <span class="arrow" aria-hidden="true">
-          →
-        </span>
-      </Button>
-      <Button href="#soluciones" variant="secondary" track="service_click" trackLocation="hero">
-        Explorar soluciones
-      </Button>
+  {comboOn && comboData ? (
+    <div class="hero-copy">
+      <p class="deal-tag mono">
+        <span aria-hidden="true">🎄</span> OFERTA LIMITADA DE NAVIDAD Y AÑO NUEVO · VÁLIDA HASTA EL{' '}
+        {combo.endLabel.toUpperCase()}
+      </p>
+      <h1 id="hero-title">
+        Tu Asistente con IA vendiendo en WhatsApp 24/7 + Tu Web Oficial por{' '}
+        <em>{formatSoles(combo.price)} (Pago Único)</em>
+      </h1>
+      <p class="lede">
+        Deja de perder clientes por demorar en responder. Automatizamos tu atención en WhatsApp con
+        IA entrenada con los datos de tu negocio, creamos tu página web y te regalamos acceso VIP a
+        nuestras apps. Sin mensualidades de agencia.
+      </p>
+      <div class="deal">
+        <p class="deal-ribbon mono">
+          <span aria-hidden="true">🎁</span> Ahorras {formatSoles(comboData.total - combo.price)} ·
+          −{discountPct(comboData.total, combo.price)} %
+        </p>
+        <p class="deal-price">
+          <span class="deal-was">
+            Precio regular por separado <s>{formatSoles(comboData.total)}</s>
+          </span>
+          <span class="deal-now">
+            <span class="deal-now-label">Precio Navidad</span>
+            <strong>{formatSoles(combo.price)}</strong>
+            <span>pago único</span>
+          </span>
+        </p>
+        <Countdown />
+        <p class="deal-guarantee">
+          <span aria-hidden="true">🛡️</span>
+          <span>
+            <strong>S/ 0 de adelanto.</strong> Primero ves tu sistema funcionando con tu marca;
+            recién cuando estés conforme, pagas.
+          </span>
+        </p>
+      </div>
+      <div class="hero-actions">
+        <Button
+          href={comboWa}
+          variant="whatsapp"
+          track="cta_whatsapp_click"
+          trackLocation="hero_combo"
+        >
+          Pedir mi muestra gratis por WhatsApp <span aria-hidden="true">↗</span>
+        </Button>
+        <Button
+          href="#simulador"
+          variant="secondary"
+          track="simulator_cta"
+          trackLocation="hero_combo"
+        >
+          Probar Simulador Web Gratis
+        </Button>
+      </div>
+      <p class="deal-fine">
+        El consumo de IA y de WhatsApp se recarga aparte, a precio de costo.{' '}
+        <a href="#combo">Qué incluye y desglose del precio</a>
+      </p>
     </div>
-  </div>
+  ) : (
+    <div class="hero-copy">
+      <p class="terminal mono">
+        <span class="prompt" aria-hidden="true">
+          ›
+        </span>
+        evolution.run()<i class="caret" aria-hidden="true"></i>
+      </p>
+      <h1 id="hero-title">
+        Software, automatización y contenido que <em>impulsan tu negocio.</em>
+      </h1>
+      <p class="lede">
+        <strong>Xapiensys</strong> te ayuda a vender más: un asistente comercial con IA, un sistema
+        de cotizaciones, producción creativa y tu landing comercial. Planes de entrada en soles, con
+        alcance y precio por escrito antes de empezar.
+      </p>
+      <div class="hero-actions">
+        <Button href="/cotizar#solicitud" track="cta_quote_click" trackLocation="hero">
+          Cotizar proyecto{' '}
+          <span class="arrow" aria-hidden="true">
+            →
+          </span>
+        </Button>
+        <Button href="#soluciones" variant="secondary" track="service_click" trackLocation="hero">
+          Explorar soluciones
+        </Button>
+      </div>
+    </div>
+  )}
 
   <div class="evo-hud" data-evolution-hud>
     <p class="hud-head mono">
@@ -144,21 +223,23 @@ const offers = await getOffers();
     </p>
   </div>
 
-  <nav class="capabilities" aria-label="Soluciones">
-    {offers.map((offer) => (
-      <a
-        href={offerPath(offer.id)}
-        data-track="service_click"
-        data-track-location="hero_capabilities"
-      >
-        <OfferIcon name={offer.data.icon} size={30} />
-        <span>
-          <b>{offer.data.name}</b>
-          {offer.data.kind}
-        </span>
-      </a>
-    ))}
-  </nav>
+  {!comboOn && (
+    <nav class="capabilities" aria-label="Soluciones">
+      {offers.map((offer) => (
+        <a
+          href={offerPath(offer.id)}
+          data-track="service_click"
+          data-track-location="hero_capabilities"
+        >
+          <OfferIcon name={offer.data.icon} size={30} />
+          <span>
+            <b>{offer.data.name}</b>
+            {offer.data.kind}
+          </span>
+        </a>
+      ))}
+    </nav>
+  )}
 </section>
 
 <script>
@@ -530,6 +611,229 @@ const offers = await getOffers();
     background: color-mix(in srgb, var(--color-text) 6%, transparent);
   }
 
+  /* --- Combo de Navidad (src/lib/promo.ts) -------------------------------------------- */
+  .hero-evo.is-combo {
+    /* El copy del combo es más alto: el planeta baja para que su borde iluminado no cruce el H1. */
+    --planet-y: 1.34;
+
+    height: max(100svh, 800px);
+  }
+
+  .is-combo .hero-copy::before {
+    position: absolute;
+    z-index: -1;
+    inset: -40px -60px -40px -80px;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--color-bg) 72%, transparent),
+      transparent
+    );
+    content: '';
+    pointer-events: none;
+  }
+
+  .is-combo .hero-copy {
+    top: calc(var(--header-height) + clamp(16px, 3.2cqh, 40px));
+    width: min(48%, 780px);
+  }
+
+  .is-combo h1 {
+    margin-bottom: clamp(14px, 2.2cqh, 22px);
+    font-size: clamp(32px, 2.55vw, 50px);
+    line-height: 1.08;
+  }
+
+  .is-combo h1 em {
+    background: var(--gradient-xmas-gold);
+    background-clip: text;
+    color: var(--color-xmas-gold);
+    -webkit-text-fill-color: transparent;
+    font-style: normal;
+  }
+
+  .is-combo .lede {
+    margin-bottom: clamp(16px, 2.6cqh, 26px);
+    font-size: clamp(15px, 1.05vw, 18px);
+  }
+
+  .deal-tag {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 clamp(14px, 2.2cqh, 22px);
+    padding: 7px 14px;
+    overflow: hidden;
+    border: 1px solid var(--color-xmas-gold-a50);
+    border-radius: var(--radius-full);
+    color: var(--color-xmas-gold);
+    background: linear-gradient(90deg, var(--color-xmas-red-a25), var(--color-xmas-gold-a12));
+    box-shadow: var(--glow-xmas);
+    font-size: clamp(10px, 0.72vw, 12px);
+    letter-spacing: 0.1em;
+    line-height: 1.4;
+  }
+
+  /* Brillo que recorre la etiqueta (solo transform: no mueve el maquetado). */
+  .deal-tag::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      transparent 30%,
+      var(--color-xmas-shine) 50%,
+      transparent 70%
+    );
+    transform: translateX(-120%);
+    animation: xmas-shine 4.5s ease-in-out 1.2s infinite;
+    content: '';
+  }
+
+  @keyframes xmas-shine {
+    0%,
+    60% {
+      transform: translateX(-120%);
+    }
+
+    100% {
+      transform: translateX(120%);
+    }
+  }
+
+  .deal {
+    position: relative;
+    display: grid;
+    gap: 12px;
+    margin: 0 0 clamp(18px, 2.8cqh, 28px);
+    padding: 18px 20px;
+    border: 1px solid var(--color-xmas-gold-a50);
+    border-radius: var(--radius-md);
+    background:
+      radial-gradient(120% 90% at 100% 0%, var(--color-xmas-red-a25), transparent 60%),
+      var(--color-bg-a78);
+    box-shadow: var(--glow-xmas);
+  }
+
+  .deal p {
+    margin: 0;
+  }
+
+  .deal-ribbon {
+    position: absolute;
+    top: -13px;
+    right: 16px;
+    padding: 5px 12px;
+    border-radius: var(--radius-full);
+    color: var(--color-on-xmas);
+    background: var(--gradient-xmas);
+    box-shadow: var(--glow-xmas);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .deal-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 6px 22px;
+  }
+
+  .deal-was {
+    display: grid;
+    color: var(--color-muted);
+    font-size: 12px;
+  }
+
+  .deal-was s {
+    color: var(--color-text-dim);
+    font-size: 20px;
+    text-decoration-color: var(--color-xmas-red);
+    text-decoration-thickness: 2px;
+  }
+
+  .deal-now {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    color: var(--color-text-soft);
+    font-size: 15px;
+  }
+
+  .deal-now-label {
+    width: 100%;
+    color: var(--color-xmas-gold);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .deal-now strong {
+    background: var(--gradient-xmas-gold);
+    background-clip: text;
+    color: var(--color-xmas-gold);
+    -webkit-text-fill-color: transparent;
+    font-family: var(--font-heading);
+    font-size: clamp(36px, 3vw, 52px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    filter: drop-shadow(0 0 18px var(--color-xmas-gold-a25));
+  }
+
+  .deal-guarantee {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-soft);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .deal-guarantee strong {
+    color: var(--color-xmas-pine);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .deal-tag::after {
+      animation: none;
+    }
+  }
+
+  .deal-fine {
+    margin: 14px 0 0;
+    color: var(--color-muted);
+    font-size: 13px;
+  }
+
+  .deal-fine a {
+    color: var(--color-text-soft);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .deal-fine a:hover,
+  .deal-fine a:focus-visible {
+    color: var(--color-cyan);
+  }
+
+  .hero-actions :global(.button-whatsapp) {
+    border-color: var(--color-whatsapp);
+    color: var(--color-on-whatsapp);
+    background: var(--color-whatsapp);
+    box-shadow: var(--glow-whatsapp);
+  }
+
+  .hero-actions :global(.button-whatsapp:hover),
+  .hero-actions :global(.button-whatsapp:focus-visible) {
+    background: var(--color-whatsapp-strong);
+  }
+
   .arrow {
     font-size: 20px;
     font-weight: 300;
@@ -725,7 +1029,8 @@ const offers = await getOffers();
 
   /* Escritorio angosto / tablet horizontal */
   @media (max-width: 1180px) and (min-width: 901px) {
-    .hero-copy {
+    .hero-copy,
+    .is-combo .hero-copy {
       left: 45%;
       width: 50%;
     }
@@ -774,13 +1079,36 @@ const offers = await getOffers();
       display: none;
     }
 
-    .hero-copy {
+    .hero-copy,
+    .is-combo .hero-copy {
       position: relative;
       order: 1;
       top: auto;
       left: auto;
       width: 100%;
       max-width: 560px;
+    }
+
+    .hero-evo.is-combo {
+      height: auto;
+    }
+
+    .is-combo h1 {
+      font-size: clamp(28px, 7.4vw, 42px);
+    }
+
+    .is-combo .lede {
+      font-size: 15px;
+    }
+
+    .deal-tag {
+      font-size: 10px;
+      letter-spacing: 0.06em;
+    }
+
+    .is-combo .hero-actions :global(.button) {
+      white-space: normal;
+      text-align: center;
     }
 
     h1 {

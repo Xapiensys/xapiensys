@@ -1,20 +1,27 @@
 ---
 /**
  * Franja superior de oferta. Solo ofertas reales y vigentes (CLAUDE.md: no inventar).
- * TODO(xapiensys): si defines una promo de lanzamiento (descuento, cupos o fecha límite),
- * agrégala en `offers` con sus condiciones exactas.
+ * Mientras el Combo de Navidad esté vigente (src/lib/promo.ts) la franja lo anuncia.
  */
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
+import { combo, formatSoles, isComboActive } from '@/lib/promo';
 
-const offers = [
-  'Diagnóstico Digital Gratuito de 15 minutos',
-  'Cotización a tu medida',
-  'Propuesta por escrito, sin compromiso',
-];
+const comboOn = isComboActive();
+const offers = comboOn
+  ? [
+      `Combo Navidad: asistente IA en WhatsApp + web por ${formatSoles(combo.price)} pago único`,
+      'S/ 0 de adelanto',
+      `Hasta el ${combo.endLabel}`,
+    ]
+  : [
+      'Diagnóstico Digital Gratuito de 15 minutos',
+      'Cotización a tu medida',
+      'Propuesta por escrito, sin compromiso',
+    ];
 ---
 
 <aside class="promo" aria-label="Oferta">
-  <span class="promo-tag mono">GRATIS</span>
+  <span class="promo-tag mono">{comboOn ? 'NAVIDAD' : 'GRATIS'}</span>
   <p class="promo-text">
     {offers.map((o, i) => (
       <span class:list={['promo-item', { 'promo-extra': i > 0 }]}>
@@ -25,7 +32,7 @@ const offers = [
   </p>
   <a
     class="promo-cta"
-    href={buildWhatsAppUrl({ intent: 'consultoria' })}
+    href={buildWhatsAppUrl({ intent: comboOn ? 'combo' : 'consultoria' })}
     target="_blank"
     rel="noopener noreferrer"
     data-track="cta_whatsapp_click"

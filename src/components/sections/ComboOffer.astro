@@ -1,0 +1,526 @@
+---
+/**
+ * Oferta de Navidad (justo debajo del hero): todo lo que incluye el combo, con el valor regular de
+ * cada pieza, el precio de Navidad, el ahorro y la cuenta regresiva. Datos en src/lib/promo.ts; el
+ * valor regular suma los precios de lista publicados en el sitio, así el «antes» es verificable.
+ * Sin campaña vigente no se renderiza.
+ */
+import SectionLabel from '../ui/SectionLabel.astro';
+import OfferIcon from '../ui/OfferIcon.astro';
+import Button from '../ui/Button.astro';
+import Countdown from '../ui/Countdown.astro';
+import { combo, discountPct, formatSoles, isComboActive } from '@/lib/promo';
+import { getComboData } from '@/lib/comboData';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
+
+interface Props {
+  index: string;
+}
+const { index } = Astro.props;
+
+const active = isComboActive();
+const data = active ? await getComboData() : null;
+const wa = buildWhatsAppUrl({ intent: 'combo' });
+
+type Icon = 'chat' | 'web' | 'quote' | 'play';
+/** Qué es cada pieza del combo, por id de oferta o de app. */
+const details: Record<string, { icon: Icon; title: string; text: string; gift?: boolean }> = {
+  'x-sales': {
+    icon: 'chat',
+    title: 'Asistente con IA que vende por WhatsApp 24/7',
+    text: 'Responde, muestra precios y toma pedidos con los datos de tu negocio. API oficial de WhatsApp de Meta y paquete inicial de conversaciones.',
+  },
+  'web-express': {
+    icon: 'web',
+    title: 'Tu página web oficial',
+    text: 'Moderna, rápida y adaptada a celulares, conectada a WhatsApp y Google Maps. Dominio propio por 1 año y accesos a tu nombre.',
+  },
+  'x-quote': {
+    icon: 'quote',
+    title: 'X-Quote: cotizaciones en PDF',
+    text: 'Arma cotizaciones profesionales con tu logo en minutos.',
+    gift: true,
+  },
+  casero: {
+    icon: 'quote',
+    title: 'Casero: alquileres en orden',
+    text: 'Luz, agua y recibos de cada cuarto.',
+    gift: true,
+  },
+  dharma: {
+    icon: 'play',
+    title: 'Dharma: agenda y finanzas',
+    text: 'Rutina, notas y gastos en una sola app.',
+    gift: true,
+  },
+  prompta: {
+    icon: 'chat',
+    title: 'Prompta: mejores prompts',
+    text: 'Convierte una idea en una instrucción clara para la IA.',
+    gift: true,
+  },
+};
+
+const saving = data ? data.total - combo.price : 0;
+const pct = data ? discountPct(data.total, combo.price) : 0;
+---
+
+{active && data && (
+  <section class="combo" id="combo" aria-labelledby="combo-title">
+    <div class="snow" aria-hidden="true"></div>
+    <div class="section-shell section-pad inner">
+      <div class="section-heading">
+        <div>
+          <SectionLabel index={index}>OFERTA DE NAVIDAD · TIEMPO LIMITADO</SectionLabel>
+          <h2 id="combo-title">
+            Tu regalo de Navidad:
+            <br />
+            <span class="gold">todo esto por {formatSoles(combo.price)}.</span>
+          </h2>
+        </div>
+        <p class="section-intro">
+          Nuestra oferta más grande del año. Tu asistente con IA, tu web oficial y cuatro apps de
+          regalo, en un solo pago y sin adelanto. Solo hasta el {combo.endLabel}.
+        </p>
+      </div>
+
+      <div class="gift">
+        <div class="gift-list">
+          <h3 class="list-title mono">Todo lo que incluye tu combo</h3>
+          <ul class="items">
+            {data.lines.map((l) => {
+              const d = details[l.id];
+              return (
+                <li class:list={['item', { 'is-gift': d?.gift }]}>
+                  <span class="item-icon" aria-hidden="true">
+                    <OfferIcon name={d?.icon ?? 'quote'} size={20} />
+                  </span>
+                  <span class="item-body">
+                    <span class="item-head">
+                      <strong>{d?.title ?? l.name}</strong>
+                      {d?.gift && <span class="tag mono">Regalo</span>}
+                    </span>
+                    {d && <span class="item-text">{d.text}</span>}
+                  </span>
+                  <span class="item-value">
+                    <small>Valor</small>
+                    <s>{formatSoles(l.amount)}</s>
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+          <ul class="perks" aria-label="Además">
+            <li>✓ Muestra en vivo con tu marca, gratis</li>
+            <li>✓ S/ 0 de adelanto</li>
+            <li>✓ Pago único, sin mensualidad de agencia</li>
+            <li>✓ Todos los accesos a tu nombre</li>
+          </ul>
+        </div>
+
+        <aside class="gift-price" aria-label="Precio de Navidad">
+          <p class="pct mono">−{pct} %</p>
+          <p class="was">
+            Valor regular por separado <s>{formatSoles(data.total)}</s>
+          </p>
+          <p class="now">
+            <span class="now-label mono">Precio Navidad · pago único</span>
+            <strong>{formatSoles(combo.price)}</strong>
+          </p>
+          <p class="save">
+            <span aria-hidden="true">🎁</span> Ahorras <strong>{formatSoles(saving)}</strong>
+          </p>
+          <Countdown variant="blocks" />
+          <div class="actions">
+            <Button
+              href={wa}
+              variant="whatsapp"
+              track="cta_whatsapp_click"
+              trackLocation="combo_seccion"
+            >
+              Pedir mi muestra gratis por WhatsApp <span aria-hidden="true">↗</span>
+            </Button>
+            <Button
+              href="#simulador"
+              variant="secondary"
+              track="simulator_cta"
+              trackLocation="combo_seccion"
+            >
+              Probar Simulador Web Gratis
+            </Button>
+          </div>
+          <p class="note">
+            Valor regular = precios de lista de este sitio (planes de entrada). El consumo de IA y
+            de WhatsApp se recarga aparte, a precio de costo, y lo apruebas antes. Válido hasta el{' '}
+            {combo.endLabel} de 2027.
+          </p>
+        </aside>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .combo {
+    position: relative;
+    overflow: hidden;
+    scroll-margin-top: var(--header-height);
+    border-block: 1px solid var(--color-xmas-gold-a25);
+    background:
+      radial-gradient(60% 50% at 15% 0%, var(--color-xmas-red-a25), transparent 70%),
+      radial-gradient(50% 45% at 95% 100%, var(--color-xmas-gold-a12), transparent 70%),
+      var(--color-bg);
+  }
+
+  .inner {
+    position: relative;
+  }
+
+  /* Nieve: puntos generados por CSS que caen despacio (solo transform). */
+  .snow,
+  .snow::before {
+    position: absolute;
+    inset: -100% 0 0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 18%, var(--color-text) 50%, transparent 51%),
+      radial-gradient(1px 1px at 32% 42%, var(--color-xmas-gold) 50%, transparent 51%),
+      radial-gradient(2px 2px at 58% 12%, var(--color-text-soft) 50%, transparent 51%),
+      radial-gradient(1px 1px at 76% 64%, var(--color-text) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 88% 28%, var(--color-xmas-gold) 50%, transparent 51%),
+      radial-gradient(1px 1px at 44% 84%, var(--color-text-soft) 50%, transparent 51%);
+    background-size: 340px 340px;
+    opacity: 0.55;
+    pointer-events: none;
+    animation: snow-fall 38s linear infinite;
+  }
+
+  .snow::before {
+    inset: 0;
+    background-size: 520px 520px;
+    opacity: 0.6;
+    animation-duration: 60s;
+    content: '';
+  }
+
+  @keyframes snow-fall {
+    to {
+      transform: translateY(50%);
+    }
+  }
+
+  .gold {
+    background: var(--gradient-xmas-gold);
+    background-clip: text;
+    color: var(--color-xmas-gold);
+    -webkit-text-fill-color: transparent;
+  }
+
+  .combo :global(.section-label),
+  .combo :global(.eyebrow) {
+    color: var(--color-xmas-gold);
+  }
+
+  /* --- Tarjeta regalo --- */
+  .gift {
+    display: grid;
+    gap: 2px;
+    padding: 2px;
+    border-radius: calc(var(--radius-md) + 4px);
+    background: var(--gradient-xmas);
+    box-shadow: var(--glow-xmas);
+  }
+
+  .gift-list,
+  .gift-price {
+    border-radius: calc(var(--radius-md) + 2px);
+    background: var(--color-surface);
+  }
+
+  .gift-list {
+    padding: var(--space-6);
+  }
+
+  .list-title {
+    margin: 0 0 var(--space-4);
+    color: var(--color-xmas-gold);
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .items {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-raised);
+  }
+
+  .item.is-gift {
+    border-color: var(--color-xmas-red-a25);
+    background: linear-gradient(90deg, var(--color-xmas-red-a12), var(--color-surface-raised) 70%);
+  }
+
+  .item-icon {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: var(--radius-md);
+    color: var(--color-xmas-gold);
+    background: var(--color-xmas-gold-a12);
+  }
+
+  .is-gift .item-icon {
+    color: var(--color-xmas-red);
+    background: var(--color-xmas-red-a12);
+  }
+
+  .item-body {
+    display: grid;
+    gap: 2px;
+  }
+
+  .item-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .item-head strong {
+    color: var(--color-text);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .tag {
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    color: var(--color-on-xmas);
+    background: var(--gradient-xmas);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .item-text {
+    color: var(--color-text-dim);
+    font-size: var(--text-sm);
+    line-height: 1.5;
+  }
+
+  .item-value {
+    display: grid;
+    justify-items: end;
+    color: var(--color-muted);
+    white-space: nowrap;
+  }
+
+  .item-value small {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .item-value s {
+    color: var(--color-text-dim);
+    font-size: 14px;
+    text-decoration-color: var(--color-xmas-red);
+    text-decoration-thickness: 2px;
+  }
+
+  .perks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-5) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .perks li {
+    padding: 6px 12px;
+    border: 1px solid var(--color-whatsapp-a42);
+    border-radius: var(--radius-full);
+    color: var(--color-xmas-pine);
+    background: var(--color-whatsapp-a18);
+    font-size: var(--text-sm);
+  }
+
+  /* --- Precio --- */
+  .gift-price {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+    padding: var(--space-8) var(--space-6) var(--space-6);
+    background:
+      radial-gradient(90% 60% at 50% 0%, var(--color-xmas-red-a25), transparent 70%),
+      var(--color-surface);
+    text-align: center;
+  }
+
+  .gift-price p {
+    margin: 0;
+  }
+
+  .pct {
+    position: absolute;
+    top: var(--space-4);
+    right: var(--space-4);
+    padding: 6px 12px;
+    border-radius: var(--radius-full);
+    color: var(--color-on-xmas);
+    background: var(--gradient-xmas);
+    box-shadow: var(--glow-xmas);
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .was {
+    display: grid;
+    gap: 2px;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  .was s {
+    color: var(--color-text-dim);
+    font-family: var(--font-heading);
+    font-size: 26px;
+    text-decoration-color: var(--color-xmas-red);
+    text-decoration-thickness: 3px;
+  }
+
+  .now {
+    display: grid;
+    gap: 4px;
+  }
+
+  .now-label {
+    color: var(--color-xmas-gold);
+    font-size: var(--text-xs);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .now strong {
+    background: var(--gradient-xmas-gold);
+    background-clip: text;
+    color: var(--color-xmas-gold);
+    -webkit-text-fill-color: transparent;
+    font-family: var(--font-heading);
+    font-size: clamp(64px, 7vw, 96px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    filter: drop-shadow(0 0 24px var(--color-xmas-gold-a25));
+  }
+
+  .save {
+    justify-self: center;
+    padding: 8px 16px;
+    border: 1px solid var(--color-xmas-red-a50);
+    border-radius: var(--radius-full);
+    color: var(--color-text);
+    background: var(--color-xmas-red-a12);
+    font-size: 15px;
+  }
+
+  .save strong {
+    color: var(--color-xmas-gold);
+  }
+
+  .actions {
+    display: grid;
+    gap: var(--space-3);
+  }
+
+  .actions :global(.button) {
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .actions :global(.button-whatsapp) {
+    border-color: var(--color-whatsapp);
+    color: var(--color-on-whatsapp);
+    background: var(--color-whatsapp);
+    box-shadow: var(--glow-whatsapp);
+  }
+
+  .actions :global(.button-whatsapp:hover),
+  .actions :global(.button-whatsapp:focus-visible) {
+    background: var(--color-whatsapp-strong);
+  }
+
+  .note {
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    line-height: 1.6;
+  }
+
+  @media (min-width: 980px) {
+    .gift {
+      grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+    }
+
+    .gift-list {
+      border-radius: calc(var(--radius-md) + 2px) 0 0 calc(var(--radius-md) + 2px);
+    }
+
+    .gift-price {
+      border-radius: 0 calc(var(--radius-md) + 2px) calc(var(--radius-md) + 2px) 0;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .item {
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+      gap: var(--space-3);
+    }
+
+    .item-icon {
+      width: 32px;
+      height: 32px;
+    }
+
+    .gift-price {
+      padding-top: var(--space-12);
+    }
+
+    .item-value {
+      grid-column: 2;
+      justify-items: start;
+      display: flex;
+      gap: var(--space-2);
+      align-items: baseline;
+    }
+
+    .gift-list,
+    .gift-price {
+      padding-inline: var(--space-4);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .snow,
+    .snow::before {
+      animation: none;
+    }
+  }
+</style>

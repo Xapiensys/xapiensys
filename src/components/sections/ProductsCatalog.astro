@@ -6,7 +6,9 @@
 import SectionLabel from '../ui/SectionLabel.astro';
 import ProductCard from '../ui/ProductCard.astro';
 import Button from '../ui/Button.astro';
+import VipModal from '../ui/VipModal.astro';
 import { getProducts, productCategories, type Product } from '@/lib/productos';
+import { xQuoteApp } from '@/lib/vipLinks';
 
 interface Props {
   index: string;
@@ -91,6 +93,48 @@ const titleId = `catalog-${trackLocation}-title`;
     ))}
   </div>
 
+  <div class="vip-strip" data-vip-locked>
+    <p>
+      <span aria-hidden="true">🔑</span> ¿Ya eres cliente? Tu clave desbloquea{' '}
+      <strong>X-Quote, Casero, Dharma y Prompta</strong> en este navegador.
+    </p>
+    <button type="button" class="vip-btn" data-vip-open="catalogo">
+      Tengo clave de acceso / Soy cliente
+    </button>
+  </div>
+
+  <div class="vip-panel" data-vip-unlocked hidden>
+    <div>
+      <p class="vip-state mono">ACCESO VIP ACTIVO EN ESTE NAVEGADOR</p>
+      <p class="vip-xquote">
+        <strong>{xQuoteApp.name}</strong> · {xQuoteApp.short} Tus otras apps se abren desde su
+        tarjeta.
+      </p>
+    </div>
+    <ul class="vip-links" aria-label={`Abrir o descargar ${xQuoteApp.name}`}>
+      {xQuoteApp.platforms.map((pl) => (
+        <li>
+          <a
+            class="vip-btn"
+            data-vip-link={`${xQuoteApp.id}:${pl.platform}`}
+            data-track="product_download_click"
+            data-track-location={`${trackLocation}_${xQuoteApp.id}_${pl.platform}`}
+            hidden
+          >
+            {pl.label} <span aria-hidden="true">{pl.kind === 'download' ? '↓' : '↗'}</span>
+          </a>
+        </li>
+      ))}
+      <li>
+        <button type="button" class="vip-btn vip-logout" data-vip-logout>
+          Cerrar sesión VIP
+        </button>
+      </li>
+    </ul>
+  </div>
+
+  <VipModal />
+
   {showAllLink && (
     <div class="all">
       <Button
@@ -147,6 +191,80 @@ const titleId = `catalog-${trackLocation}-title`;
   .grid {
     display: grid;
     gap: var(--space-5);
+  }
+
+  /* --- Acceso VIP: invitación (bloqueado) y panel con X-Quote (desbloqueado) --- */
+  .vip-strip,
+  .vip-panel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-top: var(--space-8);
+    padding: var(--space-5) var(--space-6);
+    border: 1px solid var(--color-cyan-a25);
+    border-radius: var(--radius-md);
+    background: var(--color-cyan-a06);
+  }
+
+  .vip-strip p,
+  .vip-panel p {
+    margin: 0;
+    color: var(--color-text-soft);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+
+  .vip-panel .vip-state {
+    margin-bottom: var(--space-1);
+    color: var(--color-cyan);
+    letter-spacing: 0.12em;
+  }
+
+  .vip-xquote strong {
+    color: var(--color-text);
+  }
+
+  .vip-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .vip-btn {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: var(--space-2);
+    padding: 0 16px;
+    border: 1px solid var(--color-cyan-a42);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    background: transparent;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .vip-btn:hover,
+  .vip-btn:focus-visible {
+    border-color: var(--color-cyan);
+    color: var(--color-cyan);
+  }
+
+  .vip-btn:focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 2px;
+  }
+
+  .vip-logout {
+    border-color: var(--color-border-cta);
+    color: var(--color-text-dim);
   }
 
   .all {

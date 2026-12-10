@@ -24,6 +24,7 @@ import {
   planSummaries,
 } from '@/lib/catalogPricing';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
+import { xmasOfferPrice } from '@/lib/promo';
 import { ogPath } from '@/lib/ogPages';
 
 export const getStaticPaths = (async () => {
@@ -84,7 +85,18 @@ const track = `oferta_${offer.id}`;
     </div>
     <p class="hero-price">
       <OfferIcon name={d.icon} size={20} />
-      Desde <strong>{formatFrom(id)}</strong>
+      {xmasOfferPrice(id) ? (
+        <>
+          <span class="xmas-price">
+            🎄 Precio Navidad <strong>{formatPen(xmasOfferPrice(id) ?? 0)}</strong>
+          </span>
+          <s>{formatFrom(id)}</s> · hasta el 10 de enero
+        </>
+      ) : (
+        <>
+          Desde <strong>{formatFrom(id)}</strong>
+        </>
+      )}
       <a href="#planes">Ver planes</a>
     </p>
   </PageHero>
@@ -181,7 +193,7 @@ const track = `oferta_${offer.id}`;
     index="03"
     steps={d.steps}
     title="Cómo empezamos"
-    intro="Empezamos con un alcance acotado: alcance, plazo y precio quedan por escrito y los apruebas antes de pagar. Normalmente pedimos un anticipo del 50 % y el saldo a la entrega."
+    intro="Empezamos con un alcance acotado: alcance, plazo y precio quedan por escrito y los apruebas antes de pagar. Sin adelanto: primero ves una muestra con tu marca y pagas cuando estás conforme."
     visual={false}
   />
 
@@ -268,6 +280,22 @@ const track = `oferta_${offer.id}`;
   .hero-price strong {
     color: var(--color-text);
     font-size: 17px;
+  }
+
+  .hero-price .xmas-price {
+    padding: 4px 12px;
+    border: 1px solid var(--color-xmas-gold-a50);
+    border-radius: var(--radius-full);
+    color: var(--color-xmas-gold);
+    background: var(--color-xmas-red-a12);
+  }
+
+  .hero-price .xmas-price strong {
+    color: var(--color-xmas-gold);
+  }
+
+  .hero-price s {
+    text-decoration-color: var(--color-xmas-red);
   }
 
   /* --- Por qué -------------------------------------------------------------------------- */

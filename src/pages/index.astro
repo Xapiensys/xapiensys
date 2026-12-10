@@ -6,6 +6,7 @@
  */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Hero from '@/components/sections/Hero.astro';
+import ComboOffer from '@/components/sections/ComboOffer.astro';
 import OffersCatalog from '@/components/sections/OffersCatalog.astro';
 import ProcessSteps from '@/components/sections/ProcessSteps.astro';
 import Commitments from '@/components/sections/Commitments.astro';
@@ -20,6 +21,11 @@ import FinalCTA from '@/components/sections/FinalCTA.astro';
 import { getReadyProducts } from '@/lib/productos';
 import { formatPen, fromAmount } from '@/lib/catalogPricing';
 import { offerOptions } from '@/lib/quoteOptions';
+import { combo, isComboActive } from '@/lib/promo';
+
+// Con el Combo de Navidad vigente, su sección va primera y corre la numeración de las demás.
+const comboOn = isComboActive();
+const n = (i: number): string => String(i + (comboOn ? 1 : 0)).padStart(2, '0');
 
 // Precio de entrada más bajo del catálogo, para la meta description.
 const lowestFrom = formatPen(Math.min(...offerOptions.map((o) => fromAmount(o.value))));
@@ -46,12 +52,12 @@ const salesSteps = [
     text: 'Alcance, plazos, criterios de aceptación y precio, antes de cobrar nada.',
   },
   {
-    title: 'Puesta en marcha acotada',
-    text: 'Arrancamos con el alcance aprobado, normalmente con un anticipo del 50 %.',
+    title: 'Muestra en vivo (S/ 0 adelanto)',
+    text: 'Armamos la vista previa con la marca de tu negocio antes de cobrarte un sol.',
   },
   {
-    title: 'Entrega y medición',
-    text: 'Entregamos, medimos contigo lo que cambió y decidimos juntos si ampliar.',
+    title: 'Entrega y pago único',
+    text: 'Cuando ves tu web y tu bot funcionando en vivo, haces el pago único y te entregamos todos tus accesos.',
   },
 ];
 ---
@@ -62,36 +68,41 @@ const salesSteps = [
   path="/"
 >
   <Hero />
-  <OffersCatalog index="01" trackLocation="home_catalogo" />
-  <SimulatorTeaser index="02" />
-  <DemoShowcase index="03" />
-  <ChatSection index="04" />
+  {comboOn && <ComboOffer index="01" />}
+  <OffersCatalog index={n(1)} trackLocation="home_catalogo" />
+  <SimulatorTeaser index={n(2)} />
+  <DemoShowcase index={n(3)} />
+  <ChatSection index={n(4)} />
   <ProcessSteps
-    index="05"
+    index={n(5)}
     steps={salesSteps}
-    title="Primero validamos. Después ampliamos."
-    intro="Sin proyectos eternos ni promesas en el aire: cada solución empieza con un alcance acotado, se prueba en tu negocio y crece solo si lo apruebas."
+    title="Primero lo ves funcionando. Después pagas."
+    intro="Sin adelantos ni proyectos eternos: armamos una muestra con la marca de tu negocio y pagas recién cuando estás conforme. Alcance y precio, siempre por escrito."
     visual={false}
   />
-  <Commitments index="06" />
+  <Commitments index={n(6)} />
   <ServicesGrid
-    index="07"
+    index={n(7)}
     label="A MEDIDA"
     title="¿Necesitas algo propio?"
     titleAccent="Lo cotizamos aparte."
     intro="Sistemas, webs, tiendas, chatbots y automatizaciones a la medida de tu empresa, con la misma ingeniería de nuestros productos."
   />
   <ProductsCatalog
-    index="08"
+    index={n(8)}
     id="apps"
-    label="EL PLUS · APPS XAPIENSYS"
+    label={
+      comboOn
+        ? `APPS · PRECIOS DE NAVIDAD HASTA EL ${combo.endLabel.toUpperCase()}`
+        : 'EL PLUS · APPS XAPIENSYS'
+    }
     title="Y un plus:"
     titleAccent={`${appCountWord} para usar.`}
     intro="Además de nuestras cuatro soluciones, diseñamos, publicamos y mantenemos apps propias. Las abres en tu celular o tu PC y empiezas hoy."
     showAllLink
     trackLocation="home_productos"
   />
-  <Coverage index="09" />
-  <FAQ page="home" index="10" />
-  <FinalCTA index="11" />
+  <Coverage index={n(9)} />
+  <FAQ page="home" index={n(10)} />
+  <FinalCTA index={n(11)} />
 </BaseLayout>

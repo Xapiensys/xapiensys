@@ -2,6 +2,7 @@
 name: Dharma
 order: 3
 status: disponible
+price: 39
 category: personal
 audience: Para ti, en tu PC y tu celular
 short: 'Tu día como sistema de juego: rutina, diario, notas, finanzas y estudio en una sola app, con tus datos protegidos.'

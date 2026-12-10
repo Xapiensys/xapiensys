@@ -115,6 +115,13 @@ h3 {
   font-style: normal;
 }
 
+/* Acceso VIP (src/lib/vipLinks.ts): `hidden` gana aunque el componente fije su `display`. */
+[data-vip-link][hidden],
+[data-vip-locked][hidden],
+[data-vip-unlocked][hidden] {
+  display: none !important;
+}
+
 /* Utilidades */
 .visually-hidden {
   position: absolute;

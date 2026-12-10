@@ -1,0 +1,298 @@
+---
+/**
+ * Modal «Tengo clave de acceso / Soy cliente». Va una vez por página que muestra apps.
+ * La clave se valida en /api/vip (servidor); aquí solo se guardan los enlaces devueltos.
+ * Contrato de atributos: ver src/lib/vipLinks.ts.
+ */
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
+
+const waHelp = buildWhatsAppUrl({ intent: 'producto', topic: 'y necesito mi clave de acceso VIP' });
+---
+
+<dialog class="vip-dialog" data-vip-dialog aria-labelledby="vip-title" aria-describedby="vip-desc">
+  <form class="vip-form" data-vip-form novalidate>
+    <p class="vip-kicker mono">
+      <span aria-hidden="true">🔑</span> ACCESO VIP
+    </p>
+    <h2 id="vip-title">Desbloquea tus apps</h2>
+    <p id="vip-desc" class="vip-desc">
+      Si ya eres cliente o recibiste una clave, escríbela aquí. Se desbloquean X-Quote, Casero,
+      Dharma y Prompta en este navegador.
+    </p>
+    <label for="vip-key">Clave de acceso</label>
+    <input
+      id="vip-key"
+      name="key"
+      type="password"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      maxlength="128"
+      required
+    />
+    <p class="vip-status" data-vip-status role="status" aria-live="polite"></p>
+    <div class="vip-actions">
+      <button type="submit" class="vip-submit" data-vip-submit>
+        Desbloquear apps
+      </button>
+      <button type="button" class="vip-cancel" data-vip-close>
+        Cancelar
+      </button>
+    </div>
+    <p class="vip-help">
+      ¿No tienes clave?{' '}
+      <a
+        href={waHelp}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-track="cta_whatsapp_click"
+        data-track-location="vip_modal"
+      >
+        Pídela por WhatsApp
+      </a>
+    </p>
+  </form>
+</dialog>
+
+<script>
+  import { onPageLoad } from '@/lib/pageLifecycle';
+  import { applyVip, clearVip, parseLinks, readVip, saveVip } from '@/lib/vipLinks';
+  import { track } from '@/lib/analytics';
+
+  const messages: Record<string, string> = {
+    clave: 'Esa clave no es válida. Revísala e inténtalo de nuevo.',
+    limite: 'Demasiados intentos. Espera 15 minutos o escríbenos por WhatsApp.',
+    no_disponible:
+      'El acceso VIP no está disponible en este momento. Escríbenos por WhatsApp y te ayudamos.',
+    red: 'No pudimos conectar. Revisa tu internet e inténtalo otra vez.',
+  };
+
+  onPageLoad((signal) => {
+    applyVip(readVip());
+
+    const dialog = document.querySelector<HTMLDialogElement>('[data-vip-dialog]');
+    const form = dialog?.querySelector<HTMLFormElement>('[data-vip-form]');
+    const input = form?.querySelector<HTMLInputElement>('input[name="key"]');
+    const status = form?.querySelector<HTMLElement>('[data-vip-status]');
+    const submit = form?.querySelector<HTMLButtonElement>('[data-vip-submit]');
+    if (!dialog || !form || !input || !status || !submit) return;
+
+    let opener: HTMLElement | null = null;
+
+    document.addEventListener(
+      'click',
+      (event) => {
+        const target = (event.target as Element | null)?.closest<HTMLElement>(
+          '[data-vip-open], [data-vip-logout], [data-vip-close]',
+        );
+        if (!target) return;
+        if (target.hasAttribute('data-vip-open')) {
+          opener = target;
+          status.textContent = '';
+          input.value = '';
+          dialog.showModal();
+          input.focus();
+          track('product_click', { location: `vip_open_${target.dataset.vipOpen ?? ''}` });
+        } else if (target.hasAttribute('data-vip-logout')) {
+          clearVip();
+          applyVip(null);
+          track('product_click', { location: 'vip_logout' });
+        } else {
+          dialog.close();
+        }
+      },
+      { signal },
+    );
+
+    // Al cerrar (botón, Esc o éxito), el foco vuelve al botón que abrió el modal si sigue visible.
+    dialog.addEventListener(
+      'close',
+      () => {
+        if (opener?.isConnected && !opener.closest('[hidden]')) opener.focus();
+        opener = null;
+      },
+      { signal },
+    );
+
+    // Clic en el fondo oscuro cierra.
+    dialog.addEventListener(
+      'click',
+      (event) => {
+        if (event.target === dialog) dialog.close();
+      },
+      { signal },
+    );
+
+    form.addEventListener(
+      'submit',
+      async (event) => {
+        event.preventDefault();
+        const key = input.value.trim();
+        if (!key) {
+          status.textContent = 'Escribe tu clave de acceso.';
+          input.focus();
+          return;
+        }
+        submit.disabled = true;
+        status.textContent = 'Verificando…';
+        try {
+          const res = await fetch('/api/vip', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ key }),
+            signal,
+          });
+          const data = (await res.json().catch(() => null)) as {
+            ok?: boolean;
+            error?: string;
+            links?: unknown;
+          } | null;
+          const links = data?.ok ? parseLinks(data.links) : null;
+          if (!links) {
+            status.textContent = messages[data?.error ?? ''] ?? messages.no_disponible ?? '';
+            input.select();
+            return;
+          }
+          saveVip(links);
+          applyVip(links);
+          track('product_click', { location: 'vip_unlock' });
+          dialog.close();
+          // Lleva el foco a los enlaces recién desbloqueados de la app desde la que se abrió.
+          const app = opener?.dataset.vipOpen;
+          const first = document.querySelector<HTMLAnchorElement>(
+            app ? `a[data-vip-link^="${app}:"]:not([hidden])` : 'a[data-vip-link]:not([hidden])',
+          );
+          first?.focus();
+        } catch {
+          if (!signal.aborted) status.textContent = messages.red ?? '';
+        } finally {
+          submit.disabled = false;
+        }
+      },
+      { signal },
+    );
+  });
+</script>
+
+<style>
+  .vip-dialog {
+    width: min(440px, calc(100vw - 32px));
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--color-cyan-a42);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    background: var(--glass-bg);
+    box-shadow: var(--glow-cyan);
+    backdrop-filter: blur(18px);
+  }
+
+  .vip-dialog::backdrop {
+    background: var(--color-bg-a78);
+  }
+
+  .vip-form {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-8) var(--space-6) var(--space-6);
+  }
+
+  .vip-kicker {
+    margin: 0;
+    color: var(--color-cyan);
+    letter-spacing: 0.14em;
+  }
+
+  .vip-form h2 {
+    margin: 0;
+    font-size: var(--text-h3);
+  }
+
+  .vip-desc {
+    margin: 0 0 var(--space-2);
+    color: var(--color-text-dim);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+
+  label {
+    color: var(--color-text-soft);
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  input {
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    background: var(--color-surface);
+    font: inherit;
+    letter-spacing: 0.06em;
+  }
+
+  input:focus-visible {
+    border-color: var(--color-cyan);
+    outline: 2px solid var(--color-cyan-a42);
+    outline-offset: 1px;
+  }
+
+  .vip-status {
+    min-height: 1.4em;
+    margin: 0;
+    color: var(--color-violet-pale);
+    font-size: var(--text-sm);
+  }
+
+  .vip-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .vip-actions button {
+    min-height: 48px;
+    flex: 1 1 auto;
+    padding: 0 18px;
+    border: 1px solid var(--color-border-cta);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    background: transparent;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .vip-actions .vip-submit {
+    border-color: var(--color-cyan);
+    color: var(--color-on-cyan);
+    background: var(--color-cyan);
+  }
+
+  .vip-actions .vip-submit:disabled {
+    opacity: 0.6;
+    cursor: progress;
+  }
+
+  .vip-actions button:hover,
+  .vip-actions button:focus-visible {
+    border-color: var(--color-cyan-bright);
+  }
+
+  .vip-actions button:focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 2px;
+  }
+
+  .vip-help {
+    margin: var(--space-2) 0 0;
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  .vip-help a {
+    color: var(--color-cyan);
+  }
+</style>
