@@ -4,4 +4,4 @@ order: 0
 pages: [home, empresa]
 ---
 
-Xapiensys (también escrito Xapiens o Xapiensis) es una **agencia de software y sistemas de tecnología** con base en Lima, Perú. Desarrollamos sistemas a medida, aplicaciones, páginas web, chatbots con IA y automatizaciones para pymes y empresas de Perú y Latinoamérica, y creamos apps propias listas para usar, como Casero, Dharma, Koti y Prompta. Nuestro sitio oficial es [xapiensys.com](https://xapiensys.com).
+Xapiensys (también escrito Xapiens o Xapiensis) es una **agencia B2B de software, automatización y producción creativa** con base en Lima, Perú. Ofrecemos tres soluciones para vender más —X-Sales AI, X-Quote y X-Studio—, landing pages con Web Express y desarrollo a medida para empresas de Perú y Latinoamérica. También creamos apps propias listas para usar, como Casero, Dharma y Prompta. Nuestro sitio oficial es [xapiensys.com](https://xapiensys.com).

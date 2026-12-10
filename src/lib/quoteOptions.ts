@@ -45,6 +45,48 @@ export const timelineOptions = [
   { value: 'explorando', label: 'Solo estoy explorando' },
 ] as const;
 
+/**
+ * Catálogo comercial (ids = archivos de `src/content/ofertas`). Vive aquí, sin dependencias,
+ * porque lo usan el formulario de cotización (cliente) y la validación Zod (servidor).
+ */
+export const offerOptions = [
+  { value: 'x-sales', label: 'X-Sales AI' },
+  { value: 'x-quote', label: 'X-Quote' },
+  { value: 'x-studio', label: 'X-Studio' },
+  { value: 'web-express', label: 'Web Express' },
+] as const;
+
+/** Lo que se puede pedir en el formulario de cotización: el catálogo más dos salidas. */
+export const requestProductOptions = [
+  ...offerOptions,
+  { value: 'a-medida', label: 'Desarrollo a medida' },
+  { value: 'no-seguro', label: 'Aún no lo sé' },
+] as const;
+
+export const countryOptions = [
+  { value: 'PE', label: 'Perú' },
+  { value: 'MX', label: 'México' },
+  { value: 'CO', label: 'Colombia' },
+  { value: 'CL', label: 'Chile' },
+  { value: 'EC', label: 'Ecuador' },
+  { value: 'BO', label: 'Bolivia' },
+  { value: 'AR', label: 'Argentina' },
+  { value: 'US', label: 'Estados Unidos' },
+  { value: 'ES', label: 'España' },
+  { value: 'otro', label: 'Otro país' },
+] as const;
+
+/** Presupuesto aproximado (opcional), en dólares para que sirva dentro y fuera de Perú. */
+export const budgetOptions = [
+  { value: 'lt150', label: 'Menos de US$150' },
+  { value: '150-300', label: 'US$150 – US$300' },
+  { value: '300-600', label: 'US$300 – US$600' },
+  { value: 'gt600', label: 'Más de US$600' },
+  { value: 'no-se', label: 'Aún no lo sé' },
+] as const;
+
+export type OfferId = (typeof offerOptions)[number]['value'];
+
 export const labelOf = <T extends readonly { value: string; label: string }[]>(
   opts: T,
   value: string | undefined,

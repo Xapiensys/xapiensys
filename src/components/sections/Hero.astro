@@ -1,6 +1,8 @@
 ---
 import { getImage } from 'astro:assets';
 import Button from '../ui/Button.astro';
+import OfferIcon from '../ui/OfferIcon.astro';
+import { getOffers, offerPath } from '@/lib/ofertas';
 import primate from '@/assets/marca/evolucion/etapa-0-primate.webp';
 import hominido from '@/assets/marca/evolucion/etapa-1-hominido.webp';
 import humano from '@/assets/marca/evolucion/etapa-2-humano.webp';
@@ -11,8 +13,10 @@ import androide from '@/assets/marca/evolucion/etapa-4-androide.webp';
  * Hero "evolution.run()": el primate evoluciona con el tiempo hasta un androide, frente a un
  * planeta 3D que se arrastra con el mouse. Las imágenes son retratos generados para la marca
  * (no stock). Solo la primera etapa se pide al cargar; las demás, en segundo plano.
+ * La primera etapa es el LCP en móvil: sin decoding="async" para que se pinte en el mismo
+ * cuadro que el texto. `sizes` sigue el ancho real de .evo (alto × 1600/1536) en cada tramo.
  */
-const sizes = '(max-width: 900px) 150vw, 108vh';
+const sizes = '(max-width: 599px) min(136vw, 61vh), (max-width: 900px) min(100vw, 59vh), 108vh';
 const widths = [640, 960, 1280, 1600];
 const stages = await Promise.all(
   [
@@ -27,12 +31,8 @@ const stages = await Promise.all(
   }),
 );
 
-const capabilities = [
-  { href: '/servicios/sistemas-a-medida', label: 'Desarrollo a medida', icon: 'code' },
-  { href: '/servicios/automatizacion', label: 'IA y automatización', icon: 'layers' },
-  { href: '/servicios/chatbots-ia', label: 'Integraciones y sistemas', icon: 'cube' },
-  { href: '/soluciones', label: 'Escalabilidad empresarial', icon: 'bars' },
-] as const;
+// Atajos al catálogo comercial (uno por oferta, en el orden del catálogo).
+const offers = await getOffers();
 ---
 
 <section class="hero-evo" id="inicio" aria-labelledby="hero-title" data-evolution-scene>
@@ -60,7 +60,6 @@ const capabilities = [
           width="1600"
           height="1536"
           fetchpriority="high"
-          decoding="async"
         />
       ) : (
         <img
@@ -89,22 +88,22 @@ const capabilities = [
       evolution.run()<i class="caret" aria-hidden="true"></i>
     </p>
     <h1 id="hero-title">
-      Software que <br />
-      evoluciona <em>negocios.</em>
+      Software, automatización y contenido que <em>impulsan tu negocio.</em>
     </h1>
     <p class="lede">
-      <strong>Xapiensys</strong> es una agencia de software y sistemas de tecnología: desarrollamos
-      sistemas, aplicaciones e integraciones con IA que convierten ideas en soluciones reales.
+      <strong>Xapiensys</strong> te da soluciones listas para vender más: un asistente comercial con
+      IA, un sistema de cotizaciones y producción creativa para tu marca. Alcance y precio claros,
+      con piloto pagado.
     </p>
     <div class="hero-actions">
-      <Button href="/soluciones" track="service_click" trackLocation="hero">
-        Ver soluciones{' '}
+      <Button href="/cotizar#solicitud" track="cta_quote_click" trackLocation="hero">
+        Cotizar proyecto{' '}
         <span class="arrow" aria-hidden="true">
           →
         </span>
       </Button>
-      <Button href="/cotizar" variant="secondary" track="cta_quote_click" trackLocation="hero">
-        Iniciar proyecto
+      <Button href="#soluciones" variant="secondary" track="service_click" trackLocation="hero">
+        Explorar soluciones
       </Button>
     </div>
   </div>
@@ -145,22 +144,18 @@ const capabilities = [
     </p>
   </div>
 
-  <nav class="capabilities" aria-label="Capacidades">
-    {capabilities.map((item) => (
-      <a href={item.href} data-track="service_click" data-track-location="hero_capabilities">
-        <svg viewBox="0 0 32 32" aria-hidden="true">
-          {item.icon === 'code' && <path d="M10 10 4 16l6 6M22 10l6 6-6 6M18.5 6l-5 20" />}
-          {item.icon === 'layers' && (
-            <path d="m16 4 12 6.4-12 6.4L4 10.4 16 4Zm-12 11.2 12 6.4 12-6.4M4 20.4l12 6.4 12-6.4" />
-          )}
-          {item.icon === 'cube' && (
-            <path d="M16 3.5 27 9.8v12.4l-11 6.3-11-6.3V9.8l11-6.3Zm-11 6.3 11 6.3 11-6.3M16 16.1v12.4" />
-          )}
-          {item.icon === 'bars' && (
-            <path d="M5 27v-5h3.5v5M11.5 27v-9H15v9M18 27V12h3.5v15M24.5 27V5H28v22" />
-          )}
-        </svg>
-        <span>{item.label}</span>
+  <nav class="capabilities" aria-label="Soluciones">
+    {offers.map((offer) => (
+      <a
+        href={offerPath(offer.id)}
+        data-track="service_click"
+        data-track-location="hero_capabilities"
+      >
+        <OfferIcon name={offer.data.icon} size={30} />
+        <span>
+          <b>{offer.data.name}</b>
+          {offer.data.kind}
+        </span>
       </a>
     ))}
   </nav>
@@ -342,14 +337,26 @@ const capabilities = [
     animation: evo-leave 1.5s ease both;
   }
 
+  /* La línea de luz se mueve con transform (no con left): así el barrido no cuenta como
+     desplazamiento de diseño (CLS). La capa ocupa toda la figura; la línea es su ::before. */
   .evo-scan {
     position: absolute;
     z-index: 3;
     top: 4%;
     bottom: 0;
     left: 0;
-    width: 2px;
+    width: 100%;
     opacity: 0;
+    pointer-events: none;
+  }
+
+  .evo-scan::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 2px;
+    content: '';
     background: linear-gradient(
       180deg,
       transparent,
@@ -391,8 +398,8 @@ const capabilities = [
 
   @keyframes evo-scan {
     from {
-      left: 0%;
       opacity: 0;
+      transform: translateX(0);
     }
     12% {
       opacity: 1;
@@ -401,8 +408,8 @@ const capabilities = [
       opacity: 1;
     }
     to {
-      left: 72%;
       opacity: 0;
+      transform: translateX(72%);
     }
   }
 
@@ -462,10 +469,10 @@ const capabilities = [
     margin: 0 0 clamp(20px, 3.4cqh, 34px);
     color: var(--color-text);
     font-family: var(--font-heading);
-    font-size: clamp(44px, 3.95vw, 80px);
+    font-size: clamp(40px, 3.3vw, 66px);
     font-weight: 300;
-    letter-spacing: -0.01em;
-    line-height: 1.02;
+    letter-spacing: -0.015em;
+    line-height: 1.04;
   }
 
   h1 em {
@@ -692,18 +699,22 @@ const capabilities = [
     color: var(--color-cyan);
   }
 
-  .capabilities svg {
-    width: 30px;
-    height: 30px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.3;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  .capabilities span {
+    display: grid;
+    gap: 2px;
+    color: var(--color-text-dim);
+    font-size: 0.86em;
   }
 
-  .capabilities span {
-    max-width: 11em;
+  .capabilities b {
+    color: var(--color-text);
+    font-size: 1.16em;
+    font-weight: 500;
+  }
+
+  .capabilities a:hover b,
+  .capabilities a:focus-visible b {
+    color: var(--color-cyan);
   }
 
   @keyframes caret-blink {
@@ -773,7 +784,7 @@ const capabilities = [
     }
 
     h1 {
-      font-size: clamp(38px, 10.4vw, 60px);
+      font-size: clamp(34px, 9vw, 52px);
     }
 
     .terminal {
@@ -837,10 +848,9 @@ const capabilities = [
       border-left: 1px solid color-mix(in srgb, var(--color-text) 10%, transparent);
     }
 
-    .capabilities svg {
+    .capabilities :global(.offer-icon) {
       width: 22px;
       height: 22px;
-      flex: 0 0 auto;
     }
   }
 

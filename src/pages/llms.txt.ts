@@ -6,12 +6,14 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { getReadyProducts } from '@/lib/productos';
+import { formatPrice, getOffers, offerPath } from '@/lib/ofertas';
 import { absoluteUrl, site } from '@/lib/site';
 
 export const prerender = true;
 
 export const GET: APIRoute = async () => {
-  const [productos, servicios, soluciones] = await Promise.all([
+  const [ofertas, productos, servicios, soluciones] = await Promise.all([
+    getOffers(),
     getReadyProducts(),
     getCollection('servicios'),
     getCollection('soluciones'),
@@ -34,7 +36,11 @@ ${site.name} (también escrito ${site.alternateNames.slice(0, 2).join(' o ')}) e
 - Cotizaciones: ${absoluteUrl('/cotizar')}
 - Lema: ${site.tagline}
 
-## Productos propios (apps listas para usar)
+## Soluciones comerciales (precios orientativos «desde»)
+
+${list(ofertas.map((o) => ({ url: absoluteUrl(offerPath(o.id)), name: o.data.name, text: `${o.data.kind}. ${o.data.short} Desde ${formatPrice(o.data.price)}${o.data.price.suffix ? ` ${o.data.price.suffix}` : ''}.` })))}
+
+## Apps propias (listas para usar)
 
 ${list(productos.map((p) => ({ url: absoluteUrl(`/productos/${p.id}`), name: p.data.name, text: p.data.description })))}
 
@@ -48,7 +54,7 @@ ${list(soluciones.map((s) => ({ url: absoluteUrl(`/soluciones/${s.id}`), name: s
 
 ## Páginas principales
 
-- [Inicio](${absoluteUrl('/')}): qué hace ${site.name}, productos y servicios.
+- [Inicio](${absoluteUrl('/')}): soluciones comerciales de ${site.name}, apps propias y servicios.
 - [Empresa](${absoluteUrl('/empresa')}): quiénes somos, cómo trabajamos y nuestro stack.
 - [Proyectos](${absoluteUrl('/proyectos')}): demos propias funcionando (etiquetadas como demo).
 - [Contacto](${absoluteUrl('/contacto')}): formulario y WhatsApp.

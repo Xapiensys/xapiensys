@@ -173,6 +173,25 @@ Objetivo: páginas que rankean para búsquedas de compra.
 
 ---
 
+## F8 — Commercial First (2026-12-09)
+
+Dirección en `docs/ESTRATEGIA.md`: el sitio vende primero un catálogo cerrado y listo para facturar; las apps propias, el simulador y lo a medida siguen vivos, más abajo, como «Más de Xapiensys».
+
+- [x] Colección `src/content/ofertas/` (Zod en `content.config.ts`): **X-Sales AI** (desde US$249 + mensualidad según consumo), **X-Quote** (desde US$149), **X-Studio** (desde US$99 por paquete) y **Web Express** como servicio base (desde S/350 en Perú). Cada una con problema, beneficio, alcance, lo que se cotiza aparte, precio orientativo y etapa (`Piloto pagado` / `Disponible`).
+- [x] Páginas `/x-sales`, `/x-quote`, `/x-studio`, `/web-express` (`src/pages/[oferta].astro`) con `Service` + `BreadcrumbList`, OG propia, demo solo si existe (Tommy para X-Sales, Koti etiquetado «Referencia real · no es X-Quote», simulador para Web Express) y formulario de cotización con el producto preseleccionado.
+- [x] Portada nueva: hero «Software, automatización y contenido que impulsan tu negocio» (se mantienen evolución y planeta), CTA «Cotizar proyecto» / «Explorar soluciones», catálogo, proceso con piloto pagado, «Reglas claras» (compromisos de la estrategia §6), chat, y debajo «Más de Xapiensys»: apps, simulador, demos y a medida. TechProof, ValueMatrix, SectorsGrid y PricingHint salen de la portada pero no se borran.
+- [x] Formulario de solicitud (`QuoteRequest.astro`, `source: 'solicitud'`): producto, nombre, empresa, contacto, país, necesidad y presupuesto opcional; validado con Zod en `/api/lead`, honeypot, Turnstile, rate limit y consentimiento Ley 29733. Sin BD ni Resend responde 503 y la página lo dice con salida a WhatsApp: nunca simula un envío exitoso. Funciona sin JS (POST + redirect).
+- [x] Menú, footer (columna Soluciones), `/cotizar` (solicitud primero, cotizador a medida después), FAQ de precios y piloto pagado, `llms.txt`, panel `/admin` con la nueva fuente y los productos.
+- [x] Corregido el `pattern` del teléfono (inválido con el flag `v` de los navegadores) en los tres formularios.
+- [ ] Probar el envío real de una solicitud en un preview de Vercel (BD + Resend) y verla en `/admin`.
+- [x] Hero de evolución (2026-12-10): el barrido de luz `.evo-scan` se anima con `transform` en vez de `left` (era el 100 % del CLS: 0,064–0,083 → 0); la primera etapa (LCP en móvil) sin `decoding="async"` y con `sizes` ajustado al ancho real (en el móvil de Lighthouse baja de la versión de 1280 px a la de 960 px). Probado `content-visibility: auto` en las secciones de la portada: sin mejora medible, se descartó.
+- [ ] Lighthouse móvil en el preview de Vercel. En local (build con brotli, alternando antes/después) la portada queda en LCP 2,1–2,2 s (antes 2,3 s) y CLS 0; TBT y Performance no son fiables en esta PC (índice de CPU de Lighthouse entre 500 y 3300 por carga de otros programas). Si el preview sigue sobre 2,0 s de LCP, lo siguiente es lo que corre antes del primer pintado: el script de `ClientRouter` y el estilo/maquetado de toda la portada.
+- [ ] 🧑 Confirmar o ajustar precios, alcances y textos de `src/content/ofertas/*.md` antes de publicar.
+- [x] Catálogo final (2026-12-10): **3 soluciones principales** (X-Sales AI, X-Quote, X-Studio) + **3 apps como plus** (Casero, Dharma, Prompta, esta última traída de `main`); Web Express sigue como servicio base. **X-Quote reemplaza a Koti**: Koti sale del catálogo (`koti.md` borrado, recuperable desde git), `/productos/koti` redirige a `/x-quote` (301 en `vercel.json`) y X-Quote ya no la muestra como demo. Se mantienen `/koti` (PWA), `/koti/latest.json`, el `.exe` y `/api/koti-apk` para quien ya la instaló. La sección de apps de la portada cuenta las apps publicadas («tres apps listas para usar»).
+- [ ] Versión en inglés de las páginas de oferta (estructura bilingüe pendiente).
+
+---
+
 ## Prompt de arranque por fase (para pegar en Claude Code)
 
 ```

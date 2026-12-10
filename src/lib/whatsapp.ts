@@ -15,7 +15,8 @@ export type WhatsAppIntent =
   | 'automatizacion'
   | 'sistema'
   | 'simulador'
-  | 'producto';
+  | 'producto'
+  | 'oferta';
 
 const baseMessages: Record<WhatsAppIntent, string> = {
   general: 'Hola Xapiensys, quiero conversar sobre una solución digital.',
@@ -33,6 +34,7 @@ const baseMessages: Record<WhatsAppIntent, string> = {
   sistema: 'Hola, necesito un sistema a medida para mi empresa.',
   simulador: 'Hola Xapiensys, probé el simulador y quiero esta web para mi negocio:',
   producto: 'Hola Xapiensys, me interesa su app',
+  oferta: 'Hola Xapiensys, quiero cotizar',
 };
 
 /** Mensaje de WhatsApp preconfigurado por servicio (clave = id de la colección `servicios`). */

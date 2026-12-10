@@ -1,0 +1,249 @@
+---
+/**
+ * Solicitud de cotización del catálogo comercial: producto, nombre, empresa, contacto, país,
+ * necesidad y presupuesto opcional. Mejora progresiva igual que ContactForm: sin JS hace POST
+ * clásico a /api/lead (source = 'solicitud'); con JS envía JSON con Turnstile y UTM.
+ * Nunca simula éxito: si el servidor no guarda ni avisa el lead, muestra el error y WhatsApp.
+ */
+import {
+  budgetOptions,
+  countryOptions,
+  requestProductOptions,
+  type OfferId,
+} from '@/lib/quoteOptions';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
+import '@/components/islands/styles/forms.css';
+
+interface Props {
+  /** Producto elegido por defecto (en la ficha de cada oferta). */
+  product?: OfferId | undefined;
+  /** Texto del botón de WhatsApp de respaldo. */
+  waTopic?: string | undefined;
+}
+const { product, waTopic } = Astro.props;
+const waHref = buildWhatsAppUrl(
+  waTopic ? { intent: 'oferta', topic: waTopic } : { intent: 'cotizacion' },
+);
+---
+
+<form class="quote-request" method="post" action="/api/lead" data-quote-request novalidate>
+  <input type="hidden" name="source" value="solicitud" />
+  <div class="xf-fields">
+    <div class="xf-field full">
+      <label for="q-product">¿Qué quieres cotizar?</label>
+      <select id="q-product" name="product" required>
+        {requestProductOptions.map((o) => (
+          <option value={o.value} selected={o.value === product}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </div>
+    <div class="xf-field">
+      <label for="q-name">Nombre</label>
+      <input id="q-name" name="name" autocomplete="name" required minlength="2" maxlength="80" />
+    </div>
+    <div class="xf-field">
+      <label for="q-company">
+        Empresa <span class="xf-optional">(opcional)</span>
+      </label>
+      <input id="q-company" name="company" autocomplete="organization" maxlength="120" />
+    </div>
+    <div class="xf-field">
+      <label for="q-phone">WhatsApp</label>
+      <input
+        id="q-phone"
+        name="phone"
+        type="tel"
+        inputmode="tel"
+        autocomplete="tel"
+        required
+        pattern="\+?[\d\s\(\)\-]{7,20}"
+        placeholder="+51 9XX XXX XXX"
+      />
+    </div>
+    <div class="xf-field">
+      <label for="q-email">
+        Email <span class="xf-optional">(opcional)</span>
+      </label>
+      <input id="q-email" name="email" type="email" autocomplete="email" maxlength="160" />
+    </div>
+    <div class="xf-field">
+      <label for="q-country">País</label>
+      <select id="q-country" name="country" required autocomplete="country">
+        {countryOptions.map((o) => (
+          <option value={o.value}>{o.label}</option>
+        ))}
+      </select>
+    </div>
+    <div class="xf-field">
+      <label for="q-budget">
+        Presupuesto aproximado <span class="xf-optional">(opcional)</span>
+      </label>
+      <select id="q-budget" name="budget">
+        <option value="">Prefiero no decirlo</option>
+        {budgetOptions.map((o) => (
+          <option value={o.value}>{o.label}</option>
+        ))}
+      </select>
+    </div>
+    <div class="xf-field full">
+      <label for="q-message">¿Qué necesitas resolver?</label>
+      <textarea
+        id="q-message"
+        name="message"
+        required
+        minlength="10"
+        maxlength="1500"
+        rows="4"
+        placeholder="Ej.: recibo 40 consultas al día por WhatsApp y no llego a responder todas."
+      ></textarea>
+    </div>
+    <div class="xf-hp" aria-hidden="true">
+      <label for="q-website">Sitio web</label>
+      <input id="q-website" name="website" tabindex="-1" autocomplete="off" />
+    </div>
+    <div class="xf-check full">
+      <input id="q-consent" name="consent" type="checkbox" required />
+      <label for="q-consent">
+        Acepto que Xapiensys use mis datos para preparar mi cotización y contactarme, según la{' '}
+        <a href="/privacidad">política de privacidad</a> (Ley 29733).
+      </label>
+    </div>
+    <div class="xf-turnstile full" data-turnstile></div>
+  </div>
+  <p class="xf-error" role="alert" data-error hidden>
+    No pudimos registrar tu solicitud. Tus datos no se enviaron: inténtalo de nuevo o{' '}
+    <a href={waHref} target="_blank" rel="noopener noreferrer">
+      escríbenos por WhatsApp
+    </a>
+    .
+  </p>
+  <div class="submit">
+    <button class="xf-btn" type="submit">
+      Solicitar cotización
+    </button>
+    <p>Te respondemos con alcance y precio por escrito. Sin compromiso.</p>
+  </div>
+</form>
+
+<script>
+  import { getAttribution, track } from '@/lib/analytics';
+  import { mountTurnstile, resetTurnstile } from '@/lib/turnstileClient';
+  import { onPageLoad } from '@/lib/pageLifecycle';
+  import { requestProductOptions } from '@/lib/quoteOptions';
+
+  onPageLoad(() => {
+    const form = document.querySelector<HTMLFormElement>('[data-quote-request]');
+    if (!form) return;
+    let token: string | undefined;
+    const slot = form.querySelector<HTMLElement>('[data-turnstile]');
+    if (slot) mountTurnstile(slot, (t) => (token = t));
+    const errorEl = form.querySelector<HTMLElement>('[data-error]');
+    const button = form.querySelector<HTMLButtonElement>('button[type=submit]');
+    const params = new URLSearchParams(location.search);
+    // Vuelta desde un envío sin JS que falló.
+    if (params.has('error')) errorEl?.removeAttribute('hidden');
+    // ?producto=x-sales preselecciona la oferta (enlaces de tarjetas, anuncios y prospección).
+    const select = form.querySelector<HTMLSelectElement>('[name=product]');
+    const wanted = params.get('producto');
+    if (select && wanted && requestProductOptions.some((o) => o.value === wanted)) {
+      select.value = wanted;
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!form.reportValidity()) return;
+      const fd = new FormData(form);
+      const get = (k: string) => String(fd.get(k) ?? '');
+      if (button) button.disabled = true;
+      errorEl?.setAttribute('hidden', '');
+      try {
+        const res = await fetch('/api/lead', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({
+            source: 'solicitud',
+            product: get('product'),
+            country: get('country'),
+            budget: get('budget') || undefined,
+            name: get('name'),
+            company: get('company'),
+            phone: get('phone'),
+            email: get('email'),
+            message: get('message'),
+            consent: fd.get('consent') === 'on',
+            website: get('website'),
+            turnstileToken: token,
+            utm: getAttribution(),
+          }),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        const data = (await res.json()) as { leadCode: string };
+        track('lead_submit', { source: 'solicitud', product: get('product') });
+        location.href = `/gracias?codigo=${encodeURIComponent(data.leadCode)}`;
+      } catch {
+        errorEl?.removeAttribute('hidden');
+        resetTurnstile();
+        if (button) button.disabled = false;
+      }
+    });
+  });
+</script>
+
+<style>
+  .quote-request {
+    display: grid;
+    gap: var(--space-5);
+    padding: clamp(20px, 4vw, 36px);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+
+  .xf-field select {
+    appearance: none;
+    padding-right: 40px;
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--color-cyan) 50%),
+      linear-gradient(135deg, var(--color-cyan) 50%, transparent 50%);
+    background-position:
+      calc(100% - 18px) 50%,
+      calc(100% - 13px) 50%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+  }
+
+  .xf-field select:focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 1px;
+  }
+
+  .xf-error a {
+    color: var(--color-text);
+    text-decoration: underline;
+  }
+
+  .submit {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .submit p {
+    margin: 0;
+    color: var(--color-text-dim);
+    font-size: var(--text-sm);
+  }
+
+  @media (min-width: 700px) {
+    .xf-fields {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

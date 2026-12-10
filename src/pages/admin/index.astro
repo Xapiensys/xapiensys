@@ -15,7 +15,7 @@ import {
 } from '@/lib/server/adminData';
 import { clientWaLink } from '@/lib/server/email';
 import { log } from '@/lib/server/http';
-import { labelOf, needOptions } from '@/lib/quoteOptions';
+import { labelOf, needOptions, requestProductOptions } from '@/lib/quoteOptions';
 
 export const prerender = false;
 
@@ -250,7 +250,11 @@ const soles = (n: number | null) => (n == null ? '' : `S/ ${n.toLocaleString('en
                   {l.needs.length > 0 && (
                     <div>
                       <dt>Necesidad</dt>
-                      <dd>{l.needs.map((n) => labelOf(needOptions, n)).join(', ')}</dd>
+                      <dd>
+                        {l.needs
+                          .map((n) => labelOf([...requestProductOptions, ...needOptions], n))
+                          .join(', ')}
+                      </dd>
                     </div>
                   )}
                   {l.sector && (

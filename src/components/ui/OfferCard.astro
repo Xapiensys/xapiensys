@@ -1,0 +1,276 @@
+---
+/**
+ * Tarjeta de un producto insignia: problema, resultado, alcance, precio orientativo y su
+ * propio camino a cotización. El texto sale de `src/content/ofertas`.
+ */
+import Button from './Button.astro';
+import OfferIcon from './OfferIcon.astro';
+import { formatPrice, offerPath, offerQuotePath, stageLabel, type Offer } from '@/lib/ofertas';
+
+interface Props {
+  offer: Offer;
+  trackLocation: string;
+}
+const { offer, trackLocation } = Astro.props;
+const d = offer.data;
+const titleId = `offer-${offer.id}-title`;
+---
+
+<article class="offer-card" aria-labelledby={titleId}>
+  <header class="head">
+    <span class="icon">
+      <OfferIcon name={d.icon} />
+    </span>
+    <p class="kind mono">{d.kind}</p>
+    <span class="stage mono">{stageLabel[d.stage]}</span>
+  </header>
+
+  <h3 id={titleId}>
+    <a href={offerPath(offer.id)} data-track="service_click" data-track-location={trackLocation}>
+      {d.name}
+    </a>
+  </h3>
+  <p class="short">{d.short}</p>
+
+  <dl class="pb">
+    <div>
+      <dt class="mono">El problema</dt>
+      <dd>{d.problem}</dd>
+    </div>
+    <div>
+      <dt class="mono">Lo que ganas</dt>
+      <dd>{d.benefit}</dd>
+    </div>
+  </dl>
+
+  <ul class="scope" aria-label={`Alcance de ${d.name}`}>
+    {d.includes.slice(0, 3).map((item) => (
+      <li>{item}</li>
+    ))}
+  </ul>
+
+  <div class="foot">
+    <p class="price">
+      <span class="from">Desde</span>
+      <strong>{formatPrice(d.price)}</strong>
+      {d.price.suffix && <span class="suffix">{d.price.suffix}</span>}
+    </p>
+    <div class="actions">
+      <Button
+        href={offerQuotePath(offer.id)}
+        track="cta_quote_click"
+        trackLocation={`${trackLocation}_${offer.id}`}
+      >
+        Cotizar {d.name}
+      </Button>
+      <a
+        class="more"
+        href={offerPath(offer.id)}
+        data-track="service_click"
+        data-track-location={`${trackLocation}_${offer.id}`}
+      >
+        Ver alcance completo <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+</article>
+
+<style>
+  .offer-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    padding: clamp(22px, 2.4vw, 30px);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+    transition:
+      border-color 0.25s ease,
+      transform 0.25s ease;
+  }
+
+  .offer-card:hover,
+  .offer-card:focus-within {
+    border-color: var(--color-cyan-a42);
+  }
+
+  .head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .icon {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    place-items: center;
+    border: 1px solid var(--color-cyan-a25);
+    border-radius: var(--radius-md);
+    color: var(--color-cyan);
+    background: var(--color-cyan-a06);
+  }
+
+  .kind {
+    flex: 1;
+    margin: 0;
+    color: var(--color-text-dim);
+    text-transform: uppercase;
+  }
+
+  .stage {
+    padding: 4px 8px;
+    border: 1px solid var(--color-violet-a25);
+    border-radius: var(--radius-full);
+    color: var(--color-violet-pale);
+    background: var(--color-violet-a12);
+    white-space: nowrap;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: clamp(26px, 2.4vw, 32px);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  h3 a {
+    color: var(--color-text);
+  }
+
+  /* Toda la tarjeta lleva a la ficha; los botones quedan por encima. */
+  h3 a::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  h3 a:focus-visible {
+    outline: none;
+  }
+
+  .offer-card:has(h3 a:focus-visible) {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 3px;
+  }
+
+  .short {
+    margin: 0;
+    color: var(--color-text-soft);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .pb {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    padding: var(--space-4) 0;
+    border-block: 1px solid var(--color-border);
+  }
+
+  .pb dt {
+    margin-bottom: 4px;
+    color: var(--color-cyan);
+    text-transform: uppercase;
+  }
+
+  .pb dd {
+    margin: 0;
+    color: var(--color-text-dim);
+    font-size: var(--text-sm);
+    line-height: 1.65;
+  }
+
+  .scope {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .scope li {
+    position: relative;
+    padding-left: 22px;
+    color: var(--color-text-soft);
+    font-size: var(--text-sm);
+    line-height: 1.55;
+  }
+
+  .scope li::before {
+    position: absolute;
+    top: 0.45em;
+    left: 2px;
+    width: 9px;
+    height: 5px;
+    border-bottom: 1.5px solid var(--color-cyan);
+    border-left: 1.5px solid var(--color-cyan);
+    content: '';
+    transform: rotate(-45deg);
+  }
+
+  .foot {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: auto;
+  }
+
+  .price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    margin: 0;
+  }
+
+  .from,
+  .suffix {
+    color: var(--color-text-dim);
+    font-size: var(--text-sm);
+  }
+
+  /* Siempre en su propia línea: los precios quedan alineados entre tarjetas. */
+  .suffix {
+    flex-basis: 100%;
+  }
+
+  .price strong {
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-size: clamp(30px, 2.6vw, 36px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+
+  .actions {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+  }
+
+  .actions :global(.button) {
+    flex: 1 1 auto;
+  }
+
+  .more {
+    color: var(--color-text-soft);
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+
+  .more:hover,
+  .more:focus-visible {
+    color: var(--color-cyan);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .offer-card:hover {
+      transform: translateY(-3px);
+    }
+  }
+</style>

@@ -8,7 +8,15 @@ export type SchemaProps = {
   title: string;
   description: string;
   breadcrumbs?: Crumb[] | undefined;
-  service?: { name: string; description: string; priceFrom: number | null } | undefined;
+  service?:
+    | {
+        name: string;
+        description: string;
+        priceFrom: number | null;
+        /** ISO 4217; por defecto soles. */
+        currency?: 'PEN' | 'USD';
+      }
+    | undefined;
   creativeWork?: { name: string; description: string } | undefined;
   /** Producto propio. Sin `offers`: no publicamos precio que no esté definido. */
   software?:
@@ -121,11 +129,11 @@ if (service) {
       ? {
           offers: {
             '@type': 'Offer',
-            priceCurrency: 'PEN',
+            priceCurrency: service.currency ?? 'PEN',
             priceSpecification: {
               '@type': 'PriceSpecification',
               minPrice: service.priceFrom,
-              priceCurrency: 'PEN',
+              priceCurrency: service.currency ?? 'PEN',
             },
           },
         }

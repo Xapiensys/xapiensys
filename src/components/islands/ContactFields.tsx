@@ -75,7 +75,7 @@ export function ContactFields({
           inputMode="tel"
           autocomplete="tel"
           required
-          pattern="\+?[\d\s()\-]{7,20}"
+          pattern="\+?[\d\s\(\)\-]{7,20}"
           placeholder="+51 9XX XXX XXX"
           value={values.phone}
           onInput={set('phone')}

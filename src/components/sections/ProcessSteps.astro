@@ -7,6 +7,9 @@ interface Props {
   index?: string;
   steps?: { title: string; text: string }[];
   title?: string;
+  intro?: string;
+  /** Oculta la imagen decorativa (páginas con mucha imagen ya). */
+  visual?: boolean;
 }
 
 const defaultSteps = [
@@ -32,7 +35,13 @@ const defaultSteps = [
   },
 ];
 
-const { index = '06', steps = defaultSteps, title } = Astro.props;
+const {
+  index = '06',
+  steps = defaultSteps,
+  title,
+  intro = 'Un proceso colaborativo que pone primero el problema, define el rumbo y mejora con evidencia.',
+  visual = true,
+} = Astro.props;
 ---
 
 <section class="section-shell section-pad" id="proceso" aria-labelledby="process-title">
@@ -49,11 +58,9 @@ const { index = '06', steps = defaultSteps, title } = Astro.props;
         )}
       </h2>
     </div>
-    <p class="section-intro">
-      Un proceso colaborativo que pone primero el problema, define el rumbo y mejora con evidencia.
-    </p>
+    <p class="section-intro">{intro}</p>
   </div>
-  <SectionVisual image={sectionVisuals.proceso} />
+  {visual && <SectionVisual image={sectionVisuals.proceso} />}
   <ol class={`grid cols-${steps.length}`}>
     {steps.map((s, i) => (
       <li>
