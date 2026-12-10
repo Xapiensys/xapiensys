@@ -22,7 +22,9 @@ features:
 logo: ../../assets/productos/prompta/logo.png
 cover: ../../assets/productos/prompta/hero.webp
 coverAlt: Trazos sueltos que pasan por cinco pasos numerados y terminan en una tarjeta de prompt ordenada en secciones, en cian y violeta, símbolo de Prompta
-# TODO(xapiensys): confirmar el número de versión publicado de Prompta (se usa 1.0.0 mientras tanto).
+# TODO(xapiensys): versión NO verificada. 1.0.0 es un valor provisional: no hay repo, latest.json ni
+# fuente en este proyecto que la respalde. El esquema exige `version` y la página la muestra («V1.0.0»).
+# Reemplazar por la versión real de Prompta antes de publicar.
 version: 1.0.0
 # Publicada en ChatGPT Sites. Si se pasa a un dominio propio (ej. prompta.xapiensys.com), cambiar la URL aquí.
 platforms:
