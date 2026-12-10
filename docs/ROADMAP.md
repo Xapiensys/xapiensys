@@ -167,6 +167,24 @@ Objetivo: páginas que rankean para búsquedas de compra.
 
 ---
 
+## F8 — Commercial First (2026-12-09)
+
+Dirección en `docs/ESTRATEGIA.md`: el sitio vende primero un catálogo cerrado y listo para facturar; las apps propias, el simulador y lo a medida siguen vivos, más abajo, como «Más de Xapiensys».
+
+- [x] Colección `src/content/ofertas/` (Zod en `content.config.ts`): **X-Sales AI** (desde US$249 + mensualidad según consumo), **X-Quote** (desde US$149), **X-Studio** (desde US$99 por paquete) y **Web Express** como servicio base (desde S/350 en Perú). Cada una con problema, beneficio, alcance, lo que se cotiza aparte, precio orientativo y etapa (`Piloto pagado` / `Disponible`).
+- [x] Páginas `/x-sales`, `/x-quote`, `/x-studio`, `/web-express` (`src/pages/[oferta].astro`) con `Service` + `BreadcrumbList`, OG propia, demo solo si existe (Tommy para X-Sales, Koti etiquetado «Referencia real · no es X-Quote», simulador para Web Express) y formulario de cotización con el producto preseleccionado.
+- [x] Portada nueva: hero «Software, automatización y contenido que impulsan tu negocio» (se mantienen evolución y planeta), CTA «Cotizar proyecto» / «Explorar soluciones», catálogo, proceso con piloto pagado, «Reglas claras» (compromisos de la estrategia §6), chat, y debajo «Más de Xapiensys»: apps, simulador, demos y a medida. TechProof, ValueMatrix, SectorsGrid y PricingHint salen de la portada pero no se borran.
+- [x] Formulario de solicitud (`QuoteRequest.astro`, `source: 'solicitud'`): producto, nombre, empresa, contacto, país, necesidad y presupuesto opcional; validado con Zod en `/api/lead`, honeypot, Turnstile, rate limit y consentimiento Ley 29733. Sin BD ni Resend responde 503 y la página lo dice con salida a WhatsApp: nunca simula un envío exitoso. Funciona sin JS (POST + redirect).
+- [x] Menú, footer (columna Soluciones), `/cotizar` (solicitud primero, cotizador a medida después), FAQ de precios y piloto pagado, `llms.txt`, panel `/admin` con la nueva fuente y los productos.
+- [x] Corregido el `pattern` del teléfono (inválido con el flag `v` de los navegadores) en los tres formularios.
+- [ ] Probar el envío real de una solicitud en un preview de Vercel (BD + Resend) y verla en `/admin`.
+- [ ] Lighthouse móvil en el preview. Medido en local sobre el build (sin compresión): `/cotizar` 96/100/100/100, `/x-sales` 82/100/100/100 (LCP 2,9 s en el H1), `/` 56–81 de Performance con LCP 3,2 s (imagen del primate) y CLS 0,057 (`.evo-scan`). La portada da lo mismo antes de F8: viene del hero de evolución y queda fuera del presupuesto hasta corregirlo.
+- [ ] 🧑 Confirmar o ajustar precios, alcances y textos de `src/content/ofertas/*.md` antes de publicar.
+- [ ] 🧑 Cuarta app: datos reales para su `.md` en `src/content/productos/` (puede ir con `status: pronto`).
+- [ ] Versión en inglés de las páginas de oferta (estructura bilingüe pendiente).
+
+---
+
 ## Prompt de arranque por fase (para pegar en Claude Code)
 
 ```

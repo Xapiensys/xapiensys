@@ -7,11 +7,11 @@ export const site = {
   legalName: 'Xapiensys', // TODO(xapiensys): razón social y RUC para /privacidad y Schema.
   alternateNames: ['Xapiens', 'Xapiensis', 'Xapiensys Perú', 'xapiensys.com'],
   url: 'https://xapiensys.com',
-  tagline: 'Software que evoluciona negocios.',
+  tagline: 'Software, automatización y contenido que impulsan tu negocio.',
   /** Categoría con la que queremos que buscadores e IA nos describan. */
-  category: 'Agencia de software y sistemas de tecnología',
+  category: 'Agencia B2B de software, automatización y producción creativa',
   description:
-    'Xapiensys es una agencia peruana de software y sistemas de tecnología con base en Lima: desarrolla sistemas a medida, aplicaciones, páginas web, chatbots con IA y automatizaciones para empresas de Perú y Latinoamérica, y crea apps propias listas para usar.',
+    'Xapiensys es una agencia peruana de software, automatización y producción creativa con base en Lima. Ofrece X-Sales AI (asistente comercial con IA), X-Quote (sistema de cotizaciones), X-Studio (creatividades y videos) y Web Express (landing pages), además de desarrollo a medida y apps propias.',
   // TODO(xapiensys): reemplazar por el correo de dominio (ej. contacto@xapiensys.com) cuando exista.
   email: 'xapiensys@gmail.com',
   phone: {
@@ -60,11 +60,15 @@ export const absoluteUrl = (path: string): string => new URL(path, site.url).toS
 
 export type NavItem = { label: string; href: string };
 
-/** Productos primero: Xapiensys es una marca de software; el desarrollo a medida va después. */
+/**
+ * Commercial First (docs/ESTRATEGIA.md): el menú vende el catálogo. Apps propias, servicios a
+ * medida, sectores y proyectos siguen en el sitio (pie de página y portada, más abajo).
+ */
 export const mainNav: NavItem[] = [
-  { label: 'Productos', href: '/productos' },
-  { label: 'Servicios', href: '/servicios' },
-  { label: 'Soluciones', href: '/soluciones' },
-  { label: 'Proyectos', href: '/proyectos' },
+  { label: 'X-Sales AI', href: '/x-sales' },
+  { label: 'X-Quote', href: '/x-quote' },
+  { label: 'X-Studio', href: '/x-studio' },
+  { label: 'Web Express', href: '/web-express' },
+  { label: 'Apps', href: '/productos' },
   { label: 'Empresa', href: '/empresa' },
 ];

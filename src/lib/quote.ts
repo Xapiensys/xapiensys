@@ -9,6 +9,9 @@ import {
   chatbotChannelOptions,
   automationScopeOptions,
   timelineOptions,
+  requestProductOptions,
+  countryOptions,
+  budgetOptions,
 } from './quoteOptions';
 
 export * from './quoteOptions';
@@ -84,7 +87,11 @@ export const leadRequestSchema = z
     needs: z.array(needSchema).max(5).default([]),
     sector: sectorSchema.optional(),
     message: z.string().trim().max(1500).optional(),
-    source: z.enum(['form', 'chat', 'quote', 'diagnostico']),
+    source: z.enum(['form', 'chat', 'quote', 'diagnostico', 'solicitud']),
+    /** Solicitud de cotización del catálogo comercial (source = 'solicitud'). */
+    product: z.enum(values(requestProductOptions)).optional(),
+    country: z.enum(values(countryOptions)).optional(),
+    budget: z.enum(values(budgetOptions)).optional(),
     chatSessionId: z.uuid().optional(),
     /** Web actual del prospecto; acepta "miweb.com" y la normaliza a https://. */
     siteUrl: z
@@ -97,6 +104,12 @@ export const leadRequestSchema = z
       .optional(),
     utm: attributionSchema,
   })
+  // Una solicitud de cotización siempre dice qué producto, de qué país y qué necesita.
+  .refine(
+    (d) =>
+      d.source !== 'solicitud' || (!!d.product && !!d.country && (d.message?.length ?? 0) >= 10),
+    { message: 'solicitud_incompleta' },
+  )
   .and(contactSchema)
   .and(antiBotSchema);
 

@@ -1,8 +1,9 @@
 # CLAUDE.md — Xapiensys (xapiensys.com)
 
-Sitio corporativo de **Xapiensys**: marca peruana de software. Primero, **productos propios** (apps listas para usar: Casero, Dharma, Koti y los que vengan, en `src/content/productos/`); después, **desarrollo a medida** (sistemas, webs, chatbots con IA y automatización) para PyMEs y empresas en Perú y Latinoamérica. La portada y el menú van con productos primero. El sitio es a la vez **canal de ventas** y **demo en vivo** de lo que vendemos. Si algo no ayuda a captar, medir o convertir un lead, no es prioridad.
+Sitio corporativo de **Xapiensys**: marca peruana de software con dirección **«Commercial First»** (`docs/ESTRATEGIA.md`): construir lo que se vende. Primero, el **catálogo comercial** listo para facturar (X-Sales AI, X-Quote, X-Studio y el servicio base Web Express, en `src/content/ofertas/`, cada uno con su página `/<id>` y formulario de cotización); después, como «Más de Xapiensys», las **apps propias** (Casero, Dharma, Koti y las que vengan, en `src/content/productos/`), el simulador de webs y el **desarrollo a medida**. Clientes: PyMEs y empresas en Perú y Latinoamérica. La portada y el menú van con el catálogo comercial primero. El sitio es a la vez **canal de ventas** y **demo en vivo** de lo que vendemos. Si algo no ayuda a captar, medir o convertir un lead, no es prioridad.
 
 Lee antes de cualquier tarea:
+- `docs/ESTRATEGIA.md` — dirección comercial vigente (catálogo, precios «desde», reglas de entrega).
 - `docs/ARCHITECTURE.md` — arquitectura completa (stack, rutas, backend, datos, SEO, rendimiento).
 - `docs/ROADMAP.md` — fases de trabajo con criterios de aceptación. **Trabaja una fase a la vez** y no avances sin cumplir sus criterios.
 - `docs/PROSPECCION.md` — cómo se usan el sitio y el panel `/admin` para prospectar y convertir.

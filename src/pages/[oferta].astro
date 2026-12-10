@@ -1,0 +1,586 @@
+---
+/**
+ * Ficha de cada oferta del catálogo comercial: /x-sales, /x-quote, /x-studio y /web-express.
+ * Problema → resultado → alcance y precio → demo (solo si existe) → cómo empezamos → cotización.
+ */
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/sections/PageHero.astro';
+import ProcessSteps from '@/components/sections/ProcessSteps.astro';
+import QuoteRequest from '@/components/sections/QuoteRequest.astro';
+import SectionLabel from '@/components/ui/SectionLabel.astro';
+import Button from '@/components/ui/Button.astro';
+import OfferIcon from '@/components/ui/OfferIcon.astro';
+import { formatPrice, getOffers, offerPath, stageLabel, type Offer } from '@/lib/ofertas';
+import type { OfferId } from '@/lib/quoteOptions';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
+import { ogPath } from '@/lib/ogPages';
+
+export const getStaticPaths = (async () => {
+  const offers = await getOffers();
+  return offers.map((offer) => ({
+    params: { oferta: offer.id },
+    props: { offer, others: offers.filter((o) => o.id !== offer.id) },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  offer: Offer;
+  others: Offer[];
+}
+const { offer, others } = Astro.props;
+const d = offer.data;
+const path = offerPath(offer.id);
+const waHref = buildWhatsAppUrl({ intent: 'oferta', topic: d.waTopic });
+const track = `oferta_${offer.id}`;
+---
+
+<BaseLayout
+  title={d.seoTitle}
+  description={d.description}
+  path={path}
+  ogImage={ogPath(`oferta-${offer.id}`)}
+  breadcrumbs={[
+    { name: 'Inicio', path: '/' },
+    { name: 'Soluciones', path: '/#soluciones' },
+    { name: d.name, path },
+  ]}
+  service={{
+    name: d.name,
+    description: d.description,
+    priceFrom: d.price.amount,
+    currency: d.price.currency,
+  }}
+  waIntent="oferta"
+  waTopic={d.waTopic}
+>
+  <PageHero label={`${d.kind} · ${stageLabel[d.stage]}`} title={d.h1} lede={d.lede} ctas={false}>
+    <div class="hero-actions">
+      <Button href="#solicitud" track="cta_quote_click" trackLocation={track}>
+        Cotizar {d.name}
+      </Button>
+      <Button
+        href={waHref}
+        variant="secondary"
+        icon="whatsapp"
+        track="cta_whatsapp_click"
+        trackLocation={track}
+      >
+        Consultar por WhatsApp
+      </Button>
+    </div>
+    <p class="hero-price">
+      <OfferIcon name={d.icon} size={20} />
+      Desde <strong>{formatPrice(d.price)}</strong>
+      {d.price.suffix}
+    </p>
+  </PageHero>
+
+  <section class="section-shell section-pad why" aria-labelledby="why-title">
+    <SectionLabel index="01">POR QUÉ {d.name.toUpperCase()}</SectionLabel>
+    <h2 id="why-title" class="visually-hidden">
+      El problema y lo que ganas
+    </h2>
+    <div class="why-grid">
+      <article>
+        <h3 class="mono">El problema</h3>
+        <p>{d.problem}</p>
+      </article>
+      <article class="gain">
+        <h3 class="mono">Lo que ganas</h3>
+        <p>{d.benefit}</p>
+      </article>
+    </div>
+    <p class="audience">
+      <span class="mono">Para:</span> {d.audience}
+    </p>
+  </section>
+
+  <section class="section-shell section-pad scope" aria-labelledby="scope-title">
+    <div>
+      <SectionLabel index="02">ALCANCE</SectionLabel>
+      <h2 id="scope-title" class="display-h2">
+        Qué incluye
+        <br />
+        <span class="accent-cyan">y qué no.</span>
+      </h2>
+      <ul class="includes">
+        {d.includes.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+      <h3 class="ex-title mono">Se cotiza aparte</h3>
+      <ul class="excludes">
+        {d.excludes.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+    </div>
+    <aside class="price-card" aria-label={`Precio orientativo de ${d.name}`}>
+      <p class="stage mono">{stageLabel[d.stage]}</p>
+      <p class="amount">
+        <span>Desde</span>
+        <strong>{formatPrice(d.price)}</strong>
+        {d.price.suffix && <span>{d.price.suffix}</span>}
+      </p>
+      <p class="note">{d.price.note}</p>
+      {d.stage === 'piloto' && (
+        <p class="note">
+          Empezamos con un piloto pagado de alcance acotado para validarlo en tu negocio antes de
+          escalar.
+        </p>
+      )}
+      <Button href="#solicitud" track="cta_quote_click" trackLocation={`${track}_precio`}>
+        Solicitar cotización
+      </Button>
+      <p class="fine">
+        Precio orientativo. El monto final se confirma por escrito antes de cobrar.
+      </p>
+    </aside>
+  </section>
+
+  {d.demo && (
+    <section class="section-shell demo" aria-labelledby="demo-title">
+      <div class="demo-box">
+        <p class="demo-label mono">{d.demo.label}</p>
+        <h2 id="demo-title">{d.demo.title}</h2>
+        <p>{d.demo.text}</p>
+        {d.demo.href === 'assistant' ? (
+          <button type="button" class="demo-btn" data-open-assistant={track}>
+            {d.demo.cta} <span aria-hidden="true">→</span>
+          </button>
+        ) : (
+          <a
+            class="demo-btn"
+            href={d.demo.href}
+            data-track="cta_demo_click"
+            data-track-location={track}
+          >
+            {d.demo.cta} <span aria-hidden="true">→</span>
+          </a>
+        )}
+      </div>
+    </section>
+  )}
+
+  <ProcessSteps
+    index="03"
+    steps={d.steps}
+    title="Cómo empezamos"
+    intro="Tres pasos, con alcance y precio aprobados por ti antes de empezar."
+    visual={false}
+  />
+
+  <section class="section-shell section-pad request" id="solicitud" aria-labelledby="request-title">
+    <div class="request-copy">
+      <SectionLabel index="04">COTIZACIÓN</SectionLabel>
+      <h2 id="request-title" class="display-h2">
+        Cotiza <span class="nowrap">{d.name}</span>
+        <br />
+        <span class="accent-violet">sin compromiso.</span>
+      </h2>
+      <p>
+        Cuéntanos qué necesitas y te enviamos alcance, plazo y precio por escrito. Si prefieres
+        conversar primero,{' '}
+        <a
+          href={waHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-track="cta_whatsapp_click"
+          data-track-location={`${track}_form`}
+        >
+          escríbenos por WhatsApp
+        </a>
+        .
+      </p>
+    </div>
+    <QuoteRequest product={offer.id as OfferId} waTopic={d.waTopic} />
+  </section>
+
+  <nav class="section-shell section-pad others" aria-labelledby="others-title">
+    <h2 id="others-title" class="mono">
+      OTRAS SOLUCIONES
+    </h2>
+    <ul>
+      {others.map((o) => (
+        <li>
+          <a
+            href={offerPath(o.id)}
+            data-track="service_click"
+            data-track-location={`${track}_otras`}
+          >
+            <OfferIcon name={o.data.icon} size={24} />
+            <span>
+              <b>{o.data.name}</b>
+              {o.data.kind} · desde {formatPrice(o.data.price)}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</BaseLayout>
+
+<style>
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) 20px;
+  }
+
+  .hero-actions :global(.button) {
+    min-width: 200px;
+    min-height: 52px;
+  }
+
+  .hero-actions :global(.button-secondary svg) {
+    color: var(--color-whatsapp);
+  }
+
+  .hero-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: var(--space-6) 0 0;
+    color: var(--color-text-dim);
+    font-size: var(--text-sm);
+  }
+
+  .hero-price :global(.offer-icon) {
+    color: var(--color-cyan);
+  }
+
+  .hero-price strong {
+    color: var(--color-text);
+    font-size: 17px;
+  }
+
+  /* --- Por qué -------------------------------------------------------------------------- */
+  .why-grid {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .why-grid article {
+    padding: clamp(20px, 3vw, 32px);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+  }
+
+  .why-grid h3 {
+    margin: 0 0 var(--space-3);
+    color: var(--color-text-dim);
+    text-transform: uppercase;
+  }
+
+  .why-grid p {
+    margin: 0;
+    color: var(--color-text-soft);
+    font-size: clamp(17px, 1.5vw, 20px);
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  .why-grid .gain {
+    border-color: var(--color-cyan-a25);
+    background: var(--color-cyan-a06);
+  }
+
+  .why-grid .gain h3 {
+    color: var(--color-cyan);
+  }
+
+  .audience {
+    margin: var(--space-5) 0 0;
+    color: var(--color-text-dim);
+    font-size: 15px;
+  }
+
+  .audience .mono {
+    margin-right: 6px;
+    color: var(--color-text);
+  }
+
+  /* --- Alcance y precio ----------------------------------------------------------------- */
+  .scope {
+    display: grid;
+    gap: var(--space-10);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .includes,
+  .excludes {
+    display: grid;
+    gap: var(--space-3);
+    margin: var(--space-8) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .includes li,
+  .excludes li {
+    position: relative;
+    padding-left: 26px;
+    color: var(--color-text-soft);
+    line-height: 1.6;
+  }
+
+  .includes li::before {
+    position: absolute;
+    top: 0.45em;
+    left: 3px;
+    width: 10px;
+    height: 5px;
+    border-bottom: 1.5px solid var(--color-cyan);
+    border-left: 1.5px solid var(--color-cyan);
+    content: '';
+    transform: rotate(-45deg);
+  }
+
+  .ex-title {
+    margin: var(--space-10) 0 0;
+    color: var(--color-text-dim);
+    text-transform: uppercase;
+  }
+
+  .excludes {
+    margin-top: var(--space-4);
+  }
+
+  .excludes li {
+    color: var(--color-text-dim);
+    font-size: 15px;
+  }
+
+  .excludes li::before {
+    position: absolute;
+    top: 0.75em;
+    left: 3px;
+    width: 10px;
+    height: 1.5px;
+    background: var(--color-muted);
+    content: '';
+  }
+
+  .price-card {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    padding: clamp(22px, 3vw, 32px);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    background: var(--glass-bg);
+    box-shadow: var(--glow-violet);
+  }
+
+  @supports (backdrop-filter: blur(1px)) {
+    .price-card {
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+    }
+  }
+
+  .stage {
+    justify-self: start;
+    margin: 0;
+    padding: 4px 9px;
+    border: 1px solid var(--color-violet-a25);
+    border-radius: var(--radius-full);
+    color: var(--color-violet-pale);
+    background: var(--color-violet-a12);
+  }
+
+  .amount {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+    margin: var(--space-2) 0 0;
+    color: var(--color-text-dim);
+    font-size: var(--text-sm);
+  }
+
+  .amount strong {
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-size: clamp(40px, 4vw, 54px);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .note {
+    margin: 0;
+    color: var(--color-text-soft);
+    font-size: var(--text-sm);
+    line-height: 1.65;
+  }
+
+  .price-card :global(.button) {
+    margin-top: var(--space-3);
+  }
+
+  .fine {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+  }
+
+  /* --- Demo ----------------------------------------------------------------------------- */
+  .demo-box {
+    display: grid;
+    gap: var(--space-3);
+    padding: clamp(24px, 4vw, 44px);
+    border: 1px dashed var(--color-cyan-a42);
+    border-radius: var(--radius-md);
+    background: var(--color-cyan-a06);
+  }
+
+  .demo-label {
+    justify-self: start;
+    margin: 0;
+    padding: 4px 9px;
+    border: 1px solid var(--color-cyan-a42);
+    border-radius: var(--radius-full);
+    color: var(--color-cyan);
+    text-transform: uppercase;
+  }
+
+  .demo-box h2 {
+    margin: 0;
+    font-size: var(--text-h2-sm);
+    line-height: 1.2;
+  }
+
+  .demo-box p:not(.demo-label) {
+    max-width: 640px;
+    margin: 0;
+    color: var(--color-text-dim);
+    line-height: 1.7;
+  }
+
+  .demo-btn {
+    justify-self: start;
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    gap: 10px;
+    margin-top: var(--space-2);
+    padding: 0 18px;
+    border: 1px solid var(--color-cyan);
+    border-radius: var(--radius-md);
+    color: var(--color-cyan);
+    background: transparent;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .demo-btn:hover,
+  .demo-btn:focus-visible {
+    color: var(--color-on-cyan);
+    background: var(--color-cyan);
+  }
+
+  .nowrap {
+    white-space: nowrap;
+  }
+
+  /* --- Solicitud ------------------------------------------------------------------------ */
+  .request {
+    display: grid;
+    gap: var(--space-8);
+  }
+
+  .request-copy p {
+    max-width: 420px;
+    margin: var(--space-5) 0 0;
+    color: var(--color-text-dim);
+    line-height: 1.7;
+  }
+
+  .request-copy a {
+    color: var(--color-whatsapp);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* --- Otras soluciones ----------------------------------------------------------------- */
+  .others {
+    padding-top: 0;
+  }
+
+  .others h2 {
+    margin: 0 0 var(--space-4);
+    color: var(--color-text-dim);
+  }
+
+  .others ul {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .others a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    color: var(--color-text-dim);
+    font-size: var(--text-sm);
+    transition: border-color 0.2s ease;
+  }
+
+  .others a :global(.offer-icon) {
+    color: var(--color-cyan);
+  }
+
+  .others a span {
+    display: grid;
+    gap: 2px;
+  }
+
+  .others b {
+    color: var(--color-text);
+    font-size: 17px;
+    font-weight: 500;
+  }
+
+  .others a:hover,
+  .others a:focus-visible {
+    border-color: var(--color-cyan-a42);
+  }
+
+  @media (min-width: 760px) {
+    .why-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .others ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 980px) {
+    .scope {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.9fr);
+      align-items: start;
+      gap: clamp(40px, 6vw, 96px);
+    }
+
+    .price-card {
+      position: sticky;
+      top: calc(var(--header-height) + 24px);
+    }
+
+    .request {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      align-items: start;
+    }
+  }
+</style>

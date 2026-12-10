@@ -4,10 +4,12 @@ import { site } from '@/lib/site';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import Logo from './Logo.astro';
 import { getReadyProducts } from '@/lib/productos';
+import { getOffers, offerPath } from '@/lib/ofertas';
 
 const servicios = (await getCollection('servicios')).sort((a, b) => a.data.order - b.data.order);
 const soluciones = (await getCollection('soluciones')).sort((a, b) => a.data.order - b.data.order);
 const productos = await getReadyProducts();
+const ofertas = await getOffers();
 const year = new Date().getFullYear();
 ---
 
@@ -30,8 +32,21 @@ const year = new Date().getFullYear();
         <a href={`mailto:${site.email}`}>{site.email}</a>
       </address>
     </div>
-    <nav aria-label="Productos">
-      <p class="footer-title mono">PRODUCTOS</p>
+    <nav aria-label="Soluciones">
+      <p class="footer-title mono">SOLUCIONES</p>
+      <ul>
+        {ofertas.map((o) => (
+          <li>
+            <a href={offerPath(o.id)}>{o.data.name}</a>
+          </li>
+        ))}
+        <li>
+          <a href="/cotizar">Cotizar</a>
+        </li>
+      </ul>
+    </nav>
+    <nav aria-label="Apps">
+      <p class="footer-title mono">APPS</p>
       <ul>
         {productos.map((p) => (
           <li>
@@ -39,7 +54,7 @@ const year = new Date().getFullYear();
           </li>
         ))}
         <li>
-          <a href="/productos">Todos los productos</a>
+          <a href="/productos">Todas las apps</a>
         </li>
       </ul>
     </nav>
@@ -54,7 +69,7 @@ const year = new Date().getFullYear();
       </ul>
     </nav>
     <nav aria-label="Soluciones por sector">
-      <p class="footer-title mono">SOLUCIONES</p>
+      <p class="footer-title mono">SECTORES</p>
       <ul>
         {soluciones.map((s) => (
           <li>
@@ -74,9 +89,6 @@ const year = new Date().getFullYear();
         </li>
         <li>
           <a href="/simulador">Simulador web</a>
-        </li>
-        <li>
-          <a href="/cotizar">Cotizar</a>
         </li>
         <li>
           <a href="/diagnostico">Diagnóstico digital</a>
@@ -193,7 +205,7 @@ const year = new Date().getFullYear();
 
   @media (min-width: 900px) {
     .footer-main {
-      grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr));
+      grid-template-columns: 1.3fr repeat(5, minmax(0, 1fr));
       padding-block: 56px 40px;
     }
 

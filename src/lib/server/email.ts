@@ -33,6 +33,7 @@ export const clientWaLink = (phone: string, code: string): string => {
 };
 
 const sourceNames: Record<string, string> = {
+  solicitud: 'Solicitud de cotización',
   form: 'Formulario de contacto',
   diagnostico: 'Diagnóstico gratuito',
   quote: 'Cotizador',

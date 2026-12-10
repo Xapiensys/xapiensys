@@ -1,42 +1,104 @@
 ---
+/**
+ * Portada «Commercial First» (docs/ESTRATEGIA.md): primero el catálogo que se vende
+ * (X-Sales AI, X-Quote, X-Studio y Web Express) con su camino a cotización; debajo, todo lo
+ * que ya construimos —apps propias, simulador, demos y desarrollo a medida— como «Más de Xapiensys».
+ */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Hero from '@/components/sections/Hero.astro';
-import TechProof from '@/components/sections/TechProof.astro';
-import ProductsCatalog from '@/components/sections/ProductsCatalog.astro';
-import ServicesGrid from '@/components/sections/ServicesGrid.astro';
-import ValueMatrix from '@/components/sections/ValueMatrix.astro';
-import ChatSection from '@/components/sections/ChatSection.astro';
-import SimulatorTeaser from '@/components/sections/SimulatorTeaser.astro';
-import SectorsGrid from '@/components/sections/SectorsGrid.astro';
-import DemoShowcase from '@/components/sections/DemoShowcase.astro';
+import OffersCatalog from '@/components/sections/OffersCatalog.astro';
 import ProcessSteps from '@/components/sections/ProcessSteps.astro';
-import PricingHint from '@/components/sections/PricingHint.astro';
+import Commitments from '@/components/sections/Commitments.astro';
+import ChatSection from '@/components/sections/ChatSection.astro';
+import ProductsCatalog from '@/components/sections/ProductsCatalog.astro';
+import SimulatorTeaser from '@/components/sections/SimulatorTeaser.astro';
+import DemoShowcase from '@/components/sections/DemoShowcase.astro';
+import ServicesGrid from '@/components/sections/ServicesGrid.astro';
 import FAQ from '@/components/sections/FAQ.astro';
 import FinalCTA from '@/components/sections/FinalCTA.astro';
+
+const salesSteps = [
+  {
+    title: 'Diagnóstico corto',
+    text: 'Conversamos 15 minutos sobre tu negocio y lo que quieres resolver primero.',
+  },
+  {
+    title: 'Propuesta por escrito',
+    text: 'Alcance, plazos, criterios de aceptación y precio, antes de cobrar nada.',
+  },
+  {
+    title: 'Piloto pagado',
+    text: 'Arrancamos con un alcance acotado, normalmente con un anticipo del 50 %.',
+  },
+  {
+    title: 'Entrega y medición',
+    text: 'Entregamos, medimos contigo lo que cambió y decidimos juntos si escalar.',
+  },
+];
 ---
 
 <BaseLayout
-  title="Xapiensys | Agencia de software y sistemas en Perú"
-  description="Xapiensys (Xapiens) es una agencia de software y sistemas de tecnología en Lima: sistemas a medida, apps, webs, chatbots con IA y automatización."
+  title="Xapiensys | Software, IA y contenido para vender más"
+  description="Asistente comercial con IA, sistema de cotizaciones, producción creativa y landing pages para empresas. Precios claros y piloto pagado. Cotiza hoy."
   path="/"
 >
   <Hero />
-  <ProductsCatalog index="02" id="productos" showAllLink trackLocation="home_productos" />
-  <TechProof />
+  <OffersCatalog index="01" trackLocation="home_catalogo" />
+  <ProcessSteps
+    index="02"
+    steps={salesSteps}
+    title="Primero validamos. Después escalamos."
+    intro="Sin proyectos eternos ni promesas en el aire: cada solución empieza pequeña, se prueba en tu negocio y crece con resultados."
+    visual={false}
+  />
+  <Commitments index="03" />
+  <ChatSection index="04" />
+
+  <div class="section-shell more" role="presentation">
+    <p class="mono">MÁS DE XAPIENSYS</p>
+    <span aria-hidden="true"></span>
+  </div>
+
+  <ProductsCatalog
+    index="05"
+    id="apps"
+    label="APPS XAPIENSYS"
+    title="Apps propias,"
+    titleAccent="listas para usar."
+    intro="Además de nuestras soluciones para empresas, diseñamos, publicamos y mantenemos apps propias. Las abres en tu celular o tu PC y empiezas hoy."
+    showAllLink
+    trackLocation="home_productos"
+  />
+  <SimulatorTeaser index="06" />
+  <DemoShowcase index="07" />
   <ServicesGrid
-    index="03"
+    index="08"
     label="A MEDIDA"
     title="¿Necesitas algo propio?"
-    titleAccent="Lo construimos."
-    intro="Con la misma ingeniería de nuestras apps hacemos sistemas, webs, tiendas, chatbots con IA y automatizaciones para tu empresa."
+    titleAccent="Lo cotizamos aparte."
+    intro="Sistemas, webs, tiendas, chatbots y automatizaciones a la medida de tu empresa, con la misma ingeniería de nuestros productos."
   />
-  <ValueMatrix index="04" />
-  <ChatSection index="05" />
-  <SimulatorTeaser index="06" />
-  <SectorsGrid index="07" />
-  <DemoShowcase index="08" />
-  <ProcessSteps index="09" />
-  <PricingHint index="10" />
-  <FAQ page="home" index="11" />
-  <FinalCTA index="12" />
+  <FAQ page="home" index="09" />
+  <FinalCTA index="10" />
 </BaseLayout>
+
+<style>
+  .more {
+    display: flex;
+    align-items: center;
+    gap: var(--space-5);
+    padding-top: var(--space-8);
+  }
+
+  .more p {
+    margin: 0;
+    color: var(--color-text-dim);
+    white-space: nowrap;
+  }
+
+  .more span {
+    height: 1px;
+    flex: 1;
+    background: linear-gradient(90deg, var(--color-border-strong), transparent);
+  }
+</style>

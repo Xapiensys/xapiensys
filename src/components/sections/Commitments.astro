@@ -1,0 +1,115 @@
+---
+/**
+ * Reglas de entrega y seguridad (docs/ESTRATEGIA.md §6) dichas al cliente: generan confianza
+ * sin testimonios ni métricas inventadas.
+ */
+import SectionLabel from '../ui/SectionLabel.astro';
+
+interface Props {
+  index?: string;
+}
+const { index = '03' } = Astro.props;
+
+const items = [
+  {
+    title: 'Todo por escrito antes de cobrar',
+    text: 'Alcance, plazos, criterios de aceptación y precio quedan definidos antes del primer pago.',
+  },
+  {
+    title: 'Costos sin sorpresas',
+    text: 'El consumo de IA, APIs, hosting y soporte se detalla en cada propuesta, con topes mensuales.',
+  },
+  {
+    title: 'Integraciones oficiales',
+    text: 'Usamos la API oficial de WhatsApp Business y proveedores de IA reconocidos, con consentimiento de tus clientes.',
+  },
+  {
+    title: 'Siempre hay una persona',
+    text: 'La IA atiende lo repetitivo y deriva a tu equipo los casos que necesitan criterio humano.',
+  },
+];
+---
+
+<section class="section-shell commitments" aria-labelledby="commitments-title">
+  <SectionLabel index={index}>REGLAS CLARAS</SectionLabel>
+  <h2 id="commitments-title" class="title">
+    Reglas claras desde el primer día.
+  </h2>
+  <ul>
+    {items.map((item) => (
+      <li>
+        <h3>{item.title}</h3>
+        <p>{item.text}</p>
+      </li>
+    ))}
+  </ul>
+  <p class="foot">
+    Tus datos y los de tus clientes se tratan según la Ley 29733. Lee nuestra{' '}
+    <a href="/privacidad">política de privacidad</a>.
+  </p>
+</section>
+
+<style>
+  .commitments {
+    padding-bottom: var(--section-space);
+  }
+
+  .title {
+    max-width: 18em;
+    margin: 0 0 var(--space-8);
+    font-size: var(--text-h2-sm);
+    line-height: 1.15;
+  }
+
+  ul {
+    display: grid;
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    background: var(--color-border);
+    list-style: none;
+  }
+
+  li {
+    padding: var(--space-6);
+    background: var(--color-bg);
+  }
+
+  h3 {
+    margin: 0 0 var(--space-2);
+    font-size: 17px;
+    font-weight: 500;
+  }
+
+  li p {
+    margin: 0;
+    color: var(--color-text-dim);
+    font-size: var(--text-sm);
+    line-height: 1.65;
+  }
+
+  .foot {
+    margin: var(--space-5) 0 0;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+  }
+
+  .foot a {
+    color: var(--color-text-soft);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (min-width: 700px) {
+    ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1100px) {
+    ul {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

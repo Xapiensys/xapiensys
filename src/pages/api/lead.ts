@@ -1,5 +1,14 @@
 import type { APIRoute } from 'astro';
-import { leadRequestSchema, labelOf, sectorOptions } from '@/lib/quote';
+import {
+  leadRequestSchema,
+  labelOf,
+  sectorOptions,
+  offerOptions,
+  requestProductOptions,
+  countryOptions,
+  budgetOptions,
+  type LeadRequest,
+} from '@/lib/quote';
 import { createLead, attachLeadToChat } from '@/lib/server/leads';
 import { rateLimit } from '@/lib/server/rateLimit';
 import { verifyTurnstile } from '@/lib/server/turnstile';
@@ -15,8 +24,12 @@ async function readForm(request: Request): Promise<unknown> {
     const v = form.get(k);
     return typeof v === 'string' ? v : undefined;
   };
+  const source = get('source');
   return {
-    source: get('source') === 'diagnostico' ? 'diagnostico' : 'form',
+    source: source === 'diagnostico' || source === 'solicitud' ? source : 'form',
+    product: get('product') || undefined,
+    country: get('country') || undefined,
+    budget: get('budget') || undefined,
     name: get('name'),
     siteUrl: get('siteUrl'),
     sector: get('sector') || undefined,
@@ -32,13 +45,25 @@ async function readForm(request: Request): Promise<unknown> {
 }
 
 /** Página del formulario que envió (solo rutas conocidas, para no abrir un redirect arbitrario). */
+const knownForms = ['/diagnostico', '/cotizar', ...offerOptions.map((o) => `/${o.value}`)];
 function backPath(request: Request): string {
   try {
-    const path = new URL(request.headers.get('referer') ?? '').pathname;
-    return path === '/diagnostico' ? '/diagnostico' : '/contacto';
+    const path = new URL(request.headers.get('referer') ?? '').pathname.replace(/\/$/, '');
+    return knownForms.includes(path) ? path : '/contacto';
   } catch {
     return '/contacto';
   }
+}
+
+/** Solicitud de cotización: producto, país y presupuesto van al inicio del mensaje (sin migrar la BD). */
+function requestMessage(input: LeadRequest): string | undefined {
+  if (input.source !== 'solicitud') return input.message;
+  const lines = [
+    `Producto: ${labelOf(requestProductOptions, input.product)}`,
+    `País: ${labelOf(countryOptions, input.country)}`,
+    `Presupuesto: ${input.budget ? labelOf(budgetOptions, input.budget) : 'No indicado'}`,
+  ];
+  return `${lines.join('\n')}\n\n${input.message ?? ''}`.trim();
 }
 
 export const POST: APIRoute = async (context) => {
@@ -88,9 +113,9 @@ const handle = async ({ request }: Parameters<APIRoute>[0], isForm: boolean): Pr
       company: input.company,
       phone: input.phone,
       email: input.email,
-      needs: input.needs,
+      needs: input.product ? [input.product] : input.needs,
       sector: input.sector ? labelOf(sectorOptions, input.sector) : undefined,
-      message: input.message,
+      message: requestMessage(input),
       siteUrl: input.siteUrl,
       utm: input.utm,
       userAgent: summarizeUserAgent(request.headers.get('user-agent')),
