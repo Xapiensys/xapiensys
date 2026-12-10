@@ -10,6 +10,7 @@ import SectionLabel from '../ui/SectionLabel.astro';
 import Icon from '../ui/Icon.astro';
 import { site } from '@/lib/site';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
+import { discountPct, xmasAppPrice } from '@/lib/promo';
 import type { ReadyProduct } from '@/lib/productos';
 
 interface Props {
@@ -22,8 +23,14 @@ const { product, index, showCover = false } = Astro.props;
 const p = product.data;
 const titleId = `${product.id}-title`;
 const pageUrl = `${site.url.replace(/^https?:\/\//, '')}/productos/${product.id}`;
-const buyUrl = p.price
-  ? buildWhatsAppUrl({ intent: 'comprar_app', topic: `${p.name} por S/ ${p.price}` })
+// En Navidad se vende al precio de campaña y el de lista queda tachado (src/lib/promo.ts).
+const xmas = p.price ? xmasAppPrice(product.id) : null;
+const price = xmas ?? p.price;
+const buyUrl = price
+  ? buildWhatsAppUrl({
+      intent: 'comprar_app',
+      topic: `${p.name} por S/ ${price}${xmas ? ' (precio de Navidad)' : ''}`,
+    })
   : buildWhatsAppUrl({ intent: 'producto', topic: p.name });
 
 /** Parte un texto en tramos normales y en negrita (`**así**`). */
@@ -106,9 +113,16 @@ const platformIcons: Record<(typeof p.platforms)[number]['id'], string> = {
   <div class="access">
     <div class="access-locked" data-vip-locked>
       <p class="access-price">
-        {p.price ? (
+        {price ? (
           <>
-            <strong>S/ {p.price}</strong> <span>pago único · acceso para tus equipos</span>
+            {xmas && p.price && (
+              <span class="xmas-tag mono">
+                <span aria-hidden="true">🎄</span> −{discountPct(p.price, xmas)} % Navidad · antes{' '}
+                <s>S/ {p.price}</s>
+              </span>
+            )}
+            <strong class:list={{ 'is-xmas': xmas }}>S/ {price}</strong>{' '}
+            <span>pago único · acceso para tus equipos</span>
           </>
         ) : (
           <strong>Acceso por solicitud</strong>
@@ -123,7 +137,7 @@ const platformIcons: Record<(typeof p.platforms)[number]['id'], string> = {
           data-track="cta_whatsapp_click"
           data-track-location={`productos_${product.id}_comprar`}
         >
-          {p.price ? `Comprar acceso (S/ ${p.price})` : 'Pedir acceso por WhatsApp'}{' '}
+          {price ? `Comprar acceso (S/ ${price})` : 'Pedir acceso por WhatsApp'}{' '}
           <span aria-hidden="true">↗</span>
         </a>
         <button type="button" class="access-key" data-vip-open={product.id}>
@@ -473,6 +487,33 @@ const platformIcons: Record<(typeof p.platforms)[number]['id'], string> = {
     font-family: var(--font-heading);
     font-size: var(--text-h3);
     font-weight: 500;
+  }
+
+  .access-price .xmas-tag {
+    display: block;
+    width: fit-content;
+    margin-bottom: var(--space-2);
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    color: var(--color-on-xmas);
+    background: var(--gradient-xmas);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .access-price .xmas-tag s {
+    text-decoration-thickness: 2px;
+  }
+
+  .access-price strong.is-xmas {
+    background: var(--gradient-xmas-gold);
+    background-clip: text;
+    color: var(--color-xmas-gold);
+    -webkit-text-fill-color: transparent;
+    font-size: 28px;
+    font-weight: 600;
   }
 
   .access-unlocked p {

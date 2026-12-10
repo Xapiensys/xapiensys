@@ -84,6 +84,25 @@
   --glow-violet: 0 0 32px rgb(124 58 237 / 0.2);
   --bg-ambient: none;
 
+  /* Campaña de Navidad (src/lib/promo.ts): rojo, dorado y pino sobre el fondo oscuro de siempre. */
+  --color-xmas-red: #ff4d5e;
+  --color-xmas-red-deep: #c8102e;
+  --color-xmas-gold: #ffd36b;
+  --color-xmas-gold-deep: #f0a830;
+  --color-xmas-pine: #3ddc84;
+  --color-on-xmas: #1a0508;
+  --color-xmas-red-a12: rgb(255 77 94 / 0.12);
+  --color-xmas-red-a25: rgb(255 77 94 / 0.25);
+  --color-xmas-red-a50: rgb(255 77 94 / 0.5);
+  --color-xmas-gold-a12: rgb(255 211 107 / 0.12);
+  --color-xmas-gold-a25: rgb(255 211 107 / 0.25);
+  --color-xmas-gold-a50: rgb(255 211 107 / 0.5);
+  --gradient-xmas: linear-gradient(120deg, #ff4d5e 0%, #ff8a3d 45%, #ffd36b 100%);
+  --gradient-xmas-gold: linear-gradient(180deg, #fff1c4 0%, #ffd36b 45%, #f0a830 100%);
+  --glow-xmas: 0 0 40px rgb(255 77 94 / 0.28), 0 0 90px rgb(255 211 107 / 0.14);
+  --glow-xmas-gold: 0 0 30px rgb(255 211 107 / 0.35);
+  --color-xmas-shine: rgb(255 255 255 / 0.22);
+
   /* Tipografía */
   --font-heading: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-body: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;

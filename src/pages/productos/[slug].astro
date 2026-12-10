@@ -8,6 +8,7 @@ import SectionLabel from '@/components/ui/SectionLabel.astro';
 import ProductCard from '@/components/ui/ProductCard.astro';
 import Button from '@/components/ui/Button.astro';
 import VipModal from '@/components/ui/VipModal.astro';
+import { xmasAppPrice } from '@/lib/promo';
 import { ogPath } from '@/lib/ogPages';
 import {
   getProducts,
@@ -71,7 +72,9 @@ const os = [
         track="product_click"
         trackLocation={`${entry.id}_hero`}
       >
-        {d.price ? `Comprar o acceder · S/ ${d.price}` : 'Cómo acceder'}
+        {d.price
+          ? `Comprar o acceder · S/ ${xmasAppPrice(entry.id) ?? d.price}${xmasAppPrice(entry.id) ? ' 🎄 Navidad' : ''}`
+          : 'Cómo acceder'}
       </Button>
       <Button
         href="/productos"

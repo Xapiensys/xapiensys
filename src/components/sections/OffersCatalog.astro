@@ -7,6 +7,7 @@ import SectionLabel from '../ui/SectionLabel.astro';
 import OfferCard from '../ui/OfferCard.astro';
 import { getOffers } from '@/lib/ofertas';
 import { catalogPriceNotice } from '@/lib/catalogPricing';
+import { combo, isComboActive } from '@/lib/promo';
 
 interface Props {
   index: string;
@@ -30,7 +31,11 @@ const audiences = [
 <section class="section-shell section-pad catalog" id="soluciones" aria-labelledby="offers-title">
   <div class="section-heading">
     <div>
-      <SectionLabel index={index}>SOLUCIONES XAPIENSYS</SectionLabel>
+      <SectionLabel index={index}>
+        {isComboActive()
+          ? `PRECIOS DE NAVIDAD · HASTA EL ${combo.endLabel.toUpperCase()}`
+          : 'SOLUCIONES XAPIENSYS'}
+      </SectionLabel>
       <h2 id="offers-title">
         Cuatro soluciones.
         <br />

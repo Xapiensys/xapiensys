@@ -16,7 +16,7 @@ export async function getComboData() {
   const apps: ComboLine[] = combo.bonusApps.map((id) => {
     const p = products.find((x) => x.id === id);
     if (!p?.data.price) throw new Error(`El combo incluye la app ${id}, pero no tiene precio.`);
-    return { name: p.data.name, amount: p.data.price };
+    return { id, name: p.data.name, amount: p.data.price };
   });
   return { names, ...comboBreakdown(names, apps) };
 }

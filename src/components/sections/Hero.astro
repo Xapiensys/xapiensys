@@ -2,8 +2,9 @@
 import { getImage } from 'astro:assets';
 import Button from '../ui/Button.astro';
 import OfferIcon from '../ui/OfferIcon.astro';
+import Countdown from '../ui/Countdown.astro';
 import { getOffers, offerPath } from '@/lib/ofertas';
-import { combo, formatSoles, isComboActive } from '@/lib/promo';
+import { combo, discountPct, formatSoles, isComboActive } from '@/lib/promo';
 import { getComboData } from '@/lib/comboData';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import primate from '@/assets/marca/evolucion/etapa-0-primate.webp';
@@ -110,14 +111,21 @@ const comboWa = buildWhatsAppUrl({ intent: 'combo' });
         nuestras apps. Sin mensualidades de agencia.
       </p>
       <div class="deal">
+        <p class="deal-ribbon mono">
+          <span aria-hidden="true">🎁</span> Ahorras {formatSoles(comboData.total - combo.price)} ·
+          −{discountPct(comboData.total, combo.price)} %
+        </p>
         <p class="deal-price">
           <span class="deal-was">
-            Por separado <s>{formatSoles(comboData.total)}</s>
+            Precio regular por separado <s>{formatSoles(comboData.total)}</s>
           </span>
           <span class="deal-now">
-            Ahora <strong>{formatSoles(combo.price)}</strong> pago único
+            <span class="deal-now-label">Precio Navidad</span>
+            <strong>{formatSoles(combo.price)}</strong>
+            <span>pago único</span>
           </span>
         </p>
+        <Countdown />
         <p class="deal-guarantee">
           <span aria-hidden="true">🛡️</span>
           <span>
@@ -636,7 +644,11 @@ const comboWa = buildWhatsAppUrl({ intent: 'combo' });
   }
 
   .is-combo h1 em {
-    color: var(--color-cyan-bright);
+    background: var(--gradient-xmas-gold);
+    background-clip: text;
+    color: var(--color-xmas-gold);
+    -webkit-text-fill-color: transparent;
+    font-style: normal;
   }
 
   .is-combo .lede {
@@ -645,64 +657,131 @@ const comboWa = buildWhatsAppUrl({ intent: 'combo' });
   }
 
   .deal-tag {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 8px;
     margin: 0 0 clamp(14px, 2.2cqh, 22px);
-    padding: 6px 12px;
-    border: 1px solid var(--color-cyan-a42);
+    padding: 7px 14px;
+    overflow: hidden;
+    border: 1px solid var(--color-xmas-gold-a50);
     border-radius: var(--radius-full);
-    color: var(--color-cyan-bright);
-    background: var(--color-cyan-a06);
+    color: var(--color-xmas-gold);
+    background: linear-gradient(90deg, var(--color-xmas-red-a25), var(--color-xmas-gold-a12));
+    box-shadow: var(--glow-xmas);
     font-size: clamp(10px, 0.72vw, 12px);
     letter-spacing: 0.1em;
     line-height: 1.4;
   }
 
+  /* Brillo que recorre la etiqueta (solo transform: no mueve el maquetado). */
+  .deal-tag::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      100deg,
+      transparent 30%,
+      var(--color-xmas-shine) 50%,
+      transparent 70%
+    );
+    transform: translateX(-120%);
+    animation: xmas-shine 4.5s ease-in-out 1.2s infinite;
+    content: '';
+  }
+
+  @keyframes xmas-shine {
+    0%,
+    60% {
+      transform: translateX(-120%);
+    }
+
+    100% {
+      transform: translateX(120%);
+    }
+  }
+
   .deal {
+    position: relative;
     display: grid;
     gap: 12px;
     margin: 0 0 clamp(18px, 2.8cqh, 28px);
-    padding: 16px 18px;
-    border: 1px solid var(--color-border-strong);
+    padding: 18px 20px;
+    border: 1px solid var(--color-xmas-gold-a50);
     border-radius: var(--radius-md);
-    background: var(--color-bg-a78);
+    background:
+      radial-gradient(120% 90% at 100% 0%, var(--color-xmas-red-a25), transparent 60%),
+      var(--color-bg-a78);
+    box-shadow: var(--glow-xmas);
   }
 
   .deal p {
     margin: 0;
   }
 
+  .deal-ribbon {
+    position: absolute;
+    top: -13px;
+    right: 16px;
+    padding: 5px 12px;
+    border-radius: var(--radius-full);
+    color: var(--color-on-xmas);
+    background: var(--gradient-xmas);
+    box-shadow: var(--glow-xmas);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
   .deal-price {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px 18px;
+    align-items: flex-end;
+    gap: 6px 22px;
   }
 
   .deal-was {
+    display: grid;
     color: var(--color-muted);
-    font-size: 14px;
+    font-size: 12px;
   }
 
   .deal-was s {
     color: var(--color-text-dim);
-    font-size: 17px;
-    text-decoration-color: var(--color-violet-soft);
+    font-size: 20px;
+    text-decoration-color: var(--color-xmas-red);
     text-decoration-thickness: 2px;
   }
 
   .deal-now {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
     color: var(--color-text-soft);
     font-size: 15px;
   }
 
+  .deal-now-label {
+    width: 100%;
+    color: var(--color-xmas-gold);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
   .deal-now strong {
-    color: var(--color-text);
+    background: var(--gradient-xmas-gold);
+    background-clip: text;
+    color: var(--color-xmas-gold);
+    -webkit-text-fill-color: transparent;
     font-family: var(--font-heading);
-    font-size: clamp(30px, 2.4vw, 42px);
-    font-weight: 500;
-    letter-spacing: -0.01em;
+    font-size: clamp(36px, 3vw, 52px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    filter: drop-shadow(0 0 18px var(--color-xmas-gold-a25));
   }
 
   .deal-guarantee {
@@ -717,7 +796,13 @@ const comboWa = buildWhatsAppUrl({ intent: 'combo' });
   }
 
   .deal-guarantee strong {
-    color: var(--color-whatsapp);
+    color: var(--color-xmas-pine);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .deal-tag::after {
+      animation: none;
+    }
   }
 
   .deal-fine {

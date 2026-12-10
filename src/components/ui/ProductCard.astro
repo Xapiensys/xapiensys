@@ -7,6 +7,7 @@ import { Image } from 'astro:assets';
 import ProjectImage from './ProjectImage.astro';
 import { isReady, productStatusLabel, type Product } from '@/lib/productos';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
+import { discountPct, xmasAppPrice } from '@/lib/promo';
 
 interface Props {
   product: Product;
@@ -22,9 +23,15 @@ const href = `/productos/${product.id}`;
 const platforms = ready ? [...new Set(ready.platforms.map((pl) => pl.name))] : [];
 // Modo tienda: precio visible y dos caminos (comprar por WhatsApp o clave VIP). Los enlaces de
 // descarga no van en el HTML: los rellena el modal VIP (src/lib/vipLinks.ts).
-const price = ready?.price;
+// En Navidad se vende al precio de campaña y el de lista queda tachado (src/lib/promo.ts).
+const regular = ready?.price;
+const xmas = regular ? xmasAppPrice(product.id) : null;
+const price = xmas ?? regular;
 const buyUrl = price
-  ? buildWhatsAppUrl({ intent: 'comprar_app', topic: `${p.name} por S/ ${price}` })
+  ? buildWhatsAppUrl({
+      intent: 'comprar_app',
+      topic: `${p.name} por S/ ${price}${xmas ? ' (precio de Navidad)' : ''}`,
+    })
   : null;
 ---
 
@@ -108,7 +115,13 @@ const buyUrl = price
     )}
     {ready && price && buyUrl && (
       <div class="buy">
-        <p class="price" data-vip-locked>
+        <p class:list={['price', { 'is-xmas': xmas }]} data-vip-locked>
+          {xmas && regular && (
+            <span class="xmas-tag mono">
+              <span aria-hidden="true">🎄</span> −{discountPct(regular, xmas)} % Navidad
+            </span>
+          )}
+          {xmas && <s>S/ {regular}</s>}
           <strong>S/ {price}</strong>
           <span>pago único</span>
         </p>
@@ -363,6 +376,42 @@ const buyUrl = price
   .price span {
     color: var(--color-muted);
     font-size: var(--text-sm);
+  }
+
+  .price.is-xmas {
+    flex-wrap: wrap;
+  }
+
+  .price .xmas-tag {
+    flex-basis: 100%;
+    align-self: flex-start;
+    width: fit-content;
+    max-width: max-content;
+    margin-bottom: 4px;
+    padding: 3px 10px;
+    border-radius: var(--radius-full);
+    color: var(--color-on-xmas);
+    background: var(--gradient-xmas);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .price s {
+    color: var(--color-text-dim);
+    font-size: var(--text-sm);
+    text-decoration-color: var(--color-xmas-red);
+    text-decoration-thickness: 2px;
+  }
+
+  .price.is-xmas strong {
+    background: var(--gradient-xmas-gold);
+    background-clip: text;
+    color: var(--color-xmas-gold);
+    -webkit-text-fill-color: transparent;
+    font-size: 28px;
+    font-weight: 600;
   }
 
   .buy-actions {

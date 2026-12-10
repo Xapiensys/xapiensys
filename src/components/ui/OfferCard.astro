@@ -7,7 +7,8 @@
 import Button from './Button.astro';
 import OfferIcon from './OfferIcon.astro';
 import ProjectImage from './ProjectImage.astro';
-import { formatFrom, formatPen, offerPricing, storeLabels } from '@/lib/catalogPricing';
+import { formatFrom, formatPen, fromAmount, offerPricing, storeLabels } from '@/lib/catalogPricing';
+import { discountPct, xmasOfferPrice } from '@/lib/promo';
 import { offerId, offerPath, offerPlansPath, offerQuotePath, type Offer } from '@/lib/ofertas';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
 
@@ -21,16 +22,25 @@ const id = offerId(offer);
 const monthly = offerPricing[id].monthlyFrom;
 const titleId = `offer-${offer.id}-title`;
 const track = `${trackLocation}_${offer.id}`;
-// Modo tienda: precio claro y compra directa por WhatsApp (plan de entrada).
+// Modo tienda: precio claro y compra directa por WhatsApp (plan de entrada). En Navidad, el precio
+// de lista queda tachado y se vende al precio de campaña (src/lib/promo.ts).
 const store = storeLabels[id];
+const regular = fromAmount(id);
+const xmas = xmasOfferPrice(id);
+const shown = formatPen(xmas ?? regular);
 const buyUrl = buildWhatsAppUrl({
   intent: 'comprar',
-  topic: `${d.name} (plan Essential, ${store.from ? 'desde ' : ''}${formatFrom(id)})`,
+  topic: `${d.name} (plan Essential, ${store.from ? 'desde ' : ''}${shown}${xmas ? ', precio de Navidad' : ''})`,
 });
 ---
 
-<article class="offer-card" aria-labelledby={titleId}>
+<article class:list={['offer-card', { 'is-xmas': xmas }]} aria-labelledby={titleId}>
   <figure class="visual">
+    {xmas && (
+      <p class="xmas-badge mono">
+        <span aria-hidden="true">🎄</span> −{discountPct(regular, xmas)} % Navidad
+      </p>
+    )}
     <ProjectImage
       src={d.visual}
       alt={d.visualAlt}
@@ -52,8 +62,13 @@ const buyUrl = buildWhatsAppUrl({
     <p class="benefit">{d.short}</p>
 
     <p class="price">
+      {xmas && (
+        <span class="was">
+          Antes <s>{formatFrom(id)}</s>
+        </span>
+      )}
       {store.from && <span class="from">Desde</span>}
-      <strong>{formatFrom(id)}</strong>
+      <strong>{shown}</strong>
       <span class="extra">{store.note}</span>
       {monthly && (
         <span class="extra extra-line">Soporte mensual opcional desde {formatPen(monthly)}</span>
@@ -232,6 +247,55 @@ const buyUrl = buildWhatsAppUrl({
     font-size: clamp(28px, 2.4vw, 32px);
     font-weight: 500;
     letter-spacing: -0.02em;
+  }
+
+  /* --- Precio de Navidad --- */
+  .is-xmas {
+    border-color: var(--color-xmas-gold-a25);
+  }
+
+  .is-xmas:hover,
+  .is-xmas:focus-within {
+    border-color: var(--color-xmas-gold-a50);
+    box-shadow: var(--glow-xmas);
+  }
+
+  .xmas-badge {
+    position: absolute;
+    z-index: 1;
+    top: 10px;
+    right: 10px;
+    margin: 0;
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    color: var(--color-on-xmas);
+    background: var(--gradient-xmas);
+    box-shadow: var(--glow-xmas);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .was {
+    flex-basis: 100%;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+  }
+
+  .was s {
+    color: var(--color-text-dim);
+    font-size: var(--text-sm);
+    text-decoration-color: var(--color-xmas-red);
+    text-decoration-thickness: 2px;
+  }
+
+  .is-xmas .price strong {
+    background: var(--gradient-xmas-gold);
+    background-clip: text;
+    color: var(--color-xmas-gold);
+    -webkit-text-fill-color: transparent;
+    font-weight: 600;
   }
 
   .actions {

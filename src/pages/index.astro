@@ -21,7 +21,7 @@ import FinalCTA from '@/components/sections/FinalCTA.astro';
 import { getReadyProducts } from '@/lib/productos';
 import { formatPen, fromAmount } from '@/lib/catalogPricing';
 import { offerOptions } from '@/lib/quoteOptions';
-import { isComboActive } from '@/lib/promo';
+import { combo, isComboActive } from '@/lib/promo';
 
 // Con el Combo de Navidad vigente, su sección va primera y corre la numeración de las demás.
 const comboOn = isComboActive();
@@ -91,7 +91,11 @@ const salesSteps = [
   <ProductsCatalog
     index={n(8)}
     id="apps"
-    label="EL PLUS · APPS XAPIENSYS"
+    label={
+      comboOn
+        ? `APPS · PRECIOS DE NAVIDAD HASTA EL ${combo.endLabel.toUpperCase()}`
+        : 'EL PLUS · APPS XAPIENSYS'
+    }
     title="Y un plus:"
     titleAccent={`${appCountWord} para usar.`}
     intro="Además de nuestras cuatro soluciones, diseñamos, publicamos y mantenemos apps propias. Las abres en tu celular o tu PC y empiezas hoy."
