@@ -25,6 +25,14 @@ const pageUrl = `${site.url.replace(/^https?:\/\//, '')}/productos/${product.id}
 const bold = (text: string) => text.split('**').map((part, i) => ({ part, strong: i % 2 === 1 }));
 /** Parte un texto alrededor de `{version}`. */
 const withVersion = (text: string) => text.split('{version}');
+/** Opciones para el celular (todo menos Windows), para la línea final de la ficha. */
+const phoneOptions = p.platforms
+  .filter((pl) => pl.id !== 'windows')
+  .map((pl) => (pl.name === 'Navegador' ? 'el navegador' : pl.name));
+const phoneHint =
+  phoneOptions.length > 1
+    ? `elige ${phoneOptions.slice(0, -1).join(', ')} o ${phoneOptions.at(-1)}.`
+    : 'úsala desde ahí, sin instalar nada.';
 
 const platformIcons: Record<(typeof p.platforms)[number]['id'], string> = {
   windows:
@@ -154,7 +162,7 @@ const platformIcons: Record<(typeof p.platforms)[number]['id'], string> = {
 
   <p class="phone-hint" data-phone-hint>
     <span class="mono">¿LO QUIERES EN EL CELULAR?</span>
-    Abre <strong>{pageUrl}</strong> en tu teléfono y elige Android o el navegador.
+    Abre <strong>{pageUrl}</strong> en tu teléfono y {phoneHint}
   </p>
 </section>
 
