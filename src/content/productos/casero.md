@@ -2,6 +2,7 @@
 name: Casero
 order: 2
 status: disponible
+price: 49
 category: negocio
 audience: Para quien alquila cuartos o minidepas
 short: Anota la luz y el agua de cada cuarto, calcula cuánto le toca a cada inquilino y manda su recibo por WhatsApp.

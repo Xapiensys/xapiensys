@@ -39,6 +39,17 @@ export const offerPricing: Record<OfferId, OfferPricing> = {
   'web-express': { plans: plans(249, 449, 799) },
 };
 
+/**
+ * Cómo se lee el precio de entrada en el modo tienda (tarjetas del catálogo): prefijo «Desde»
+ * cuando el monto varía por pieza y nota corta a la derecha del monto.
+ */
+export const storeLabels: Record<OfferId, { from: boolean; note: string }> = {
+  'x-sales': { from: false, note: '+ consumo según uso' },
+  'x-quote': { from: false, note: 'pago único' },
+  'x-studio': { from: true, note: 'por pieza' },
+  'web-express': { from: false, note: 'pago único' },
+};
+
 /** Qué significa cada nivel. Sin cantidades inventadas: el detalle va en la propuesta escrita. */
 export const planSummaries: Record<PlanId, string> = {
   essential: 'Alcance de entrada, tal como se describe en esta página.',

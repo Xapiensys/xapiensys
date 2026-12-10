@@ -20,6 +20,12 @@ const p = product.data;
 const ready = isReady(product) ? product.data : null;
 const href = `/productos/${product.id}`;
 const platforms = ready ? [...new Set(ready.platforms.map((pl) => pl.name))] : [];
+// Modo tienda: precio visible y dos caminos (comprar por WhatsApp o clave VIP). Los enlaces de
+// descarga no van en el HTML: los rellena el modal VIP (src/lib/vipLinks.ts).
+const price = ready?.price;
+const buyUrl = price
+  ? buildWhatsAppUrl({ intent: 'comprar_app', topic: `${p.name} por S/ ${price}` })
+  : null;
 ---
 
 <article class:list={['product-card', { soon: !ready }]} id={product.id}>
@@ -99,6 +105,47 @@ const platforms = ready ? [...new Set(ready.platforms.map((pl) => pl.name))] : [
           <li class="mono">{name}</li>
         ))}
       </ul>
+    )}
+    {ready && price && buyUrl && (
+      <div class="buy">
+        <p class="price" data-vip-locked>
+          <strong>S/ {price}</strong>
+          <span>pago único</span>
+        </p>
+        <div class="buy-actions" data-vip-locked>
+          <a
+            class="buy-btn"
+            href={buyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track="cta_whatsapp_click"
+            data-track-location={`${trackLocation}_${product.id}_comprar`}
+          >
+            Comprar acceso (S/ {price}) <span aria-hidden="true">↗</span>
+          </a>
+          <button type="button" class="key-btn" data-vip-open={product.id}>
+            <span aria-hidden="true">🔑</span> Tengo clave de acceso / Soy cliente
+          </button>
+        </div>
+        <div class="vip-access" data-vip-unlocked hidden>
+          <p class="vip-ok mono">ACCESO VIP ACTIVO</p>
+          <ul class="vip-links" aria-label={`Abrir o descargar ${p.name}`}>
+            {ready.platforms.map((pl) => (
+              <li>
+                <a
+                  class="vip-link"
+                  data-vip-link={`${product.id}:${pl.id}`}
+                  data-track="product_download_click"
+                  data-track-location={`${trackLocation}_${product.id}_${pl.id}`}
+                  hidden
+                >
+                  {pl.cta} <span aria-hidden="true">{pl.kind === 'download' ? '↓' : '↗'}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
     )}
     {ready ? (
       <span class="more mono" aria-hidden="true">
@@ -282,6 +329,123 @@ const platforms = ready ? [...new Set(ready.platforms.map((pl) => pl.name))] : [
   .notify:hover,
   .notify:focus-visible {
     color: var(--color-cyan-bright);
+  }
+
+  /* --- Modo tienda: precio, comprar y clave VIP (por encima del enlace de la tarjeta) --- */
+  .buy {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: var(--space-3);
+    margin-top: auto;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .buy + .more {
+    margin-top: var(--space-4);
+  }
+
+  .price {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    margin: 0;
+  }
+
+  .price strong {
+    color: var(--color-text);
+    font-family: var(--font-heading);
+    font-size: var(--text-h3);
+    font-weight: 500;
+  }
+
+  .price span {
+    color: var(--color-muted);
+    font-size: var(--text-sm);
+  }
+
+  .buy-actions {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .buy-btn,
+  .key-btn,
+  .vip-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: 0 14px;
+    border: 1px solid var(--color-border-cta);
+    border-radius: var(--radius-md);
+    color: var(--color-text);
+    background: transparent;
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-align: center;
+    cursor: pointer;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .buy-btn {
+    border-color: var(--color-whatsapp);
+    color: var(--color-on-whatsapp);
+    background: var(--color-whatsapp);
+  }
+
+  .buy-btn:hover,
+  .buy-btn:focus-visible {
+    background: var(--color-whatsapp-strong);
+  }
+
+  .key-btn {
+    color: var(--color-text-soft);
+  }
+
+  .key-btn:hover,
+  .key-btn:focus-visible,
+  .vip-link:hover,
+  .vip-link:focus-visible {
+    border-color: var(--color-cyan);
+    color: var(--color-cyan);
+  }
+
+  .buy-btn:focus-visible,
+  .key-btn:focus-visible,
+  .vip-link:focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 2px;
+  }
+
+  .vip-access {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .vip-ok {
+    margin: 0;
+    color: var(--color-cyan);
+    letter-spacing: 0.12em;
+  }
+
+  .vip-links {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .vip-link {
+    width: 100%;
+    border-color: var(--color-cyan-a42);
   }
 
   @media (prefers-reduced-motion: reduce) {

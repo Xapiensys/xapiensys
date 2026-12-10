@@ -7,8 +7,9 @@
 import Button from './Button.astro';
 import OfferIcon from './OfferIcon.astro';
 import ProjectImage from './ProjectImage.astro';
-import { formatFrom, formatPen, offerPricing } from '@/lib/catalogPricing';
+import { formatFrom, formatPen, offerPricing, storeLabels } from '@/lib/catalogPricing';
 import { offerId, offerPath, offerPlansPath, offerQuotePath, type Offer } from '@/lib/ofertas';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
 
 interface Props {
   offer: Offer;
@@ -20,6 +21,12 @@ const id = offerId(offer);
 const monthly = offerPricing[id].monthlyFrom;
 const titleId = `offer-${offer.id}-title`;
 const track = `${trackLocation}_${offer.id}`;
+// Modo tienda: precio claro y compra directa por WhatsApp (plan de entrada).
+const store = storeLabels[id];
+const buyUrl = buildWhatsAppUrl({
+  intent: 'comprar',
+  topic: `${d.name} (plan Essential, ${store.from ? 'desde ' : ''}${formatFrom(id)})`,
+});
 ---
 
 <article class="offer-card" aria-labelledby={titleId}>
@@ -45,13 +52,30 @@ const track = `${trackLocation}_${offer.id}`;
     <p class="benefit">{d.short}</p>
 
     <p class="price">
-      <span class="from">Desde</span>
+      {store.from && <span class="from">Desde</span>}
       <strong>{formatFrom(id)}</strong>
-      {monthly && <span class="extra">+ servicio mensual desde {formatPen(monthly)}</span>}
+      <span class="extra">{store.note}</span>
+      {monthly && (
+        <span class="extra extra-line">Soporte mensual opcional desde {formatPen(monthly)}</span>
+      )}
     </p>
 
     <div class="actions">
-      <Button href={offerQuotePath(offer.id)} track="cta_quote_click" trackLocation={track}>
+      <Button
+        href={buyUrl}
+        variant="whatsapp"
+        track="cta_whatsapp_click"
+        trackLocation={`${track}_comprar`}
+      >
+        Pedir por WhatsApp <span class="visually-hidden">{d.name}</span>
+        <span aria-hidden="true">↗</span>
+      </Button>
+      <Button
+        href={offerQuotePath(offer.id)}
+        variant="secondary"
+        track="cta_quote_click"
+        trackLocation={track}
+      >
         Cotizar <span class="visually-hidden">{d.name}</span>
       </Button>
       {d.demo &&
@@ -197,7 +221,7 @@ const track = `${trackLocation}_${offer.id}`;
     font-size: var(--text-sm);
   }
 
-  .extra {
+  .extra-line {
     flex-basis: 100%;
     font-size: var(--text-xs);
   }

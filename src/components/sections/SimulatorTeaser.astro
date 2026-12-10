@@ -11,7 +11,7 @@ const { index = '04' } = Astro.props;
 const visual = serviceVisuals['paginas-web']!;
 ---
 
-<section class="section-shell section-pad teaser" aria-labelledby="teaser-title">
+<section class="section-shell section-pad teaser" id="simulador" aria-labelledby="teaser-title">
   <div class="copy">
     <SectionLabel index={index}>SIMULADOR GRATIS</SectionLabel>
     <h2 id="teaser-title" class="display-h2">
@@ -54,6 +54,7 @@ const visual = serviceVisuals['paginas-web']!;
     display: grid;
     align-items: center;
     gap: 40px;
+    scroll-margin-top: var(--header-height);
   }
 
   .copy > p {

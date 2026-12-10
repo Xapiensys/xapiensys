@@ -15,7 +15,15 @@ Aplicar `docs/COMMERCIAL_UPDATE_2.0.md` como la instrucción más reciente sobre
 
 ## Tarea activa
 
-**Estado (2026-12-10):** Claude Code implementando el «Brief aprobado» en la rama `codex/commercial-update-2-0-2026-12-10` (desde `origin/main`). ChatGPT/Codex: no editar `src/` hasta que este estado cambie a «lista para revisión».
+**Estado (2026-12-10, tarde): lista para revisión.** Jefferson pidió convertir la web en una tienda de cierre rápido hasta el 10-ene-2027. Claude Code lo implementó en la rama `codex/commercial-update-2-0-2026-12-10`, con revisión previa de Codex (copy, clave VIP y prompt de Tommy). El detalle está en `docs/ROADMAP.md` §F9. Esta tarea **sustituye la exclusión «No cambiar apps»** del brief anterior, por orden de Jefferson.
+
+- Archivos nuevos: `src/lib/promo.ts`, `src/lib/comboData.ts`, `src/lib/vipLinks.ts`, `src/lib/server/vip.ts`, `src/pages/api/vip.ts`, `src/components/sections/ComboOffer.astro`, `src/components/ui/VipModal.astro`.
+- Archivos tocados: Hero, OfferCard, ProductCard, ProductShowcase, ProductsCatalog, PromoBar, SimulatorTeaser (`id="simulador"`), `index.astro`, `[oferta].astro`, `productos/[slug].astro`, `chatPrompt.ts`, `catalogPricing.ts` (`storeLabels`), `whatsapp.ts`, `content.config.ts` (`price`), las 3 apps, FAQ `piloto-pagado.md`, `global.css`, `astro.config.mjs` y `.env.example` (`VIP_ACCESS_KEY`).
+- Decisión: Jefferson pidió validar la clave VIP en el cliente con Base64. Como el repo es público, la clave se valida en el servidor contra `VIP_ACCESS_KEY` y no está escrita en ningún archivo. Es un bloqueo de presentación, no un DRM.
+- Decisión: el «por separado» del combo se calcula (S/ 714); Jefferson había escrito S/ 685, que omitía Prompta.
+- Verificado: `npm run check` (0 errores), `npm run build` OK, sin enlaces de descarga en el HTML generado, flujo VIP probado en local con una clave de prueba, vistas en 360, 768 y 1440 px.
+- Pendiente (Jefferson): crear `VIP_ACCESS_KEY` en Vercel, definir el tamaño del paquete inicial de conversaciones y la duración del acceso VIP, decidir si se mantiene el soporte mensual opcional de X-Sales (S/ 69) y redesplegar el 11-ene-2027. Pendiente técnico: Lighthouse móvil en el preview.
+- `docs/ESTRATEGIA.md` aún dice «Proponer anticipo del 50 %»; no se tocó (decisión de Jefferson).
 
 **Estado anterior:** auditoría completada y registrada; no hay cambios de producto. Falta priorizar la implementación.
 

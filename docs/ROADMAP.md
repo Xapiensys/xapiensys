@@ -190,6 +190,19 @@ Dirección en `docs/ESTRATEGIA.md`: el sitio vende primero un catálogo cerrado 
 - [x] Catálogo final (2026-12-10): **3 soluciones principales** (X-Sales AI, X-Quote, X-Studio) + **3 apps como plus** (Casero, Dharma, Prompta, esta última traída de `main`); Web Express sigue como servicio base. **X-Quote reemplaza a Koti**: Koti sale del catálogo (`koti.md` borrado, recuperable desde git), `/productos/koti` redirige a `/x-quote` (301 en `vercel.json`) y X-Quote ya no la muestra como demo. Se mantienen `/koti` (PWA), `/koti/latest.json`, el `.exe` y `/api/koti-apk` para quien ya la instaló. La sección de apps de la portada cuenta las apps publicadas («tres apps listas para usar»).
 - [ ] Versión en inglés de las páginas de oferta (estructura bilingüe pendiente).
 
+## F9 — Tienda de cierre rápido: Combo Navidad (2026-12-10 → 2027-01-10)
+
+- [x] Combo de Navidad, configurado en `src/lib/promo.ts` (`isComboActive`): hero «Asistente con IA en WhatsApp + web por S/ 300 pago único», S/ 0 de adelanto, CTA a WhatsApp con mensaje prellenado y al simulador (`#simulador`). Sección `ComboOffer.astro` con los 3 pilares y el desglose. El «por separado» (S/ 714) se calcula sumando los precios de lista del sitio, nunca a mano. La franja superior anuncia el combo.
+- [x] Modo tienda: las 4 ofertas muestran su precio («S/199 + consumo según uso», «S/249 pago único», «S/149 pago único», «desde S/79 por pieza») y un botón «Pedir por WhatsApp» (`storeLabels` en `catalogPricing.ts`).
+- [x] Apps con precio (`price` en `src/content/productos`): Casero S/ 49, Dharma S/ 39, Prompta S/ 29. Cada tarjeta tiene «Comprar acceso» por WhatsApp y «Tengo clave de acceso / Soy cliente».
+- [x] Los enlaces de descarga y apertura salieron del HTML estático. El modal VIP (`VipModal.astro` + `src/lib/vipLinks.ts`) envía la clave a `POST /api/vip`, que la compara con `VIP_ACCESS_KEY` en el servidor (Zod, mismo origen, 5 intentos cada 15 min por IP) y devuelve los enlaces de X-Quote (hoy Koti), Casero, Dharma y Prompta. El navegador guarda solo los enlaces y la hora (30 días), nunca la clave. «Cerrar sesión VIP» vuelve a bloquear.
+- [x] «Cómo trabajamos» con muestra en vivo (S/ 0 adelanto) y entrega con pago único; se quitó el «anticipo del 50 %» de la FAQ y de las páginas de oferta. Tommy prioriza el combo y cierra hacia WhatsApp o el simulador.
+- [x] Revisión de Codex (copy, diseño VIP, prompt de Tommy) incorporada; probado en local: clave errónea, clave válida, persistencia al recargar y cierre de sesión; vista en 360, 768 y 1440 px.
+- [ ] 🧑 Crear `VIP_ACCESS_KEY` en Vercel (Production y Preview) antes de publicar.
+- [ ] 🧑 Definir cuántas conversaciones trae el paquete inicial y cuánto dura el acceso VIP (`TODO(xapiensys)` en `promo.ts`).
+- [ ] 🧑 Redesplegar el 11 de enero de 2027 para retirar la oferta (el sitio es estático).
+- [ ] Lighthouse móvil de la portada en el preview de Vercel.
+
 ---
 
 ## Prompt de arranque por fase (para pegar en Claude Code)

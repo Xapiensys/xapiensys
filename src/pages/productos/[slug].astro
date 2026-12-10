@@ -7,6 +7,7 @@ import FinalCTA from '@/components/sections/FinalCTA.astro';
 import SectionLabel from '@/components/ui/SectionLabel.astro';
 import ProductCard from '@/components/ui/ProductCard.astro';
 import Button from '@/components/ui/Button.astro';
+import VipModal from '@/components/ui/VipModal.astro';
 import { ogPath } from '@/lib/ogPages';
 import {
   getProducts,
@@ -34,7 +35,6 @@ const os = [
     d.platforms.map((pl) => ({ windows: 'Windows', android: 'Android', web: 'Web' })[pl.id]),
   ),
 ];
-const firstPlatform = d.platforms[0];
 ---
 
 <BaseLayout
@@ -71,7 +71,7 @@ const firstPlatform = d.platforms[0];
         track="product_click"
         trackLocation={`${entry.id}_hero`}
       >
-        {firstPlatform?.kind === 'download' ? 'Descargar' : 'Empezar a usarla'}
+        {d.price ? `Comprar o acceder · S/ ${d.price}` : 'Cómo acceder'}
       </Button>
       <Button
         href="/productos"
@@ -113,6 +113,7 @@ const firstPlatform = d.platforms[0];
   )}
 
   <FinalCTA index={others.length > 0 ? '03' : '02'} waIntent="producto" waTopic={d.name} />
+  <VipModal />
 </BaseLayout>
 
 <style>

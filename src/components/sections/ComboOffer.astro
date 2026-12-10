@@ -1,0 +1,299 @@
+---
+/**
+ * Qué incluye el Combo de Navidad (justo debajo del hero). Datos en src/lib/promo.ts; el desglose
+ * suma los precios de lista publicados en el sitio, así el «por separado» es verificable.
+ * Sin combo vigente no se renderiza.
+ */
+import SectionLabel from '../ui/SectionLabel.astro';
+import OfferIcon from '../ui/OfferIcon.astro';
+import Button from '../ui/Button.astro';
+import { combo, formatSoles, isComboActive } from '@/lib/promo';
+import { getComboData } from '@/lib/comboData';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
+
+interface Props {
+  index: string;
+}
+const { index } = Astro.props;
+
+const active = isComboActive();
+const data = active ? await getComboData() : null;
+const wa = buildWhatsAppUrl({ intent: 'combo' });
+
+const pillars = [
+  {
+    icon: 'chat',
+    tag: 'X-Sales AI',
+    title: 'Asistente comercial con IA en WhatsApp',
+    text: 'Atiende consultas, muestra precios y catálogo y toma pedidos 24/7, entrenado con los datos de tu negocio. Usa la API oficial de WhatsApp de Meta: la vía autorizada, sin bots piratas que ponen en riesgo tu número. Incluye un paquete inicial de conversaciones; después recargas el consumo a precio de costo, sin pagarle mensualidad a ninguna agencia.',
+  },
+  {
+    icon: 'web',
+    tag: 'Web Express',
+    title: 'Tu página web oficial',
+    text: 'Diseño moderno, rápido y adaptado a celulares, conectado a WhatsApp y Google Maps. Incluye dominio propio por 1 año y todos los accesos quedan a tu nombre.',
+  },
+  {
+    icon: 'quote',
+    tag: 'Bono regalo',
+    title: 'Acceso VIP a 4 apps de Xapiensys',
+    text: 'Te llevas sin costo extra el acceso desbloqueado a X-Quote (cotizaciones en PDF), Casero (gestión de alquileres), Dharma (agenda y finanzas) y Prompta (mejorador de prompts).',
+  },
+] as const;
+---
+
+{active && data && (
+  <section class="section-shell section-pad combo" id="combo" aria-labelledby="combo-title">
+    <div class="section-heading">
+      <div>
+        <SectionLabel index={index}>
+          COMBO NAVIDAD · HASTA EL {combo.endLabel.toUpperCase()}
+        </SectionLabel>
+        <h2 id="combo-title">
+          Todo lo que incluye
+          <br />
+          <span class="accent-cyan">tu combo de {formatSoles(combo.price)}.</span>
+        </h2>
+      </div>
+      <p class="section-intro">
+        Tres piezas que trabajan juntas: la web atrae, el asistente responde al instante y las apps
+        ordenan tu día a día. Pago único, sin adelanto.
+      </p>
+    </div>
+
+    <ol class="pillars">
+      {pillars.map((p, i) => (
+        <li class:list={['pillar', { bonus: i === 2 }]}>
+          <p class="pillar-tag mono">
+            <OfferIcon name={p.icon} size={18} />
+            {String(i + 1).padStart(2, '0')} · {p.tag}
+          </p>
+          <h3>{p.title}</h3>
+          <p class="pillar-text">{p.text}</p>
+        </li>
+      ))}
+    </ol>
+
+    <div class="close">
+      <div class="breakdown">
+        <h3 class="mono">PRECIO POR SEPARADO</h3>
+        <ul>
+          {data.lines.map((l) => (
+            <li>
+              <span>{l.name}</span>
+              <span>{formatSoles(l.amount)}</span>
+            </li>
+          ))}
+        </ul>
+        <p class="sum">
+          <span>Por separado</span>
+          <s>{formatSoles(data.total)}</s>
+        </p>
+        <p class="sum now">
+          <span>Combo, pago único</span>
+          <strong>{formatSoles(combo.price)}</strong>
+        </p>
+        <p class="note">
+          Precios de lista de este sitio (planes de entrada). El consumo de IA y de WhatsApp se
+          recarga aparte, a precio de costo, y lo apruebas antes de activarlo.
+        </p>
+      </div>
+      <div class="cta">
+        <p class="guarantee">
+          <span aria-hidden="true">🛡️</span>
+          <span>
+            <strong>S/ 0 de adelanto.</strong> Primero ves tu sistema funcionando con tu marca;
+            recién cuando estés conforme, pagas.
+          </span>
+        </p>
+        <Button
+          href={wa}
+          variant="whatsapp"
+          track="cta_whatsapp_click"
+          trackLocation="combo_seccion"
+        >
+          Pedir mi muestra gratis por WhatsApp <span aria-hidden="true">↗</span>
+        </Button>
+        <Button
+          href="#simulador"
+          variant="secondary"
+          track="simulator_cta"
+          trackLocation="combo_seccion"
+        >
+          Probar Simulador Web Gratis
+        </Button>
+        <p class="deadline mono">Válido hasta el {combo.endLabel} de 2027.</p>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .combo {
+    scroll-margin-top: var(--header-height);
+  }
+
+  .pillars {
+    display: grid;
+    gap: var(--space-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pillar {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-6);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: linear-gradient(180deg, var(--color-surface-raised), var(--color-surface));
+  }
+
+  .pillar.bonus {
+    border-color: var(--color-violet-a25);
+    background: linear-gradient(180deg, var(--color-violet-a12), var(--color-surface));
+  }
+
+  .pillar-tag {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-4);
+    color: var(--color-cyan);
+    text-transform: uppercase;
+  }
+
+  .bonus .pillar-tag {
+    color: var(--color-violet-pale);
+  }
+
+  .pillar h3 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-h3);
+    line-height: 1.2;
+  }
+
+  .pillar-text {
+    margin: 0;
+    color: var(--color-text-dim);
+    font-size: var(--text-sm);
+    line-height: 1.7;
+  }
+
+  .close {
+    display: grid;
+    gap: var(--space-5);
+    margin-top: var(--space-8);
+  }
+
+  .breakdown,
+  .cta {
+    padding: var(--space-6);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+  }
+
+  .breakdown h3 {
+    margin: 0 0 var(--space-4);
+    color: var(--color-muted);
+    font-size: var(--text-mono);
+    letter-spacing: 0.12em;
+  }
+
+  .breakdown ul {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-4);
+    padding: 0 0 var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    list-style: none;
+  }
+
+  .breakdown li,
+  .sum {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    color: var(--color-text-soft);
+    font-size: var(--text-sm);
+  }
+
+  .sum {
+    margin: 0 0 var(--space-2);
+  }
+
+  .sum s {
+    color: var(--color-text-dim);
+    text-decoration-color: var(--color-violet-soft);
+    text-decoration-thickness: 2px;
+  }
+
+  .sum.now {
+    align-items: baseline;
+    color: var(--color-text);
+  }
+
+  .sum.now strong {
+    color: var(--color-cyan-bright);
+    font-family: var(--font-heading);
+    font-size: var(--text-h3);
+    font-weight: 500;
+  }
+
+  .note {
+    margin: var(--space-3) 0 0;
+    color: var(--color-muted);
+    font-size: var(--text-xs);
+    line-height: 1.6;
+  }
+
+  .cta {
+    display: grid;
+    align-content: center;
+    gap: var(--space-3);
+    border-color: var(--color-whatsapp-a42);
+  }
+
+  .guarantee {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    margin: 0 0 var(--space-2);
+    color: var(--color-text-soft);
+    font-size: var(--text-sm);
+    line-height: 1.6;
+  }
+
+  .guarantee strong {
+    color: var(--color-whatsapp);
+  }
+
+  .cta :global(.button-whatsapp) {
+    border-color: var(--color-whatsapp);
+    color: var(--color-on-whatsapp);
+    background: var(--color-whatsapp);
+  }
+
+  .cta :global(.button-whatsapp:hover),
+  .cta :global(.button-whatsapp:focus-visible) {
+    background: var(--color-whatsapp-strong);
+  }
+
+  .deadline {
+    margin: var(--space-2) 0 0;
+    color: var(--color-muted);
+    text-align: center;
+  }
+
+  @media (min-width: 900px) {
+    .pillars {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .close {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    }
+  }
+</style>

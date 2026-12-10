@@ -79,6 +79,8 @@ export default defineConfig({
         int: true,
         default: 2000000,
       }),
+      /** Clave de acceso VIP a las apps (modal «Tengo clave»). Sin ella, el desbloqueo queda apagado. */
+      VIP_ACCESS_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       /** Contraseña del panel /admin (larga y única). Sin ella el panel queda desactivado. */
       ADMIN_PASSWORD: envField.string({ context: 'server', access: 'secret', optional: true }),
       IP_HASH_SALT: envField.string({ context: 'server', access: 'secret', optional: true }),
