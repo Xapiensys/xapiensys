@@ -13,8 +13,10 @@ import androide from '@/assets/marca/evolucion/etapa-4-androide.webp';
  * Hero "evolution.run()": el primate evoluciona con el tiempo hasta un androide, frente a un
  * planeta 3D que se arrastra con el mouse. Las imágenes son retratos generados para la marca
  * (no stock). Solo la primera etapa se pide al cargar; las demás, en segundo plano.
+ * La primera etapa es el LCP en móvil: sin decoding="async" para que se pinte en el mismo
+ * cuadro que el texto. `sizes` sigue el ancho real de .evo (alto × 1600/1536) en cada tramo.
  */
-const sizes = '(max-width: 900px) 150vw, 108vh';
+const sizes = '(max-width: 599px) min(136vw, 61vh), (max-width: 900px) min(100vw, 59vh), 108vh';
 const widths = [640, 960, 1280, 1600];
 const stages = await Promise.all(
   [
@@ -58,7 +60,6 @@ const offers = await getOffers();
           width="1600"
           height="1536"
           fetchpriority="high"
-          decoding="async"
         />
       ) : (
         <img
@@ -336,14 +337,26 @@ const offers = await getOffers();
     animation: evo-leave 1.5s ease both;
   }
 
+  /* La línea de luz se mueve con transform (no con left): así el barrido no cuenta como
+     desplazamiento de diseño (CLS). La capa ocupa toda la figura; la línea es su ::before. */
   .evo-scan {
     position: absolute;
     z-index: 3;
     top: 4%;
     bottom: 0;
     left: 0;
-    width: 2px;
+    width: 100%;
     opacity: 0;
+    pointer-events: none;
+  }
+
+  .evo-scan::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 2px;
+    content: '';
     background: linear-gradient(
       180deg,
       transparent,
@@ -385,8 +398,8 @@ const offers = await getOffers();
 
   @keyframes evo-scan {
     from {
-      left: 0%;
       opacity: 0;
+      transform: translateX(0);
     }
     12% {
       opacity: 1;
@@ -395,8 +408,8 @@ const offers = await getOffers();
       opacity: 1;
     }
     to {
-      left: 72%;
       opacity: 0;
+      transform: translateX(72%);
     }
   }
 
