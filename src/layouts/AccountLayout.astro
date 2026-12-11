@@ -1,0 +1,56 @@
+---
+/**
+ * Layout de las cuentas de clientes (/ingresar y /cuenta): cabecera mínima y sin distracciones.
+ * Sin ClientRouter (la CSP de estas páginas de servidor es propia: ver integrations/csp-union.mjs),
+ * sin Tommy ni radio, y sin GA4 a propósito: la URL puede llevar un enlace de contraseña.
+ */
+import '@/styles/tokens.css';
+import '@/styles/global.css';
+import '@/components/account/account.css';
+import Logo from '@/components/layout/Logo.astro';
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es-PE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta
+      name="description"
+      content="Ingresa a tu cuenta de Xapiensys para ver tus compras, tus apps y tus solicitudes."
+    />
+    <meta name="theme-color" content="#0a0a0f" />
+    <link
+      rel="preload"
+      href="/fonts/space-grotesk-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <title>{title} | Xapiensys</title>
+  </head>
+  <body>
+    <a class="skip" href="#contenido">
+      Saltar al contenido
+    </a>
+    <header class="account-bar">
+      <Logo label="Xapiensys, inicio" />
+      <nav aria-label="Cuenta">
+        <a href="/">Volver al sitio</a>
+        <slot name="nav" />
+      </nav>
+    </header>
+    <main id="contenido" class="account">
+      <slot />
+    </main>
+  </body>
+</html>

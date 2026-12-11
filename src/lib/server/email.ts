@@ -21,7 +21,7 @@ export interface LeadEmail {
   utm?: Record<string, string | undefined> | undefined;
 }
 
-const esc = (s: string) =>
+export const esc = (s: string) =>
   s.replace(
     /[&<>"']/g,
     (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!,

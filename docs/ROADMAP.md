@@ -204,6 +204,19 @@ Dirección en `docs/ESTRATEGIA.md`: el sitio vende primero un catálogo cerrado 
 - [ ] 🧑 Redesplegar el 11 de enero de 2027 para retirar la oferta (el sitio es estático).
 - [ ] Lighthouse móvil de la portada en el preview de Vercel.
 
+## F10 — Cuentas de clientes (2026-12-11)
+
+Guía de claves y uso diario: `docs/CUENTAS.md`.
+
+- [x] `/ingresar`: Google (Gmail), Facebook, GitHub, teléfono con código de WhatsApp y correo o teléfono con contraseña. Cada método aparece solo si tiene sus claves; sin `AUTH_SECRET` el sitio sigue igual.
+- [x] `/cuenta`: compras con su avance, apps compradas, solicitudes, datos, métodos de ingreso, cierre de sesiones y eliminación de la cuenta.
+- [x] `/admin/clientes`: registrar ventas (también desde un lead) y cambiar su estado. Se vinculan al cliente por correo o teléfono verificado.
+- [x] «Ingresar» / «Mi cuenta» en la cabecera, política de privacidad actualizada y migración `0005_cuentas` (solo agrega tablas y una columna).
+- [x] Probado en local contra Postgres de prueba: 70 controles automáticos del flujo, build de producción con y sin claves, vistas en 360, 768 y 1440 px, foco con teclado y Lighthouse móvil de `/ingresar` 100 en Performance (94 en una de cuatro corridas), Accessibility y Best Practices (SEO baja a propósito: `noindex`).
+- [ ] 🧑 Crear `AUTH_SECRET` y las claves de Google, Facebook, GitHub y la plantilla de WhatsApp en Vercel.
+- [ ] 🧑 Revisar el nuevo texto de `/privacidad` (sigue siendo borrador legal).
+- [ ] Probar cada método con sus claves reales en producción (el regreso desde Google, Facebook y GitHub no se puede probar sin ellas).
+
 ---
 
 ## Prompt de arranque por fase (para pegar en Claude Code)

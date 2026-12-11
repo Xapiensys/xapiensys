@@ -23,6 +23,7 @@ export type AnalyticsEvent =
   | 'demo_view'
   | 'demo_interaction'
   | 'service_click'
+  | 'account_click'
   | 'product_download_click'
   | 'product_click';
 

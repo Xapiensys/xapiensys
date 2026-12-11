@@ -34,7 +34,8 @@ export default defineConfig({
   integrations: [
     preact(),
     sitemap({
-      filter: (page) => !/^\/(api|gracias|og|admin)(\/|$)/.test(new URL(page).pathname),
+      filter: (page) =>
+        !/^\/(api|gracias|og|admin|ingresar|cuenta)(\/|$)/.test(new URL(page).pathname),
       lastmod: new Date(),
     }),
     // Debe ir al final: unifica la CSP de todas las páginas tras compilar.
@@ -83,6 +84,37 @@ export default defineConfig({
       VIP_ACCESS_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       /** Contraseña del panel /admin (larga y única). Sin ella el panel queda desactivado. */
       ADMIN_PASSWORD: envField.string({ context: 'server', access: 'secret', optional: true }),
+      /**
+       * Cuentas de clientes (/ingresar y /cuenta). AUTH_SECRET (32+ caracteres) firma las sesiones;
+       * sin ella las cuentas quedan apagadas. Cada red social aparece solo si tiene sus dos claves.
+       * Guía: docs/CUENTAS.md.
+       */
+      AUTH_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
+      GOOGLE_CLIENT_ID: envField.string({ context: 'server', access: 'secret', optional: true }),
+      GOOGLE_CLIENT_SECRET: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      FACEBOOK_CLIENT_ID: envField.string({ context: 'server', access: 'secret', optional: true }),
+      FACEBOOK_CLIENT_SECRET: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      GITHUB_CLIENT_ID: envField.string({ context: 'server', access: 'secret', optional: true }),
+      GITHUB_CLIENT_SECRET: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      /** Plantilla de autenticación aprobada por Meta: activa el ingreso con teléfono. */
+      WHATSAPP_OTP_TEMPLATE: envField.string({
+        context: 'server',
+        access: 'secret',
+        optional: true,
+      }),
+      WHATSAPP_OTP_LANG: envField.string({ context: 'server', access: 'secret', default: 'es' }),
       IP_HASH_SALT: envField.string({ context: 'server', access: 'secret', optional: true }),
       /** /admin/guiones: JSON del panel de guiones (repo videos-agencia). Token solo si el repo es privado. */
       GUIONES_DATA_URL: envField.string({ context: 'server', access: 'secret', optional: true }),

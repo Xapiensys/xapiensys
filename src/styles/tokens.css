@@ -28,6 +28,13 @@
   --color-whatsapp-a42: rgb(37 211 102 / 0.42);
   --glow-whatsapp: 0 0 34px rgb(37 211 102 / 0.38);
 
+  /* Marcas de los botones de ingreso (/ingresar): colores oficiales de cada logo. */
+  --brand-google-blue: #4285f4;
+  --brand-google-green: #34a853;
+  --brand-google-yellow: #fbbc05;
+  --brand-google-red: #ea4335;
+  --brand-facebook: #1877f2;
+
   /* Simulador: paletas de ejemplo para las webs de clientes (no son de la marca). */
   --sim-ejecutivo-bg: #0b0e17;
   --sim-ejecutivo-surface: #151a28;

@@ -7,6 +7,7 @@ import {
   type QuoteResult,
 } from '@/lib/quote';
 import { calculateQuote } from '@/lib/pricing';
+import { customerIdOf } from '@/lib/server/auth';
 import { createLead } from '@/lib/server/leads';
 import { getDb, schema } from '@/lib/server/db';
 import { rateLimit } from '@/lib/server/rateLimit';
@@ -52,6 +53,7 @@ export const POST: APIRoute = async ({ request }) => {
       utm: input.utm,
       userAgent: summarizeUserAgent(request.headers.get('user-agent')),
       country: request.headers.get('x-vercel-ip-country'),
+      customerId: await customerIdOf(request),
     }));
   } catch (error) {
     log('api/quote', error);

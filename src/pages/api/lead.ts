@@ -9,6 +9,7 @@ import {
   budgetOptions,
   type LeadRequest,
 } from '@/lib/quote';
+import { customerIdOf } from '@/lib/server/auth';
 import { createLead, attachLeadToChat } from '@/lib/server/leads';
 import { rateLimit } from '@/lib/server/rateLimit';
 import { verifyTurnstile } from '@/lib/server/turnstile';
@@ -120,6 +121,7 @@ const handle = async ({ request }: Parameters<APIRoute>[0], isForm: boolean): Pr
       utm: input.utm,
       userAgent: summarizeUserAgent(request.headers.get('user-agent')),
       country: request.headers.get('x-vercel-ip-country'),
+      customerId: await customerIdOf(request),
     });
     if (input.chatSessionId && id) await attachLeadToChat(input.chatSessionId, id);
     return json({ ok: true, leadCode: code });

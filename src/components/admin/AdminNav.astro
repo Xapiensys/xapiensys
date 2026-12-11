@@ -1,7 +1,7 @@
 ---
 /** Barra del panel del equipo (/admin, solo Jefferson): marca, saludo con la fecha de Lima y secciones. */
 interface Props {
-  current: 'agenda' | 'guiones' | 'leads' | 'estadisticas';
+  current: 'agenda' | 'guiones' | 'leads' | 'clientes' | 'estadisticas';
 }
 const { current } = Astro.props;
 const items = [
@@ -22,6 +22,12 @@ const items = [
     href: '/admin',
     label: 'Leads',
     icon: 'M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM21 19v-1a4 4 0 0 0-3-3.9M15 4.1a3 3 0 0 1 0 5.8',
+  },
+  {
+    id: 'clientes',
+    href: '/admin/clientes',
+    label: 'Clientes',
+    icon: 'M6 8V7a6 6 0 0 1 12 0v1M4 8h16l-1 12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1L4 8Zm5 5a3 3 0 0 0 6 0',
   },
   {
     id: 'estadisticas',
@@ -108,6 +114,9 @@ const fecha = ahora.toLocaleDateString('es-PE', {
     min-width: 0;
     align-items: center;
     gap: 12px;
+  }
+  .brand > div {
+    min-width: 0;
   }
   .mark {
     display: grid;

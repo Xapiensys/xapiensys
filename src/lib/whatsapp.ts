@@ -19,7 +19,9 @@ export type WhatsAppIntent =
   | 'oferta'
   | 'combo'
   | 'comprar'
-  | 'comprar_app';
+  | 'comprar_app'
+  | 'mi_compra'
+  | 'mi_cuenta';
 
 const baseMessages: Record<WhatsAppIntent, string> = {
   general: 'Hola Xapiensys, quiero conversar sobre una solución digital.',
@@ -42,6 +44,8 @@ const baseMessages: Record<WhatsAppIntent, string> = {
     'Hola Xapiensys, quiero aprovechar el Combo Navideño de S/ 300 pago único (S/ 0 adelanto) y ver una muestra para mi negocio.',
   comprar: 'Hola Xapiensys, quiero contratar',
   comprar_app: 'Hola Xapiensys, quiero comprar acceso a la app',
+  mi_compra: 'Hola Xapiensys, les escribo por mi compra',
+  mi_cuenta: 'Hola Xapiensys, necesito ayuda con mi cuenta de la web.',
 };
 
 /** Mensaje de WhatsApp preconfigurado por servicio (clave = id de la colección `servicios`). */

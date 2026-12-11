@@ -1,0 +1,701 @@
+---
+/**
+ * Ingreso y registro de clientes. Muestra solo los métodos configurados (authMethods en
+ * lib/server/auth.ts). Lógica en components/account/loginClient.ts.
+ */
+import AccountLayout from '@/layouts/AccountLayout.astro';
+import ProviderIcon from '@/components/account/ProviderIcon.astro';
+import { accountsEnabled, authMethods, getCustomer, setAccountHint } from '@/lib/server/auth';
+import { log } from '@/lib/server/http';
+import { authError, providerNames, socialProviders } from '@/lib/account';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
+
+export const prerender = false;
+
+Astro.response.headers.set('cache-control', 'no-store');
+Astro.response.headers.set('x-robots-tag', 'noindex');
+
+const reset = Boolean(Astro.url.searchParams.get('clave'));
+const error = Astro.url.searchParams.get('error');
+let signedIn = false;
+try {
+  signedIn = Boolean(await getCustomer(Astro.request));
+  setAccountHint(Astro.cookies, signedIn);
+} catch (e) {
+  log('ingresar', e);
+}
+if (signedIn && !reset) return Astro.redirect('/cuenta');
+
+const methods = authMethods();
+const socials = socialProviders.filter((p) => methods[p]);
+const own = methods.email || methods.phone;
+const ready = accountsEnabled() && (own || socials.length > 0);
+const idLabel =
+  methods.email && methods.phone ? 'Correo o teléfono' : methods.email ? 'Correo' : 'Teléfono';
+const idAuto = methods.email ? 'username' : 'tel';
+const wa = buildWhatsAppUrl({ intent: 'mi_cuenta' });
+const benefits = [
+  ['Tus compras', 'Qué contrataste, cuánto pagaste y en qué va.'],
+  ['Tus apps', 'Ábrelas o descárgalas cuando quieras.'],
+  ['Tus solicitudes', 'Cada cotización con su código, sin repetir datos.'],
+];
+---
+
+<AccountLayout title="Ingresar">
+  <div class="login">
+    <section class="pitch" aria-labelledby="pitch-title">
+      <svg class="orbit" viewBox="0 0 480 480" aria-hidden="true">
+        <g class="rings">
+          <circle cx="240" cy="240" r="92"></circle>
+          <circle cx="240" cy="240" r="156"></circle>
+          <circle cx="240" cy="240" r="222"></circle>
+        </g>
+        <g class="spin a">
+          <circle class="dot cyan" cx="332" cy="240" r="5"></circle>
+        </g>
+        <g class="spin b">
+          <circle class="dot violet" cx="240" cy="84" r="6"></circle>
+          <circle class="dot" cx="240" cy="396" r="3"></circle>
+        </g>
+        <g class="spin c">
+          <circle class="dot" cx="18" cy="240" r="4"></circle>
+          <circle class="dot cyan" cx="397" cy="83" r="3"></circle>
+        </g>
+      </svg>
+      <h1 id="pitch-title">
+        Todo lo tuyo en Xapiensys, <em>en un solo lugar.</em>
+      </h1>
+      <ul>
+        {benefits.map(([title, text]) => (
+          <li>
+            <strong>{title}</strong>
+            <span>{text}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section
+      class="card"
+      data-login
+      data-view={reset ? 'nueva' : 'entrar'}
+      data-email={String(methods.email)}
+      data-phone={String(methods.phone)}
+      aria-label="Acceso a tu cuenta"
+    >
+      {!ready ? (
+        <div class="stack">
+          <h2>Las cuentas aún no están disponibles</h2>
+          <p class="lede">Mientras tanto, te ayudamos con tus compras y accesos por WhatsApp.</p>
+          <a class="af-btn primary" href={wa} target="_blank" rel="noopener noreferrer">
+            Escribir por WhatsApp
+          </a>
+        </div>
+      ) : (
+        <>
+          <noscript>
+            <p class="af-status">Activa JavaScript en tu navegador para ingresar a tu cuenta.</p>
+          </noscript>
+
+          <div class="tabs" data-show="entrar crear" hidden={reset}>
+            <button type="button" data-go="entrar" aria-pressed="true">
+              Ingresar
+            </button>
+            <button type="button" data-go="crear" aria-pressed="false">
+              Crear cuenta
+            </button>
+          </div>
+
+          <p
+            class="af-status"
+            data-status
+            data-kind={error ? 'error' : 'info'}
+            role="status"
+            aria-live="polite"
+            set:text={error ? authError(error) : ''}
+          />
+
+          {(socials.length > 0 || methods.phone) && (
+            <div class="quick" data-show="entrar crear" hidden={reset}>
+              {socials.map((p) => (
+                <button type="button" class:list={['af-btn', p]} data-social={p}>
+                  <ProviderIcon name={p} />
+                  {p === 'google' ? (
+                    <span>
+                      Continuar con Google <small>(Gmail)</small>
+                    </span>
+                  ) : (
+                    <span>{providerNames[p]}</span>
+                  )}
+                </button>
+              ))}
+              {methods.phone && (
+                <button type="button" class="af-btn" data-go="telefono">
+                  <ProviderIcon name="phone" />
+                  <span>Teléfono</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          {own && (socials.length > 0 || methods.phone) && (
+            <p class="or" data-show="entrar crear" hidden={reset}>
+              <span>o con tu contraseña</span>
+            </p>
+          )}
+
+          {own && (
+            <>
+              <form data-form="entrar" data-show="entrar" hidden={reset} novalidate>
+                <div class="af-field">
+                  <label for="in-id">{idLabel}</label>
+                  <input
+                    class="af-input"
+                    id="in-id"
+                    name="id"
+                    type="text"
+                    autocomplete={idAuto}
+                    autocapitalize="none"
+                    spellcheck="false"
+                    maxlength="160"
+                    required
+                  />
+                </div>
+                <div class="af-field">
+                  <div class="row">
+                    <label for="in-pass">Contraseña</label>
+                    <button type="button" class="af-link dim" data-go="recuperar">
+                      ¿La olvidaste?
+                    </button>
+                  </div>
+                  <div class="af-pass">
+                    <input
+                      class="af-input"
+                      id="in-pass"
+                      name="password"
+                      type="password"
+                      autocomplete="current-password"
+                      maxlength="128"
+                      required
+                    />
+                    <button type="button" data-reveal-pass aria-label="Mostrar contraseña">
+                      Mostrar
+                    </button>
+                  </div>
+                </div>
+                <button class="af-btn primary" type="submit">
+                  Ingresar
+                </button>
+              </form>
+
+              <form data-form="crear" data-show="crear" hidden novalidate>
+                <div class="af-field">
+                  <label for="up-name">Nombre</label>
+                  <input
+                    class="af-input"
+                    id="up-name"
+                    name="name"
+                    autocomplete="name"
+                    maxlength="80"
+                    required
+                  />
+                </div>
+                <div class="af-field">
+                  <label for="up-id">{idLabel}</label>
+                  <input
+                    class="af-input"
+                    id="up-id"
+                    name="id"
+                    type="text"
+                    autocomplete={idAuto}
+                    autocapitalize="none"
+                    spellcheck="false"
+                    maxlength="160"
+                    aria-describedby={methods.phone ? 'up-id-help' : undefined}
+                    required
+                  />
+                  {methods.phone && (
+                    <small id="up-id-help">
+                      Si usas tu teléfono, te llega un código por WhatsApp. Fuera de Perú, incluye
+                      el código de tu país (+52…).
+                    </small>
+                  )}
+                </div>
+                <div class="af-field">
+                  <label for="up-pass">Contraseña</label>
+                  <div class="af-pass">
+                    <input
+                      class="af-input"
+                      id="up-pass"
+                      name="password"
+                      type="password"
+                      autocomplete="new-password"
+                      maxlength="128"
+                      aria-describedby="up-pass-help"
+                      required
+                    />
+                    <button type="button" data-reveal-pass aria-label="Mostrar contraseña">
+                      Mostrar
+                    </button>
+                  </div>
+                  <small id="up-pass-help">
+                    Mínimo 8 caracteres. Usa una distinta a la de tu correo.
+                  </small>
+                </div>
+                <label class="af-check">
+                  <input type="checkbox" name="consent" required />
+                  <span>
+                    Acepto el uso de mis datos según la{' '}
+                    <a class="af-link" href="/privacidad" target="_blank">
+                      política de privacidad
+                    </a>
+                    .
+                  </span>
+                </label>
+                <div class="af-trap" aria-hidden="true">
+                  <input name="website" tabindex="-1" autocomplete="off" />
+                </div>
+                <button class="af-btn primary" type="submit">
+                  Crear mi cuenta
+                </button>
+              </form>
+
+              <form data-form="recuperar" data-show="recuperar" hidden novalidate>
+                <div>
+                  <h2>Recupera tu acceso</h2>
+                  <p class="lede">
+                    {methods.phone
+                      ? 'Te enviamos un enlace a tu correo o un código a tu WhatsApp.'
+                      : 'Te enviamos un enlace a tu correo para crear otra contraseña.'}
+                  </p>
+                </div>
+                <div class="af-field">
+                  <label for="re-id">{idLabel}</label>
+                  <input
+                    class="af-input"
+                    id="re-id"
+                    name="id"
+                    type="text"
+                    autocomplete={idAuto}
+                    autocapitalize="none"
+                    spellcheck="false"
+                    maxlength="160"
+                    required
+                  />
+                </div>
+                <div class="af-trap" aria-hidden="true">
+                  <input name="website" tabindex="-1" autocomplete="off" />
+                </div>
+                <button class="af-btn primary" type="submit">
+                  Enviar
+                </button>
+              </form>
+
+              <form data-form="nueva" data-show="nueva" hidden={!reset} novalidate>
+                <div>
+                  <h2>Crea tu nueva contraseña</h2>
+                  <p class="lede">
+                    Al guardarla cerraremos las sesiones abiertas en otros equipos.
+                  </p>
+                </div>
+                <div class="af-field">
+                  <label for="nw-pass">Nueva contraseña</label>
+                  <div class="af-pass">
+                    <input
+                      class="af-input"
+                      id="nw-pass"
+                      name="password"
+                      type="password"
+                      autocomplete="new-password"
+                      maxlength="128"
+                      aria-describedby="nw-pass-help"
+                      required
+                    />
+                    <button type="button" data-reveal-pass aria-label="Mostrar contraseña">
+                      Mostrar
+                    </button>
+                  </div>
+                  <small id="nw-pass-help">Mínimo 8 caracteres.</small>
+                </div>
+                <button class="af-btn primary" type="submit">
+                  Guardar contraseña
+                </button>
+              </form>
+            </>
+          )}
+
+          {methods.phone && (
+            <>
+              <form data-form="telefono" data-show="telefono" hidden novalidate>
+                <div>
+                  <h2>Continúa con tu teléfono</h2>
+                  <p class="lede">
+                    Te enviamos un código de 6 dígitos por WhatsApp. Si no tienes cuenta, la
+                    creamos.
+                  </p>
+                </div>
+                <div class="af-field">
+                  <label for="ph-id">Número de WhatsApp</label>
+                  <input
+                    class="af-input"
+                    id="ph-id"
+                    name="id"
+                    type="tel"
+                    autocomplete="tel"
+                    placeholder="999 999 999"
+                    maxlength="24"
+                    aria-describedby="ph-help"
+                    required
+                  />
+                  <small id="ph-help">Fuera de Perú, incluye el código de tu país (+52…).</small>
+                </div>
+                <div class="af-trap" aria-hidden="true">
+                  <input name="website" tabindex="-1" autocomplete="off" />
+                </div>
+                <button class="af-btn primary" type="submit">
+                  Enviarme el código
+                </button>
+              </form>
+
+              <form data-form="codigo" data-show="codigo" hidden novalidate>
+                <div>
+                  <h2>Escribe tu código</h2>
+                  <p class="lede">
+                    Lo enviamos por WhatsApp al <strong data-target />. Vence en 5 minutos.
+                  </p>
+                </div>
+                <div class="af-field">
+                  <label for="otp">Código de 6 dígitos</label>
+                  <input
+                    class="af-input otp"
+                    id="otp"
+                    name="code"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    maxlength="6"
+                    required
+                  />
+                </div>
+                <div class="af-field" data-reset-only hidden>
+                  <label for="otp-pass">Nueva contraseña</label>
+                  <div class="af-pass">
+                    <input
+                      class="af-input"
+                      id="otp-pass"
+                      name="password"
+                      type="password"
+                      autocomplete="new-password"
+                      maxlength="128"
+                    />
+                    <button type="button" data-reveal-pass aria-label="Mostrar contraseña">
+                      Mostrar
+                    </button>
+                  </div>
+                </div>
+                <button class="af-btn primary" type="submit">
+                  Continuar
+                </button>
+                <button type="button" class="af-link dim center" data-resend>
+                  Enviar otro código
+                </button>
+              </form>
+            </>
+          )}
+
+          <div class="stack" data-show="aviso" hidden>
+            <h2 data-sent-title tabindex="-1">
+              Revisa tu correo
+            </h2>
+            <p class="lede" data-sent-text />
+            <button type="button" class="af-btn" data-resend-mail hidden>
+              Enviar el enlace otra vez
+            </button>
+          </div>
+
+          <div data-captcha />
+
+          <p class="foot" data-show="recuperar telefono codigo aviso nueva" hidden={!reset}>
+            <button type="button" class="af-link dim" data-go="entrar">
+              ← Volver a ingresar
+            </button>
+          </p>
+          <p class="foot" data-show="entrar crear" hidden={reset}>
+            {socials.length > 0 &&
+              'Con una red social, tu contraseña se escribe en su página oficial: nosotros nunca la vemos. '}
+            ¿Problemas para entrar?{' '}
+            <a class="af-link" href={wa} target="_blank" rel="noopener noreferrer">
+              Escríbenos
+            </a>
+            .
+          </p>
+        </>
+      )}
+    </section>
+  </div>
+</AccountLayout>
+
+<script>
+  import { bootLogin } from '@/components/account/loginClient';
+  bootLogin();
+</script>
+
+<style>
+  .login {
+    display: grid;
+    align-items: center;
+    gap: var(--space-6);
+    justify-items: center;
+    padding-block: var(--space-4) var(--space-16);
+  }
+
+  .pitch {
+    position: relative;
+    width: 100%;
+    max-width: 460px;
+    isolation: isolate;
+  }
+
+  .pitch h1 {
+    max-width: 12em;
+    margin: 0;
+    font-size: clamp(1.8rem, 5.4vw, 3.5rem);
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  .pitch h1 em {
+    display: block;
+  }
+
+  .pitch ul,
+  .orbit {
+    display: none;
+  }
+
+  .card {
+    display: grid;
+    width: 100%;
+    max-width: 460px;
+    gap: var(--space-5);
+    padding: clamp(20px, 4vw, 32px);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 18px;
+    background: var(--color-surface);
+  }
+
+  .card h2 {
+    margin-bottom: 8px;
+    font-size: 1.55rem;
+    line-height: 1.2;
+  }
+
+  .card h2:focus {
+    outline: none;
+  }
+
+  .lede {
+    margin: 0;
+    color: var(--color-text-dim);
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .lede strong {
+    color: var(--color-text);
+    font-weight: 500;
+  }
+
+  form,
+  .stack {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .stack h2 {
+    margin: 0;
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 4px;
+    border-radius: 12px;
+    background: var(--color-bg);
+  }
+
+  .tabs button {
+    min-height: 44px;
+    border: 0;
+    border-radius: 9px;
+    color: var(--color-text-dim);
+    background: transparent;
+    font-size: 14.5px;
+    font-weight: 600;
+    transition:
+      background 0.2s ease,
+      color 0.2s ease;
+  }
+
+  .tabs button:hover {
+    color: var(--color-text);
+  }
+
+  .tabs button[aria-pressed='true'] {
+    color: var(--color-text);
+    background: var(--color-surface-strong);
+  }
+
+  .quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .quick .af-btn {
+    flex: 1 1 112px;
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+
+  .quick .google {
+    flex-basis: 100%;
+    font-size: 15px;
+  }
+
+  .quick small {
+    color: var(--color-text-dim);
+    font-size: 13px;
+    font-weight: 400;
+  }
+
+  .or {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0;
+    color: var(--color-text-dim);
+    font-size: 13px;
+  }
+
+  .or::before,
+  .or::after {
+    height: 1px;
+    flex: 1;
+    background: var(--color-border-strong);
+    content: '';
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .center {
+    min-height: 32px;
+    justify-self: center;
+  }
+
+  .otp {
+    padding-left: calc(15px + 0.42em);
+    font-family: var(--font-mono);
+    font-size: 24px;
+    letter-spacing: 0.42em;
+    text-align: center;
+  }
+
+  .foot {
+    margin: 0;
+    color: var(--color-text-dim);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  @media (min-width: 960px) {
+    .login {
+      grid-template-columns: minmax(0, 1fr) 460px;
+      align-items: start;
+      gap: var(--space-16);
+      padding-block: clamp(16px, 7vh, 80px) var(--space-10);
+    }
+
+    /* Arriba y fijo: la tarjeta cambia de alto entre vistas y nada salta. */
+    .pitch {
+      max-width: none;
+      padding-block: 72px 40px;
+    }
+
+    .pitch ul {
+      display: block;
+      max-width: 380px;
+      margin: var(--space-10) 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .pitch li {
+      display: grid;
+      gap: 2px;
+      padding-block: 15px;
+      border-top: 1px solid var(--color-border-strong);
+    }
+
+    .pitch li strong {
+      font-weight: 500;
+    }
+
+    .pitch li span {
+      color: var(--color-text-dim);
+      font-size: 14.5px;
+    }
+
+    .orbit {
+      position: absolute;
+      z-index: -1;
+      top: 50%;
+      right: -40px;
+      display: block;
+      width: 540px;
+      transform: translateY(-50%);
+      mask-image: linear-gradient(270deg, black 30%, transparent 85%);
+    }
+
+    .rings circle {
+      fill: none;
+      stroke: var(--color-border-strong);
+    }
+
+    .dot {
+      fill: var(--color-text-soft);
+    }
+
+    .dot.cyan {
+      fill: var(--color-cyan);
+    }
+
+    .dot.violet {
+      fill: var(--color-violet-soft);
+    }
+
+    .spin {
+      transform-origin: 240px 240px;
+      animation: spin 40s linear infinite;
+    }
+
+    .spin.b {
+      animation-duration: 64s;
+      animation-direction: reverse;
+    }
+
+    .spin.c {
+      animation-duration: 96s;
+    }
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+</style>

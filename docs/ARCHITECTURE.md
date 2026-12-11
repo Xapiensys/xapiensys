@@ -246,6 +246,9 @@ WCAG 2.2 AA: contraste del cian sobre fondo oscuro verificado para texto pequeñ
 | POST | `/api/quote` | respuestas del cotizador + datos de contacto + `turnstileToken` | `{ leadCode, range: {min,max}, maintenance: {min,max}, includes[] }` | Turnstile, 10/h por IP |
 | POST | `/api/chat` | `sessionId, message (≤ 500 car.)` | stream SSE de texto + eventos `{type:"lead_form"}` / `{type:"limit"}` | Límites del §7.3 |
 | GET | `/api/health` | — | `{ ok, db, llm }` | — |
+| * | `/api/auth/*` | Better Auth (ingreso, registro, OAuth, códigos, sesión) | JSON de Better Auth | Hook `guard` en `lib/server/auth.ts`: límites por IP y destino, honeypot, Turnstile, mismo origen |
+| POST | `/api/cuenta/perfil` · `/api/cuenta/clave` | `name, company?, contactPhone?, consent?` · `password` | `{ ok }` | Sesión de cliente, mismo origen, límite por usuario |
+| POST | `/api/admin/purchase` | Formulario de venta | Redirige a `/admin/clientes` | Sesión del panel, mismo origen |
 
 Respuestas de error uniformes: `{ ok: false, error: "codigo_legible" }`, sin trazas.
 
@@ -294,6 +297,10 @@ chat_sessions    id (uuid), created_at, ip_hash, message_count, lead_id → lead
 chat_messages    id, session_id → chat_sessions, role, content, tokens_in, tokens_out, created_at
 rate_limits      key (ip_hash:endpoint), window_start, count
 usage_monthly    month (YYYY-MM), tokens_in, tokens_out, cost_estimate
+customers        id, name, email, email_verified, phone_number, phone_number_verified, company,
+                 contact_phone, consent_at (+ customer_sessions, _accounts, _verifications: Better Auth)
+purchases        id, code (XC-#####), customer_id → customers (nullable), buyer_name, email, phone,
+                 lead_id, items (text[]), amount, status, access_until, note (visible para el cliente)
 ```
 
 - IP guardada siempre como hash con sal (`IP_HASH_SALT`), nunca en claro.
@@ -315,6 +322,7 @@ CHAT_MONTHLY_TOKEN_CAP=
 IP_HASH_SALT=
 PUBLIC_GA4_ID=
 PUBLIC_SITE_URL=https://xapiensys.com
+AUTH_SECRET=                 # cuentas de clientes: ver docs/CUENTAS.md (Google, Facebook, GitHub, WhatsApp)
 ```
 
 ---
@@ -392,4 +400,5 @@ Sugerencia comercial (fuera del código): ofrecer a los 2–3 primeros clientes 
 | CSS | Incrustado en cada página (`inlineStylesheets: 'always'`) | Hojas externas | Eliminó 12 peticiones que bloqueaban el render; LCP móvil del home bajó de 2.3 s a 1.7 s |
 | CSP | `security.csp` de Astro (meta con hashes) + cabeceras en `vercel.json` | `unsafe-inline` | Ningún `style=""` ni script en línea sin hash |
 | Envío sin JS | `/api/lead` acepta `application/x-www-form-urlencoded` y redirige a `/gracias` | Solo JSON | El formulario de `/contacto` funciona sin JavaScript |
+| Cuentas de clientes (2026-12-11) | Better Auth autogestionado (`lib/server/auth.ts`) sobre la misma Postgres, sesión en BD | Neon Auth administrado, Clerk | Neon Auth no ofrece Facebook ni registro con teléfono; un servicio externo cobra por usuario y guarda los datos fuera. `/ingresar` y `/cuenta` son SSR con `AccountLayout`, sin ClientRouter: los enlaces hacia ellas llevan `data-astro-reload` |
 | URLs | `trailingSlash: 'never'` (el adaptador de Vercel redirige `/ruta/` → `/ruta` con 308) | Barra final | Coincide con los canonicals sin barra |
