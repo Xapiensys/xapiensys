@@ -33,6 +33,12 @@ const ready = accountsEnabled() && (own || socials.length > 0);
 const idLabel =
   methods.email && methods.phone ? 'Correo o teléfono' : methods.email ? 'Correo' : 'Teléfono';
 const idAuto = methods.email ? 'username' : 'tel';
+const idHint =
+  methods.email && methods.phone
+    ? 'tu@correo.com o 987 654 321'
+    : methods.email
+      ? 'tu@correo.com'
+      : '987 654 321';
 const wa = buildWhatsAppUrl({ intent: 'mi_cuenta' });
 const benefits = [
   ['Tus compras', 'Qué contrataste, cuánto pagaste y en qué va.'],
@@ -65,6 +71,7 @@ const benefits = [
       <h1 id="pitch-title">
         Todo lo tuyo en Xapiensys, <em>en un solo lugar.</em>
       </h1>
+      <p class="pitch-lede">Revisa tus compras, abre tus apps y sigue tus cotizaciones.</p>
       <ul>
         {benefits.map(([title, text]) => (
           <li>
@@ -154,6 +161,7 @@ const benefits = [
                     id="in-id"
                     name="id"
                     type="text"
+                    placeholder={idHint}
                     autocomplete={idAuto}
                     autocapitalize="none"
                     spellcheck="false"
@@ -207,6 +215,7 @@ const benefits = [
                     id="up-id"
                     name="id"
                     type="text"
+                    placeholder={idHint}
                     autocomplete={idAuto}
                     autocapitalize="none"
                     spellcheck="false"
@@ -276,6 +285,7 @@ const benefits = [
                     id="re-id"
                     name="id"
                     type="text"
+                    placeholder={idHint}
                     autocomplete={idAuto}
                     autocapitalize="none"
                     spellcheck="false"
@@ -472,6 +482,14 @@ const benefits = [
     display: none;
   }
 
+  .pitch-lede {
+    max-width: 30em;
+    margin: 12px 0 0;
+    color: var(--color-text-dim);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
   .card {
     display: grid;
     width: 100%;
@@ -624,6 +642,10 @@ const benefits = [
     .pitch {
       max-width: none;
       padding-block: 72px 40px;
+    }
+
+    .pitch-lede {
+      display: none;
     }
 
     .pitch ul {
