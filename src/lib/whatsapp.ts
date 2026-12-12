@@ -41,7 +41,8 @@ const baseMessages: Record<WhatsAppIntent, string> = {
   producto: 'Hola Xapiensys, me interesa su app',
   oferta: 'Hola Xapiensys, quiero cotizar',
   combo:
-    'Hola Xapiensys, quiero aprovechar el Combo Navideño de S/ 300 pago único (S/ 0 adelanto) y ver una muestra para mi negocio.',
+    // Mismo monto que `combo.price` (lib/promo.ts); aquí va escrito para no sumar peso al cliente.
+    'Hola Xapiensys, quiero aprovechar el Combo Navideño de S/ 299 pago único (S/ 0 adelanto) y ver una muestra para mi negocio.',
   comprar: 'Hola Xapiensys, quiero contratar',
   comprar_app: 'Hola Xapiensys, quiero comprar acceso a la app',
   mi_compra: 'Hola Xapiensys, les escribo por mi compra',
