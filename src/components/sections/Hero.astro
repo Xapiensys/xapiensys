@@ -723,15 +723,126 @@ const offers = await getOffers();
     }
   }
 
-  /* Escritorio angosto / tablet horizontal */
-  @media (max-width: 1180px) and (min-width: 901px) {
+  /* --- Escritorio: una sola columna en flujo a la derecha -------------------------------
+     Texto, botones y soluciones van uno debajo del otro (nunca se pisan) y la columna se
+     centra en el alto disponible. Si la pantalla es baja, el hero crece en vez de encimarse.
+     Los tamaños dependen también del alto (svh) para que en laptops no se vea apretado. */
+  @media (min-width: 901px) {
+    .hero-evo {
+      display: grid;
+      height: auto;
+      min-height: max(100svh, 620px);
+      /* La figura mide lo que el alto: en pantallas anchas y bajas el texto se le acerca. */
+      grid-template-columns: clamp(38%, 100svh, 47%) minmax(0, 1fr);
+      align-content: center;
+      padding: calc(var(--header-height) + clamp(12px, 3svh, 40px))
+        max(var(--page-gutter), calc((100vw - 1500px) / 2)) clamp(36px, 7svh, 84px) 0;
+      container-type: inline-size;
+    }
+
+    .hero-copy,
+    .capabilities {
+      position: relative;
+      top: auto;
+      right: auto;
+      bottom: auto;
+      left: auto;
+      grid-column: 2;
+    }
+
     .hero-copy {
-      left: 45%;
-      width: 50%;
+      width: auto;
+      max-width: 760px;
+    }
+
+    /* Velo suave detrás del texto: se lee igual sobre el planeta, la figura o la línea de luz. */
+    .hero-copy::before {
+      position: absolute;
+      z-index: -1;
+      inset: -14% -12% -14% -16%;
+      background: radial-gradient(
+        closest-side,
+        color-mix(in srgb, var(--color-bg) 70%, transparent),
+        color-mix(in srgb, var(--color-bg) 35%, transparent) 60%,
+        transparent
+      );
+      content: '';
+      pointer-events: none;
+    }
+
+    /* La figura no invade la columna del texto en pantallas más angostas que altas. */
+    .evo {
+      height: min(100%, 66vw);
+    }
+
+    .terminal {
+      margin-bottom: clamp(16px, 3svh, 36px);
+    }
+
+    h1 {
+      margin-bottom: clamp(16px, 3svh, 32px);
+      font-size: clamp(38px, min(3.3vw, 7.4svh), 66px);
+    }
+
+    .lede {
+      max-width: 34em;
+      margin-bottom: clamp(22px, 4.2svh, 44px);
+      font-size: clamp(16px, min(1.15vw, 2.4svh), 20px);
+    }
+
+    .hero-actions {
+      gap: 16px;
+    }
+
+    .hero-actions :global(.button) {
+      min-height: clamp(48px, 6svh, 56px);
     }
 
     .capabilities {
-      left: 30%;
+      max-width: 760px;
+      margin-top: clamp(28px, 6svh, 64px);
+      padding-top: clamp(16px, 2.6svh, 26px);
+      border-top: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent);
+    }
+
+    .capabilities a {
+      min-height: 0;
+      align-items: flex-start;
+      justify-content: flex-start;
+      gap: 10px;
+      padding: 2px 16px;
+      text-align: left;
+    }
+
+    .capabilities a:first-child {
+      padding-left: 0;
+    }
+
+    .capabilities :global(.offer-icon) {
+      width: 24px;
+      height: 24px;
+      color: var(--color-cyan);
+    }
+  }
+
+  /* Escritorio angosto / tablet horizontal: la figura cede espacio al texto. */
+  @media (max-width: 1180px) and (min-width: 901px) {
+    .hero-evo {
+      grid-template-columns: 42% minmax(0, 1fr);
+    }
+
+    .evo {
+      height: min(100%, 58vw);
+    }
+
+    .capabilities {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      row-gap: 18px;
+    }
+
+    .capabilities a:nth-child(odd) {
+      padding-left: 0;
+      border-left: 0;
     }
   }
 
