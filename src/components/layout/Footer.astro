@@ -170,15 +170,28 @@ const year = new Date().getFullYear();
 
   ul {
     display: grid;
-    gap: 2px;
+    gap: 4px;
     padding: 0;
     margin: 0;
     list-style: none;
   }
 
-  ul a,
-  .footer-socials a,
-  a:hover {
+  /* Enlaces sobrios; el cian queda para el foco y el paso del mouse. */
+  ul a {
+    display: inline-flex;
+    min-height: 28px;
+    align-items: center;
+    color: var(--color-text-soft);
+    font-size: 14px;
+    transition: color 0.18s ease;
+  }
+
+  .footer-socials a {
+    color: var(--color-text-dim);
+  }
+
+  a:hover,
+  a:focus-visible {
     color: var(--color-cyan);
   }
 

@@ -326,6 +326,55 @@ const buyUrl = buildWhatsAppUrl({
     color: var(--color-cyan);
   }
 
+  /* Las tarjetas del catálogo comparten filas (subgrid): título, texto, precio y botones
+     quedan a la misma altura en las cuatro, aunque una tenga más texto que otra. */
+  @supports (grid-template-rows: subgrid) {
+    .offer-card {
+      display: grid;
+      grid-row: span 6;
+      grid-template-rows: subgrid;
+      row-gap: 0;
+    }
+
+    .body {
+      display: contents;
+    }
+
+    .body > * {
+      margin-inline: clamp(18px, 2vw, 24px);
+    }
+
+    .kind {
+      margin-top: clamp(18px, 2vw, 24px);
+    }
+
+    h3,
+    .benefit,
+    .actions {
+      margin-top: var(--space-3);
+    }
+
+    .price {
+      align-self: start;
+      margin-top: var(--space-4);
+      margin-bottom: 0;
+    }
+
+    .actions {
+      align-self: start;
+      margin-bottom: clamp(18px, 2vw, 24px);
+      padding-top: var(--space-3);
+    }
+  }
+
+  /* En cuatro columnas la tarjeta es angosta: botones a todo el ancho y enlaces debajo. */
+  @media (min-width: 1100px) {
+    .actions :global(.button) {
+      flex: 1 1 100%;
+      justify-content: center;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .offer-card:hover {
       transform: translateY(-3px);

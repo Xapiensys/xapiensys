@@ -221,6 +221,15 @@ Guía de claves y uso diario: `docs/CUENTAS.md`.
 
 ---
 
+## Ajustes de portada en PC (2026-12-12)
+
+- [x] Hero: texto, botones y las 4 soluciones van en una sola columna en flujo; ya no se enciman en pantallas bajas o anchas (probado en 1024×700, 1280×720, 1366×650, 1440×900, 1841×640 y 1920×1080). Tipografía según ancho y alto, velo suave detrás del texto y figura que no invade la columna.
+- [x] Catálogo: las 4 tarjetas comparten filas (subgrid); título, texto, precio y botones quedan a la misma altura.
+- [x] Pie de página: enlaces en gris claro con cian al pasar el mouse.
+- [ ] Lighthouse móvil y de escritorio en producción tras publicar.
+
+---
+
 ## Prompt de arranque por fase (para pegar en Claude Code)
 
 ```
