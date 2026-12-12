@@ -6,9 +6,9 @@ El equipo registra las ventas en `/admin/clientes`.
 Cada método aparece **solo si tiene sus claves**. Sin `AUTH_SECRET` o sin `DATABASE_URL`, las
 cuentas quedan apagadas, el enlace «Ingresar» no existe y el sitio sigue igual.
 
-| Método | Variables en Vercel | Estado al 2026-12-11 |
+| Método | Variables en Vercel | Estado al 2026-12-12 |
 | --- | --- | --- |
-| Correo + contraseña | `AUTH_SECRET` (+ `DATABASE_URL`, `RESEND_API_KEY`, `EMAIL_FROM`) | Solo falta `AUTH_SECRET` |
+| Correo + contraseña | `AUTH_SECRET` (+ `DATABASE_URL`, `RESEND_API_KEY`, `EMAIL_FROM`) | Activo en producción |
 | Google / Gmail | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Por crear |
 | Facebook | `FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET` | Por crear |
 | GitHub | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | Por crear |

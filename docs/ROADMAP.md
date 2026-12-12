@@ -213,7 +213,8 @@ Guía de claves y uso diario: `docs/CUENTAS.md`.
 - [x] `/admin/clientes`: registrar ventas (también desde un lead) y cambiar su estado. Se vinculan al cliente por correo o teléfono verificado.
 - [x] «Ingresar» / «Mi cuenta» en la cabecera, política de privacidad actualizada y migración `0005_cuentas` (solo agrega tablas y una columna).
 - [x] Probado en local contra Postgres de prueba: 70 controles automáticos del flujo, build de producción con y sin claves, vistas en 360, 768 y 1440 px, foco con teclado y Lighthouse móvil de `/ingresar` 100 en Performance (94 en una de cuatro corridas), Accessibility y Best Practices (SEO baja a propósito: `noindex`).
-- [ ] 🧑 Crear `AUTH_SECRET` y las claves de Google, Facebook, GitHub y la plantilla de WhatsApp en Vercel.
+- [x] `AUTH_SECRET` creado en Vercel (Production, sensible) y producción redesplegada el 2026-12-12: correo + contraseña activo en `/ingresar`.
+- [ ] 🧑 Crear las claves de Google, Facebook, GitHub y la plantilla de WhatsApp en Vercel.
 - [ ] 🧑 Revisar el nuevo texto de `/privacidad` (sigue siendo borrador legal).
 - [ ] Probar cada método con sus claves reales en producción (el regreso desde Google, Facebook y GitHub no se puede probar sin ellas).
 
