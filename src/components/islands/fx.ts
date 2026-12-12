@@ -85,9 +85,15 @@ export function bootFx(signal: AbortSignal): void {
     },
     { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
   );
-  targets.forEach((el) => {
-    // Lo que ya está a la vista al cargar no se oculta (evita parpadeo y no afecta al LCP).
-    if (el.getBoundingClientRect().top < innerHeight) return;
+  // Lo que ya está a la vista al cargar no se oculta (evita parpadeo y no afecta al LCP).
+  // Primero se mide todo y después se escribe: intercalarlo fuerza un maquetado por elemento.
+  // Lo que aún no se maqueta (content-visibility, lib/lazySections.ts) está fuera de pantalla.
+  const below = [...targets].filter(
+    (el) =>
+      el.checkVisibility?.({ contentVisibilityAuto: true }) === false ||
+      el.getBoundingClientRect().top >= innerHeight,
+  );
+  below.forEach((el) => {
     const siblings = el.parentElement ? [...el.parentElement.children] : [el];
     const order = Math.max(0, siblings.indexOf(el));
     el.setAttribute('data-reveal', el.matches('figure, .visual') ? 'zoom' : '');
