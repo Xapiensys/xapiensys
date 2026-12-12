@@ -211,6 +211,10 @@ Igual estructura, centrada en dolores del sector (ej. clínicas: agenda de citas
 - Importar solo lo necesario de `three` (`BufferGeometry`, `Points`, `ShaderMaterial`, `PerspectiveCamera`, `WebGLRenderer`, `Scene`) para que el chunk quede ≤ 250 KB minificado.
 - Fade-in de 600 ms al estar listo: la aparición no puede causar CLS.
 
+**Planeta del hero de la portada** (`PlanetScene.ts`). Carga tras `load` + `requestIdleCallback`, también en móvil, y solo en dispositivos aptos (`pickQuality`); si no, queda el disco CSS. `PlanetScene.ts` solo lee tamaño y gestos; el dibujo está en `planetRenderer.ts`, que no toca el DOM y corre en `planet.worker.ts`. El worker comprueba que tiene WebGL antes de recibir el canvas (Safari 16 no lo tiene); si no, el mismo dibujo corre en el hilo principal. En reposo dibuja a ~30 fps.
+
+**Secciones bajo el hero** (`src/lib/lazySections.ts`). En una carga nueva de `/` sin ancla, el script del `<head>` pone la clase `lazy-sections` y las secciones y el pie usan `content-visibility: auto`. Después de cargar, cada una se maqueta una vez en un momento libre para que el navegador recuerde su alto real. Al recargar, volver atrás o navegar sin recarga no se aplica, para que la posición del scroll sea exacta.
+
 ### 6.3 Chat IA (`ChatDemo.tsx`)
 - UI: ventana glass con header "Asistente X", estado, burbujas, sugerencias rápidas, input, indicador "escribiendo", streaming token a token.
 - Se hidrata con `client:visible` (solo cuando entra en pantalla).

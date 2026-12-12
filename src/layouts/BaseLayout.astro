@@ -51,6 +51,12 @@ const avatar = await getImage({ src: tommyAvatar, width: 96, height: 96, format:
             root.classList.add('intro');
           }
         } catch (e) {}
+        // Portada en carga nueva desde arriba: lo que está bajo el hero se maqueta después
+        // (src/lib/lazySections.ts). Con ancla, recarga o «atrás» se maqueta todo de una vez.
+        var nav = performance.getEntriesByType('navigation')[0];
+        if (location.pathname === '/' && !location.hash && nav && nav.type === 'navigate') {
+          root.classList.add('lazy-sections');
+        }
       })();
     </script>
     <meta name="theme-color" content="#0a0a0f" />

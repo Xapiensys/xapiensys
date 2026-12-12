@@ -106,3 +106,18 @@ const salesSteps = [
   <FAQ page="home" index={n(10)} />
   <FinalCTA index={n(11)} />
 </BaseLayout>
+
+<script>
+  import { onPageLoad } from '@/lib/pageLifecycle';
+  import { prepareSections } from '@/lib/lazySections';
+
+  onPageLoad(prepareSections, { path: '/' });
+</script>
+
+<style is:global>
+  /* Lo que está bajo el hero no se maqueta al arrancar (ver src/lib/lazySections.ts). */
+  html.lazy-sections :is(main > section:not([data-evolution-scene]), .site-footer) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 1200px;
+  }
+</style>
