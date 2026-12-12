@@ -220,6 +220,13 @@ const year = new Date().getFullYear();
     gap: 0 18px;
   }
 
+  /* Área táctil mínima (24 px): en móvil los enlaces pasan a dos filas. */
+  .footer-socials a {
+    display: inline-flex;
+    min-height: 32px;
+    align-items: center;
+  }
+
   @media (min-width: 900px) {
     .footer-main {
       grid-template-columns: 1.3fr repeat(5, minmax(0, 1fr));
