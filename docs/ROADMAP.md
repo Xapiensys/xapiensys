@@ -214,6 +214,7 @@ Guía de claves y uso diario: `docs/CUENTAS.md`.
 - [x] «Ingresar» / «Mi cuenta» en la cabecera, política de privacidad actualizada y migración `0005_cuentas` (solo agrega tablas y una columna).
 - [x] Probado en local contra Postgres de prueba: 70 controles automáticos del flujo, build de producción con y sin claves, vistas en 360, 768 y 1440 px, foco con teclado y Lighthouse móvil de `/ingresar` 100 en Performance (94 en una de cuatro corridas), Accessibility y Best Practices (SEO baja a propósito: `noindex`).
 - [x] `AUTH_SECRET` creado en Vercel (Production, sensible) y producción redesplegada el 2026-12-12: correo + contraseña activo en `/ingresar`.
+- [x] Legibilidad (2026-12-12): la barra de avance de cada compra nombra sus pasos (Pedido · Pagado · En curso · Entregado) y dice qué sigue; `/ingresar` explica en celular para qué sirve la cuenta y muestra un ejemplo en el campo de correo.
 - [ ] 🧑 Crear las claves de Google, Facebook, GitHub y la plantilla de WhatsApp en Vercel.
 - [ ] 🧑 Revisar el nuevo texto de `/privacidad` (sigue siendo borrador legal).
 - [ ] Probar cada método con sus claves reales en producción (el regreso desde Google, Facebook y GitHub no se puede probar sin ellas).

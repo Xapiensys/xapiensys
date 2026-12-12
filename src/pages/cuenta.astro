@@ -79,6 +79,14 @@ const soles = (n: number) =>
   `S/ ${n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
 
 const steps = ['pendiente', 'pagado', 'en_proceso', 'entregado'] as const;
+/** Nombre corto de cada paso (cabe en 4 columnas a 360 px). */
+const stepNames = ['Pedido', 'Pagado', 'En curso', 'Entregado'];
+/** Qué sigue en cada estado, para que el cliente no tenga que preguntar. */
+const nextStep: Partial<Record<string, string>> = {
+  pendiente: 'Siguiente: confirmamos tu pago y te avisamos.',
+  pagado: 'Siguiente: empezamos a prepararlo.',
+  en_proceso: 'Siguiente: te lo entregamos y te avisamos por WhatsApp.',
+};
 const requestLabels: Record<string, string> = {
   nuevo: 'Recibida',
   contactado: 'En conversación',
@@ -186,6 +194,7 @@ const waAccount = buildWhatsAppUrl({ intent: 'mi_cuenta' });
               <ol class="purchases">
                 {overview.purchases.map((p) => {
                   const step = steps.findIndex((s) => s === p.status);
+                  const next = nextStep[p.status];
                   return (
                     <li>
                       <div class="p-head">
@@ -196,16 +205,24 @@ const waAccount = buildWhatsAppUrl({ intent: 'mi_cuenta' });
                         {p.code} · {fmtDate(p.createdAt)}
                       </p>
                       {step >= 0 && (
-                        <div class="track" aria-hidden="true">
+                        <ol class="track" aria-label="Avance de tu compra">
                           {steps.map((_, i) => (
-                            <i class:list={{ on: i <= step }} />
+                            <li
+                              class:list={{ on: i <= step, now: i === step }}
+                              aria-current={i === step ? 'step' : undefined}
+                            >
+                              <span>{stepNames[i]}</span>
+                            </li>
                           ))}
-                        </div>
+                        </ol>
                       )}
                       <div class="p-foot">
-                        <span class:list={['state', p.status]}>
-                          {purchaseStatusLabels[p.status]}
-                        </span>
+                        <div class="p-status">
+                          <span class:list={['state', p.status]}>
+                            {purchaseStatusLabels[p.status]}
+                          </span>
+                          {next && <p class="next">{next}</p>}
+                        </div>
                         <a
                           class="af-link"
                           href={buildWhatsAppUrl({ intent: 'mi_compra', topic: p.code })}
@@ -730,17 +747,49 @@ const waAccount = buildWhatsAppUrl({ intent: 'mi_cuenta' });
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 5px;
-    margin: 18px 0 8px;
+    margin: 18px 0 14px;
+    padding: 0;
+    list-style: none;
   }
 
-  .track i {
+  .track li {
+    display: grid;
+    gap: 8px;
+    color: var(--color-muted);
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .track li::before {
     height: 3px;
     border-radius: 2px;
     background: var(--color-border-cta);
+    content: '';
   }
 
   .track .on {
+    color: var(--color-text-dim);
+  }
+
+  .track .on::before {
     background: var(--color-cyan);
+  }
+
+  .track .now {
+    color: var(--color-cyan-bright);
+    font-weight: 600;
+  }
+
+  .p-status {
+    display: grid;
+    gap: 2px;
+  }
+
+  .next {
+    margin: 0;
+    color: var(--color-text-dim);
+    font-size: 14px;
+    line-height: 1.55;
   }
 
   .state {
