@@ -217,6 +217,15 @@ Guía de claves y uso diario: `docs/CUENTAS.md`.
 - [ ] 🧑 Revisar el nuevo texto de `/privacidad` (sigue siendo borrador legal).
 - [ ] Probar cada método con sus claves reales en producción (el regreso desde Google, Facebook y GitHub no se puede probar sin ellas).
 
+## F11 — Rendimiento móvil de la portada (2026-12-12)
+
+- [x] Planeta del hero en un Web Worker con `OffscreenCanvas` (`planet.worker.ts` + `planetRenderer.ts`): shaders en paralelo, textura decodificada fuera del hilo y ~30 fps en reposo. Sin soporte, se dibuja en el hilo principal.
+- [x] Lo que está bajo el hero se maqueta después de cargar (`src/lib/lazySections.ts`), y `fx.ts` mide todo antes de escribir.
+- [x] Enlaces de redes del pie con 32 px de alto (`target-size`); Lighthouse Accessibility 100.
+- [x] Lighthouse móvil del build servido en local, 5 corridas intercaladas antes y después. Chrome nuevo por corrida (medianas): Performance 91 → 99, TBT 372 → 67 ms, LCP 1.64 s en ambos. Chrome ya abierto y PC cargada (benchmarkIndex ~1,000): 81 → 85, TBT 670 → 566 ms, LCP 1.78 → 1.60 s. El trabajo del hilo principal baja a la mitad en los dos casos.
+- [x] Hero sin cambios visibles en 360, 768 y 1440 px (comparación de capturas, primera y última etapa).
+- [ ] Lighthouse móvil en el preview o en producción tras publicar.
+
 ---
 
 ## Prompt de arranque por fase (para pegar en Claude Code)

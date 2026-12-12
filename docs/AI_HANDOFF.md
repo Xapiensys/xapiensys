@@ -1,6 +1,6 @@
 # AI Handoff — Xapiensys
 
-Última actualización: 2026-12-11
+Última actualización: 2026-12-12
 
 ## Visión vigente
 
@@ -14,6 +14,8 @@ Aplicar `docs/COMMERCIAL_UPDATE_2.0.md` como la instrucción más reciente sobre
 - La consola de ChatGPT/Codex no pudo consultar Git desde este entorno; Claude Code sí verificó el estado durante la auditoría.
 
 ## Tarea activa
+
+**Estado (2026-12-12): rendimiento móvil de la portada, lista para revisión.** Claude Code movió el planeta del hero a un Web Worker y aplazó el maquetado de lo que está bajo el hero, sin cambiar el diseño. Medidas en `docs/ROADMAP.md` (F11); funcionamiento en `docs/ARCHITECTURE.md` §6.2. Al medir con Lighthouse en local, intercalar antes y después: al abrir Chrome aparece a veces un bloqueo de ~1 s (cierre de `about:blank`) que no es de la página. Pendiente: medir tras publicar.
 
 **Estado (2026-12-11): cuentas de clientes, lista para revisión.** Jefferson pidió ingreso con Facebook, Google, GitHub, teléfono y contraseña, con los datos y compras del cliente guardados en Xapiensys. Claude Code lo implementó en la rama `feat/cuentas-clientes`. Detalle, claves pendientes y decisiones en `docs/CUENTAS.md`; pendientes en `docs/ROADMAP.md` (F10). La migración `0005_cuentas` solo agrega tablas y corre en el deploy.
 
