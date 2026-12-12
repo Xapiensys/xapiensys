@@ -1,0 +1,510 @@
+---
+/**
+ * Clientes y ventas: registrar una venta cerrada (por WhatsApp o en persona) y actualizar su
+ * estado. El cliente la ve en /cuenta cuando ingresa con ese correo o teléfono verificado.
+ */
+import AdminLayout from '@/layouts/AdminLayout.astro';
+import AdminNav from '@/components/admin/AdminNav.astro';
+import { isAdmin } from '@/lib/server/adminAuth';
+import {
+  adminOverview,
+  leadForPurchase,
+  purchaseCatalog,
+  purchaseStatuses,
+  purchaseStatusLabels,
+} from '@/lib/server/purchases';
+import { accountsEnabled } from '@/lib/server/auth';
+import { log } from '@/lib/server/http';
+import { isTempEmail } from '@/lib/account';
+
+export const prerender = false;
+
+if (!isAdmin(Astro.cookies)) return Astro.redirect('/admin/login');
+Astro.response.headers.set('cache-control', 'no-store');
+Astro.response.headers.set('x-robots-tag', 'noindex');
+
+const params = Astro.url.searchParams;
+const q = params.get('q');
+const saved = params.get('guardado');
+const failed = params.get('error');
+
+const catalog = await purchaseCatalog();
+let data: Awaited<ReturnType<typeof adminOverview>> = null;
+let lead: Awaited<ReturnType<typeof leadForPurchase>> = null;
+let dbError = false;
+try {
+  data = await adminOverview(q);
+  const code = params.get('lead');
+  if (code) lead = await leadForPurchase(code.toUpperCase());
+} catch (error) {
+  log('admin.clientes', error);
+  dbError = true;
+}
+
+const label = (id: string) => catalog.find((c) => c.id === id)?.label ?? id;
+const methodNames: Record<string, string> = {
+  credential: 'Contraseña',
+  google: 'Google',
+  facebook: 'Facebook',
+  github: 'GitHub',
+};
+const fmtDate = (d: Date) =>
+  d.toLocaleDateString('es-PE', {
+    timeZone: 'America/Lima',
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+const soles = (n: number) => `S/ ${n.toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
+---
+
+<AdminLayout title="Clientes">
+  <AdminNav current="clientes" />
+  <h1>Clientes y ventas</h1>
+
+  {!accountsEnabled() && (
+    <p class="notice">
+      Las cuentas de clientes están apagadas: falta <code>AUTH_SECRET</code> o la base de datos
+      (guía en <code>docs/CUENTAS.md</code>). Puedes registrar ventas igual: se verán cuando las
+      actives.
+    </p>
+  )}
+  {dbError && (
+    <p class="notice error">No se pudo leer la base de datos. Revisa los logs en Vercel.</p>
+  )}
+  {saved && (
+    <p class="notice ok" role="status">
+      Venta guardada.
+    </p>
+  )}
+  {failed && (
+    <p class="notice error" role="alert">
+      {failed === 'datos'
+        ? 'Revisa los datos: elige al menos un artículo e incluye correo o teléfono.'
+        : 'No se pudo guardar. Inténtalo otra vez.'}
+    </p>
+  )}
+
+  <details class="new" open={Boolean(lead) || failed === 'datos'}>
+    <summary>Registrar una venta</summary>
+    <form method="post" action="/api/admin/purchase">
+      <input type="hidden" name="leadCode" value={lead?.code ?? ''} />
+      {lead && (
+        <p class="dim wide">
+          Datos tomados del lead <strong>{lead.code}</strong>.
+        </p>
+      )}
+      <label>
+        Cliente
+        <input name="buyerName" required minlength="2" maxlength="80" value={lead?.name ?? ''} />
+      </label>
+      <label>
+        Correo
+        <input name="email" type="email" maxlength="160" value={lead?.email ?? ''} />
+      </label>
+      <label>
+        Teléfono
+        <input name="phone" type="tel" maxlength="32" value={lead?.phone ?? ''} />
+      </label>
+      <fieldset class="wide">
+        <legend>Qué compró</legend>
+        {catalog.map((c) => (
+          <label class="check">
+            <input
+              type="checkbox"
+              name="items"
+              value={c.id}
+              checked={lead?.needs.includes(c.id) ?? false}
+            />
+            {c.label}
+          </label>
+        ))}
+      </fieldset>
+      <label>
+        Total en soles
+        <input name="amount" type="number" min="0" step="0.01" required />
+      </label>
+      <label>
+        Estado
+        <select name="status">
+          {purchaseStatuses.map((s) => (
+            <option value={s}>{purchaseStatusLabels[s]}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Acceso a las apps hasta
+        <input name="accessUntil" type="date" />
+      </label>
+      <label class="wide">
+        Nota para el cliente (la verá en su cuenta)
+        <textarea name="note" rows="2" maxlength="500" />
+      </label>
+      <p class="dim wide">
+        El cliente verá la venta cuando ingrese con ese mismo correo o teléfono, ya verificado. Las
+        apps se habilitan desde «Pago confirmado». Sin fecha, el acceso no vence.
+      </p>
+      <button class="btn" type="submit">
+        Registrar venta
+      </button>
+    </form>
+  </details>
+
+  {data && (
+    <>
+      <form class="search" method="get" action="/admin/clientes" role="search">
+        <input
+          name="q"
+          type="search"
+          aria-label="Buscar ventas y clientes"
+          placeholder="Código, nombre, correo, teléfono o empresa"
+          maxlength="80"
+          value={q ?? ''}
+        />
+        <button class="btn ghost" type="submit">
+          Buscar
+        </button>
+        {q && (
+          <a class="btn ghost" href="/admin/clientes">
+            Limpiar
+          </a>
+        )}
+      </form>
+
+      <h2>Ventas</h2>
+      {data.sales.length === 0 && (
+        <p class="notice">{q ? 'Ninguna venta coincide.' : 'Aún no hay ventas registradas.'}</p>
+      )}
+      <ol class="list">
+        {data.sales.map((s) => (
+          <li id={`venta-${s.id}`}>
+            <details open={saved === String(s.id)}>
+              <summary>
+                <span class="code">{s.code}</span>
+                <span class="who">
+                  <strong>{s.buyerName}</strong> <span>{s.items.map(label).join(' + ')}</span>
+                </span>
+                <span class="meta">
+                  <b>{soles(s.amount)}</b>
+                  <span class:list={['tag', s.status]}>{purchaseStatusLabels[s.status]}</span>
+                  <span>{s.customerId ? 'Vinculada' : 'Sin cuenta aún'}</span>
+                  <time datetime={s.createdAt.toISOString()}>{fmtDate(s.createdAt)}</time>
+                </span>
+              </summary>
+              <form method="post" action="/api/admin/purchase">
+                <input type="hidden" name="id" value={s.id} />
+                <p class="dim wide">
+                  {s.customerId
+                    ? `En la cuenta de ${s.customerName ?? 'un cliente'}${
+                        s.customerEmail && !isTempEmail(s.customerEmail)
+                          ? ` (${s.customerEmail})`
+                          : ''
+                      }.`
+                    : 'Se vinculará sola cuando el cliente ingrese con este correo o teléfono verificado.'}
+                </p>
+                <label>
+                  Correo
+                  <input name="email" type="email" maxlength="160" value={s.email ?? ''} />
+                </label>
+                <label>
+                  Teléfono
+                  <input name="phone" type="tel" maxlength="32" value={s.phone ?? ''} />
+                </label>
+                <label>
+                  Estado
+                  <select name="status">
+                    {purchaseStatuses.map((st) => (
+                      <option value={st} selected={st === s.status}>
+                        {purchaseStatusLabels[st]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Acceso a las apps hasta
+                  <input name="accessUntil" type="date" value={s.accessUntil ?? ''} />
+                </label>
+                <label class="wide">
+                  Nota para el cliente
+                  <textarea name="note" rows="2" maxlength="500">{s.note ?? ''}</textarea>
+                </label>
+                <button class="btn" type="submit">
+                  Guardar
+                </button>
+              </form>
+            </details>
+          </li>
+        ))}
+      </ol>
+
+      <h2>
+        Cuentas de clientes <span>{data.totalCustomers}</span>
+      </h2>
+      {data.customers.length === 0 ? (
+        <p class="notice">{q ? 'Ninguna cuenta coincide.' : 'Aún no hay cuentas creadas.'}</p>
+      ) : (
+        <ul class="list people">
+          {data.customers.map((c) => (
+            <li>
+              <span class="who">
+                <strong>{c.name}</strong> {c.company && <span>{c.company}</span>}
+              </span>
+              <span>
+                {!isTempEmail(c.email) && (
+                  <>
+                    {c.email}
+                    {!c.emailVerified && ' (sin verificar)'}
+                  </>
+                )}
+                {c.phoneNumber && <> {c.phoneNumber}</>}
+                {c.contactPhone && c.contactPhone !== c.phoneNumber && (
+                  <> Contacto: {c.contactPhone}</>
+                )}
+              </span>
+              <span class="dim">
+                {[...c.methods.map((m) => methodNames[m] ?? m), c.phoneNumber && 'Teléfono']
+                  .filter(Boolean)
+                  .join(', ')}
+              </span>
+              <time class="dim" datetime={c.createdAt.toISOString()}>
+                {fmtDate(c.createdAt)}
+              </time>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )}
+</AdminLayout>
+
+<style>
+  h1 {
+    margin: 0 0 var(--space-6);
+    font-size: 2.2rem;
+  }
+
+  h2 {
+    margin: var(--space-10) 0 var(--space-4);
+    font-size: 1.3rem;
+  }
+
+  h2 span {
+    color: var(--color-text-dim);
+    font-weight: 400;
+  }
+
+  .dim {
+    margin: 0;
+    color: var(--color-text-dim);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .notice {
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-soft);
+    background: var(--color-surface);
+  }
+
+  .notice.ok {
+    border-color: var(--color-cyan-a42);
+  }
+
+  .notice.error {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+  }
+
+  .btn {
+    display: inline-flex;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    justify-self: start;
+    padding: 0 16px;
+    border: 1px solid var(--color-cyan);
+    border-radius: var(--radius-sm);
+    color: var(--color-on-cyan);
+    background: var(--color-cyan);
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+
+  .btn.ghost {
+    border-color: var(--color-border-cta);
+    color: var(--color-text);
+    background: transparent;
+  }
+
+  .new,
+  .list > li {
+    border: 1px solid var(--color-border-strong);
+    border-radius: 12px;
+    background: var(--color-surface);
+  }
+
+  summary {
+    cursor: pointer;
+  }
+
+  .new > summary {
+    padding: 16px;
+    font-weight: 600;
+  }
+
+  details form {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+    gap: var(--space-4);
+    padding: 4px 16px 18px;
+  }
+
+  .wide {
+    grid-column: 1 / -1;
+  }
+
+  form label:not(.check) {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    color: var(--color-text-dim);
+    font-size: 13px;
+  }
+
+  input:not([type='checkbox']),
+  select,
+  textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    background: var(--color-bg);
+    color-scheme: dark;
+    font-size: 15px;
+  }
+
+  fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  legend {
+    padding: 0;
+    color: var(--color-text-dim);
+    font-size: 13px;
+  }
+
+  .check {
+    display: inline-flex;
+    min-height: 40px;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .check input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--color-cyan);
+  }
+
+  .search {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-6);
+  }
+
+  .search input {
+    flex: 1 1 260px;
+    width: auto;
+  }
+
+  .list {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .list summary {
+    display: grid;
+    gap: 4px 16px;
+    align-items: center;
+    padding: 14px 16px;
+    list-style: none;
+  }
+
+  .list summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .code {
+    color: var(--color-cyan);
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+
+  .who span {
+    color: var(--color-text-dim);
+    font-size: 14px;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    color: var(--color-text-dim);
+    font-size: 13px;
+  }
+
+  .meta b {
+    color: var(--color-text);
+  }
+
+  .tag {
+    padding: 2px 9px;
+    border: 1px solid var(--color-border-cta);
+    border-radius: var(--radius-full);
+    color: var(--color-text-soft);
+  }
+
+  .tag.pendiente {
+    border-color: var(--color-violet-soft);
+    color: var(--color-violet-pale);
+  }
+
+  .tag.entregado {
+    border-color: var(--color-cyan-a42);
+    color: var(--color-cyan);
+  }
+
+  .people li {
+    display: grid;
+    gap: 4px 20px;
+    align-items: center;
+    padding: 12px 16px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 900px) {
+    .list summary {
+      grid-template-columns: 84px minmax(0, 1fr) auto;
+    }
+
+    .people li {
+      grid-template-columns: 1.1fr 1.5fr 1fr auto;
+    }
+  }
+</style>

@@ -9,7 +9,7 @@ import PageHero from '@/components/sections/PageHero.astro';
 import { pageVisuals } from '@/lib/visuals';
 import { site } from '@/lib/site';
 
-const updated = '30 de octubre de 2026';
+const updated = '11 de diciembre de 2026';
 ---
 
 <BaseLayout
@@ -48,6 +48,13 @@ const updated = '30 de octubre de 2026';
           respuestas generadas.
         </li>
         <li>
+          <strong>Datos de tu cuenta</strong>, si creas una: nombre, correo o teléfono, empresa
+          (opcional), tus compras y solicitudes, y la fecha en que aceptaste esta política. De tu
+          contraseña guardamos solo una huella cifrada. Si ingresas con Google, Facebook o GitHub,
+          recibimos tu nombre, tu correo y un identificador; nunca tu contraseña de esa red, y no
+          guardamos tu foto.
+        </li>
+        <li>
           <strong>Datos técnicos</strong>: página de llegada, origen de la visita (parámetros UTM),
           tipo de navegador y dispositivo, y una huella cifrada (hash) de tu dirección IP que usamos
           para prevenir abusos. No guardamos tu IP en claro.
@@ -61,6 +68,7 @@ const updated = '30 de octubre de 2026';
       <h2>3. Para qué los usamos</h2>
       <ul>
         <li>Responder tu consulta y enviarte la cotización o propuesta que solicitaste.</li>
+        <li>Darte acceso a tu cuenta, tus compras, tus apps y tus solicitudes.</li>
         <li>Mejorar las respuestas del asistente y la experiencia del sitio.</li>
         <li>Prevenir spam y uso abusivo de los formularios y del asistente.</li>
         <li>Medir qué canales generan consultas para mejorar nuestro servicio.</li>
@@ -79,7 +87,12 @@ const updated = '30 de octubre de 2026';
       <ul>
         <li>Alojamiento del sitio y funciones del servidor (Vercel).</li>
         <li>Base de datos (proveedor de PostgreSQL gestionado).</li>
-        <li>Envío de correos de notificación (Resend).</li>
+        <li>Envío de correos de notificación y de acceso a tu cuenta (Resend).</li>
+        <li>Envío de códigos de ingreso por WhatsApp (Meta), si ingresas con tu teléfono.</li>
+        <li>
+          Ingreso con Google, Meta (Facebook) o GitHub, solo si eliges ese botón: cada red aplica
+          además su propia política de privacidad.
+        </li>
         <li>Protección anti-bots (Cloudflare Turnstile).</li>
         <li>Modelo de inteligencia artificial del asistente (Anthropic).</li>
         <li>Analítica web (Google Analytics), si está activa.</li>
@@ -93,6 +106,13 @@ const updated = '30 de octubre de 2026';
       <p>
         Los datos de contacto se conservan mientras exista una relación comercial o hasta que
         solicites su eliminación. Las conversaciones con el asistente se conservan hasta 12 meses.
+      </p>
+
+      <p id="eliminar-cuenta">
+        Puedes eliminar tu cuenta cuando quieras en <strong>Mi cuenta → Eliminar mi cuenta</strong>,
+        o pedírnoslo por correo. Borramos tu perfil y tus métodos de ingreso al momento. Conservamos
+        el registro de tus compras y solicitudes para atenderte; si quieres que también lo
+        eliminemos, escríbenos.
       </p>
 
       <h2>7. Tus derechos</h2>

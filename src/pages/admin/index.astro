@@ -323,6 +323,9 @@ const soles = (n: number | null) => (n == null ? '' : `S/ ${n.toLocaleString('en
                       Enviar email
                     </a>
                   )}
+                  <a class="btn ghost" href={`/admin/clientes?lead=${l.code}`}>
+                    Registrar venta
+                  </a>
                 </div>
                 <form class="update" method="post" action="/api/admin/lead">
                   <input type="hidden" name="id" value={l.id} />

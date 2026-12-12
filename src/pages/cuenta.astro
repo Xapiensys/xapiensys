@@ -1,0 +1,876 @@
+---
+/**
+ * «Mi cuenta»: compras, apps, solicitudes y datos del cliente con sesión. Sin sesión va a
+ * /ingresar. Los datos salen de lib/server/purchases.ts (solo lo suyo y verificado).
+ */
+import AccountLayout from '@/layouts/AccountLayout.astro';
+import ProviderIcon from '@/components/account/ProviderIcon.astro';
+import {
+  authMethods,
+  getCustomer,
+  linkedMethods,
+  setAccountHint,
+  type Customer,
+} from '@/lib/server/auth';
+import { customerOverview, purchaseStatusLabels } from '@/lib/server/purchases';
+import { log } from '@/lib/server/http';
+import { authError, isTempEmail, providerNames } from '@/lib/account';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
+
+export const prerender = false;
+
+Astro.response.headers.set('cache-control', 'no-store');
+Astro.response.headers.set('x-robots-tag', 'noindex');
+
+const error = Astro.url.searchParams.get('error');
+let me: Customer | null = null;
+let overview: Awaited<ReturnType<typeof customerOverview>> = null;
+let linked: Awaited<ReturnType<typeof linkedMethods>> = { social: [], password: false };
+let unavailable = false;
+try {
+  const session = await getCustomer(Astro.request);
+  session?.cookies.forEach((c) => Astro.response.headers.append('set-cookie', c));
+  me = session?.user ?? null;
+  setAccountHint(Astro.cookies, Boolean(me));
+  if (me?.consentAt) {
+    overview = await customerOverview(me);
+    linked = await linkedMethods(Astro.request);
+  }
+} catch (e) {
+  log('cuenta', e);
+  unavailable = true;
+}
+if (!me && !unavailable) {
+  return Astro.redirect(error ? `/ingresar?error=${encodeURIComponent(error)}` : '/ingresar');
+}
+
+const methods = authMethods();
+const email = me && !isTempEmail(me.email) ? me.email : null;
+const firstName = me?.name.split(/\s+/)[0] ?? '';
+const initials = (me?.name ?? '')
+  .split(/\s+/)
+  .slice(0, 2)
+  .map((w) => w[0] ?? '')
+  .join('')
+  .toUpperCase();
+// Facebook no confirma que el correo sea del cliente: sirve para ingresar, no para conectarlo aquí.
+const connectable = (['google', 'github'] as const).filter((p) => methods[p]);
+const socialRows = (['google', 'facebook', 'github'] as const).filter(
+  (p) => linked.social.includes(p) || connectable.some((c) => c === p),
+);
+const canUnlink = linked.social.length + Number(linked.password) > 1;
+
+const fmtDate = (d: Date) =>
+  d.toLocaleDateString('es-PE', {
+    timeZone: 'America/Lima',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+/** Fecha sin hora (AAAA-MM-DD): se lee en UTC para no correrse un día. */
+const fmtDay = (d: string) =>
+  new Date(`${d}T00:00:00Z`).toLocaleDateString('es-PE', {
+    timeZone: 'UTC',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
+const soles = (n: number) =>
+  `S/ ${n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+
+const steps = ['pendiente', 'pagado', 'en_proceso', 'entregado'] as const;
+const requestLabels: Record<string, string> = {
+  nuevo: 'Recibida',
+  contactado: 'En conversación',
+  propuesta: 'Propuesta enviada',
+  ganado: 'Aprobada',
+  perdido: 'Cerrada',
+};
+const waAccount = buildWhatsAppUrl({ intent: 'mi_cuenta' });
+---
+
+<AccountLayout title="Mi cuenta">
+  {me && (
+    <button slot="nav" type="button" data-sign-out>
+      Cerrar sesión
+    </button>
+  )}
+
+  {unavailable && (
+    <div class="solo">
+      <h1>No pudimos cargar tu cuenta</h1>
+      <p class="lede">
+        Vuelve a intentarlo en unos minutos. Si lo necesitas ahora, te ayudamos por WhatsApp.
+      </p>
+      <div class="actions">
+        <a class="af-btn primary" href="/cuenta">
+          Reintentar
+        </a>
+        <a class="af-btn" href={waAccount} target="_blank" rel="noopener noreferrer">
+          Escribir por WhatsApp
+        </a>
+      </div>
+    </div>
+  )}
+
+  {me && !me.consentAt && !unavailable && (
+    <form class="solo" data-account="bienvenida" novalidate>
+      <h1>Un último paso</h1>
+      <p class="lede">Dinos cómo te llamas y confirma que podemos guardar tus datos.</p>
+      <div class="af-field">
+        <label for="w-name">Nombre</label>
+        <input
+          class="af-input"
+          id="w-name"
+          name="name"
+          autocomplete="name"
+          maxlength="80"
+          value={me.name === 'Cliente' ? '' : me.name}
+          required
+        />
+      </div>
+      <label class="af-check">
+        <input type="checkbox" name="consent" required />
+        <span>
+          Acepto el uso de mis datos según la{' '}
+          <a class="af-link" href="/privacidad" target="_blank">
+            política de privacidad
+          </a>
+          .
+        </span>
+      </label>
+      <p class="af-status" data-status role="status" />
+      <button class="af-btn primary" type="submit">
+        Ir a mi cuenta
+      </button>
+    </form>
+  )}
+
+  {me?.consentAt && !unavailable && (
+    <div class="home" data-user-phone={String(Boolean(me.phoneNumber))}>
+      <header class="hello">
+        <span class="avatar" aria-hidden="true">
+          {initials}
+        </span>
+        <div>
+          <h1>Hola, {firstName}</h1>
+          <p>{email ?? me.phoneNumber}</p>
+        </div>
+      </header>
+
+      {error && (
+        <p class="banner" data-kind="error" role="alert">
+          {authError(error)}
+        </p>
+      )}
+      {email && !me.emailVerified && (
+        <div class="banner">
+          <p>
+            Confirma <strong>{email}</strong> para ver aquí las compras y solicitudes hechas con ese
+            correo.
+          </p>
+          {methods.email && (
+            <button type="button" class="af-btn small" data-verify-email={email}>
+              Enviarme el enlace
+            </button>
+          )}
+          <p class="af-status" data-status role="status" />
+        </div>
+      )}
+
+      <div class="columns">
+        <div class="main">
+          <section aria-labelledby="t-compras">
+            <h2 id="t-compras">Mis compras</h2>
+            {overview?.purchases.length ? (
+              <ol class="purchases">
+                {overview.purchases.map((p) => {
+                  const step = steps.findIndex((s) => s === p.status);
+                  return (
+                    <li>
+                      <div class="p-head">
+                        <h3>{p.itemLabels.join(' + ')}</h3>
+                        <strong>{soles(p.amount)}</strong>
+                      </div>
+                      <p class="dim">
+                        {p.code} · {fmtDate(p.createdAt)}
+                      </p>
+                      {step >= 0 && (
+                        <div class="track" aria-hidden="true">
+                          {steps.map((_, i) => (
+                            <i class:list={{ on: i <= step }} />
+                          ))}
+                        </div>
+                      )}
+                      <div class="p-foot">
+                        <span class:list={['state', p.status]}>
+                          {purchaseStatusLabels[p.status]}
+                        </span>
+                        <a
+                          class="af-link"
+                          href={buildWhatsAppUrl({ intent: 'mi_compra', topic: p.code })}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Consultar por WhatsApp
+                        </a>
+                      </div>
+                      {p.note && <p class="note">{p.note}</p>}
+                    </li>
+                  );
+                })}
+              </ol>
+            ) : (
+              <div class="empty">
+                <p>
+                  Todavía no tienes compras registradas. Cuando contrates algo, aquí verás el pago y
+                  el avance.
+                </p>
+                <div class="actions">
+                  <a class="af-btn small primary" href="/#soluciones">
+                    Ver soluciones
+                  </a>
+                  <a
+                    class="af-btn small"
+                    href={buildWhatsAppUrl({ intent: 'mi_compra' })}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Ya compré y no aparece
+                  </a>
+                </div>
+              </div>
+            )}
+          </section>
+
+          <section aria-labelledby="t-apps">
+            <h2 id="t-apps">Mis apps</h2>
+            {overview?.apps.length ? (
+              <ul class="apps">
+                {overview.apps.map((a) => (
+                  <li>
+                    <div>
+                      <h3>{a.name}</h3>
+                      <p class="dim">{a.short}</p>
+                      {a.until && <p class="dim">Acceso hasta el {fmtDay(a.until)}.</p>}
+                    </div>
+                    <div class="actions">
+                      {a.links.map((l) => (
+                        <a
+                          class="af-btn small"
+                          href={l.url}
+                          {...(l.kind === 'open' && l.url.startsWith('https:')
+                            ? { target: '_blank', rel: 'noopener noreferrer' }
+                            : {})}
+                        >
+                          {l.label}
+                          <span class="visually-hidden"> {a.name}</span>
+                        </a>
+                      ))}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="empty">
+                Las apps que compres se abren y descargan desde aquí, en cuanto confirmemos tu pago.{' '}
+                <a class="af-link" href="/productos">
+                  Conoce las apps
+                </a>
+                .
+              </p>
+            )}
+          </section>
+
+          <section aria-labelledby="t-solicitudes">
+            <h2 id="t-solicitudes">Mis solicitudes</h2>
+            {overview?.requests.length ? (
+              <ul class="requests">
+                {overview.requests.map((r) => (
+                  <li>
+                    <div>
+                      <h3>{r.title}</h3>
+                      <p class="dim">
+                        {r.code} · {fmtDate(r.createdAt)}
+                      </p>
+                    </div>
+                    <span class="state">{requestLabels[r.status] ?? 'Recibida'}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p class="empty">
+                Las cotizaciones que pidas con tu sesión abierta quedan guardadas aquí.{' '}
+                <a class="af-link" href="/cotizar">
+                  Pedir una cotización
+                </a>
+                .
+              </p>
+            )}
+          </section>
+        </div>
+
+        <aside>
+          <section aria-labelledby="t-datos">
+            <h2 id="t-datos">Mis datos</h2>
+            <form data-account="perfil" novalidate>
+              <div class="af-field">
+                <label for="p-name">Nombre</label>
+                <input
+                  class="af-input"
+                  id="p-name"
+                  name="name"
+                  autocomplete="name"
+                  maxlength="80"
+                  value={me.name}
+                  required
+                />
+              </div>
+              <div class="af-field">
+                <label for="p-company">Empresa (opcional)</label>
+                <input
+                  class="af-input"
+                  id="p-company"
+                  name="company"
+                  autocomplete="organization"
+                  maxlength="120"
+                  value={me.company ?? ''}
+                />
+              </div>
+              <div class="af-field">
+                <label for="p-phone">Teléfono de contacto (opcional)</label>
+                <input
+                  class="af-input"
+                  id="p-phone"
+                  name="contactPhone"
+                  type="tel"
+                  autocomplete="tel"
+                  maxlength="20"
+                  value={me.contactPhone ?? ''}
+                />
+              </div>
+              <p class="af-status" data-status role="status" />
+              <button class="af-btn small" type="submit">
+                Guardar cambios
+              </button>
+            </form>
+          </section>
+
+          <section aria-labelledby="t-acceso">
+            <h2 id="t-acceso">Cómo ingresas</h2>
+            <ul class="methods">
+              {socialRows.map((p) => {
+                const on = linked.social.includes(p);
+                return (
+                  <li>
+                    <ProviderIcon name={p} />
+                    <div>
+                      <strong>{providerNames[p]}</strong>
+                      <span class="dim">{on ? 'Conectado' : 'Sin conectar'}</span>
+                    </div>
+                    {on
+                      ? canUnlink && (
+                          <button type="button" class="af-link dim" data-unlink={p}>
+                            Desconectar<span class="visually-hidden"> {providerNames[p]}</span>
+                          </button>
+                        )
+                      : connectable.some((c) => c === p) && (
+                          <button type="button" class="af-link dim" data-link={p}>
+                            Conectar<span class="visually-hidden"> {providerNames[p]}</span>
+                          </button>
+                        )}
+                  </li>
+                );
+              })}
+              {(methods.phone || me.phoneNumber) && (
+                <li>
+                  <ProviderIcon name="phone" />
+                  <div>
+                    <strong>Teléfono</strong>
+                    <span class="dim">{me.phoneNumber ?? 'Sin agregar'}</span>
+                  </div>
+                  {methods.phone && (
+                    <button
+                      type="button"
+                      class="af-link dim"
+                      data-toggle="telefono"
+                      aria-expanded="false"
+                    >
+                      {me.phoneNumber ? 'Cambiar' : 'Agregar'}
+                      <span class="visually-hidden"> teléfono</span>
+                    </button>
+                  )}
+                </li>
+              )}
+              {(email || me.phoneNumber) && (
+                <li>
+                  <ProviderIcon name="password" />
+                  <div>
+                    <strong>Contraseña</strong>
+                    <span class="dim">{linked.password ? 'Creada' : 'Sin crear'}</span>
+                  </div>
+                  <button
+                    type="button"
+                    class="af-link dim"
+                    data-toggle="clave"
+                    aria-expanded="false"
+                  >
+                    {linked.password ? 'Cambiar' : 'Crear'}
+                    <span class="visually-hidden"> contraseña</span>
+                  </button>
+                </li>
+              )}
+            </ul>
+
+            <form data-account="telefono" data-panel="telefono" hidden novalidate>
+              <div class="af-field">
+                <label for="t-phone">Número de WhatsApp</label>
+                <input
+                  class="af-input"
+                  id="t-phone"
+                  name="phone"
+                  type="tel"
+                  autocomplete="tel"
+                  maxlength="24"
+                  required
+                />
+              </div>
+              <div class="af-field" data-code hidden>
+                <label for="t-code">Código de 6 dígitos</label>
+                <input
+                  class="af-input"
+                  id="t-code"
+                  name="code"
+                  inputmode="numeric"
+                  autocomplete="one-time-code"
+                  maxlength="6"
+                />
+              </div>
+              <div data-captcha />
+              <p class="af-status" data-status role="status" />
+              <button class="af-btn small" type="submit">
+                Enviarme el código
+              </button>
+            </form>
+
+            <form
+              data-account="clave"
+              data-panel="clave"
+              data-has-password={String(linked.password)}
+              hidden
+              novalidate
+            >
+              {linked.password && (
+                <div class="af-field">
+                  <label for="c-old">Contraseña actual</label>
+                  <div class="af-pass">
+                    <input
+                      class="af-input"
+                      id="c-old"
+                      name="current"
+                      type="password"
+                      autocomplete="current-password"
+                      maxlength="128"
+                      required
+                    />
+                    <button type="button" data-reveal-pass aria-label="Mostrar contraseña">
+                      Mostrar
+                    </button>
+                  </div>
+                </div>
+              )}
+              <div class="af-field">
+                <label for="c-new">Nueva contraseña</label>
+                <div class="af-pass">
+                  <input
+                    class="af-input"
+                    id="c-new"
+                    name="password"
+                    type="password"
+                    autocomplete="new-password"
+                    maxlength="128"
+                    aria-describedby="c-help"
+                    required
+                  />
+                  <button type="button" data-reveal-pass aria-label="Mostrar contraseña">
+                    Mostrar
+                  </button>
+                </div>
+                <small id="c-help">
+                  Mínimo 8 caracteres.
+                  {linked.password && ' Al cambiarla se cierran tus otras sesiones.'}
+                </small>
+              </div>
+              <p class="af-status" data-status role="status" />
+              <button class="af-btn small" type="submit">
+                Guardar contraseña
+              </button>
+            </form>
+
+            <p class="af-status" data-access-status role="status" />
+            <button type="button" class="af-link dim row-link" data-revoke>
+              Cerrar sesión en mis otros equipos
+            </button>
+          </section>
+
+          <details class="danger">
+            <summary>Eliminar mi cuenta</summary>
+            <form data-account="eliminar" novalidate>
+              <p>
+                Borramos tu perfil y tus accesos, y no se puede deshacer. Conservamos el registro de
+                tus compras y solicitudes para atenderte; si quieres que también lo borremos,
+                <a class="af-link" href={waAccount} target="_blank" rel="noopener noreferrer">
+                  escríbenos
+                </a>
+                .
+              </p>
+              {linked.password && (
+                <div class="af-field">
+                  <label for="d-pass">Tu contraseña</label>
+                  <input
+                    class="af-input"
+                    id="d-pass"
+                    name="password"
+                    type="password"
+                    autocomplete="current-password"
+                    maxlength="128"
+                    required
+                  />
+                </div>
+              )}
+              <label class="af-check">
+                <input type="checkbox" name="sure" required />
+                <span>Entiendo que perderé el acceso a mis apps desde esta cuenta.</span>
+              </label>
+              <p class="af-status" data-status role="status" />
+              <button class="af-btn small danger-btn" type="submit">
+                Eliminar mi cuenta
+              </button>
+            </form>
+          </details>
+        </aside>
+      </div>
+    </div>
+  )}
+</AccountLayout>
+
+<script>
+  import { bootAccount } from '@/components/account/accountClient';
+  bootAccount();
+</script>
+
+<style>
+  h1 {
+    margin: 0;
+    font-size: clamp(1.8rem, 4.6vw, 2.75rem);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+
+  h2 {
+    margin: 0 0 var(--space-4);
+    font-size: 1.35rem;
+    line-height: 1.2;
+  }
+
+  h3 {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .dim {
+    margin: 0;
+    color: var(--color-text-dim);
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .lede {
+    margin: 0;
+    color: var(--color-text-dim);
+    line-height: 1.6;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .solo {
+    display: grid;
+    max-width: 460px;
+    gap: var(--space-5);
+    margin: clamp(24px, 9vh, 96px) auto var(--space-16);
+  }
+
+  .home {
+    padding-block: var(--space-6) var(--space-16);
+  }
+
+  .hello {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: var(--space-8);
+  }
+
+  .hello > div {
+    min-width: 0;
+  }
+
+  .hello p {
+    margin: 4px 0 0;
+    color: var(--color-text-dim);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+
+  .avatar {
+    display: grid;
+    width: 60px;
+    height: 60px;
+    flex: none;
+    place-items: center;
+    border: 1px solid var(--color-cyan-a42);
+    border-radius: 50%;
+    color: var(--color-cyan-bright);
+    font-family: var(--font-heading);
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  .banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    margin: 0 0 var(--space-8);
+    padding: 14px 18px;
+    border: 1px solid var(--color-violet-soft);
+    border-radius: 12px;
+    background: var(--color-violet-a12);
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .banner[data-kind='error'] {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+    background: transparent;
+  }
+
+  .banner p {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .columns,
+  .main,
+  aside {
+    display: grid;
+    min-width: 0;
+    align-content: start;
+    gap: var(--space-10);
+  }
+
+  .purchases,
+  .apps,
+  .requests,
+  .methods {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .purchases {
+    display: grid;
+    gap: 12px;
+  }
+
+  .purchases > li {
+    padding: clamp(16px, 3vw, 24px);
+    border: 1px solid var(--color-border-strong);
+    border-radius: 14px;
+    background: var(--color-surface);
+  }
+
+  .p-head,
+  .p-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 20px;
+  }
+
+  .p-head strong {
+    font-family: var(--font-heading);
+    font-size: 1.3rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .p-foot {
+    font-size: 14px;
+  }
+
+  .p-foot .af-link {
+    display: inline-flex;
+    min-height: 32px;
+    align-items: center;
+    color: var(--color-text-soft);
+  }
+
+  .track {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    margin: 18px 0 8px;
+  }
+
+  .track i {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--color-border-cta);
+  }
+
+  .track .on {
+    background: var(--color-cyan);
+  }
+
+  .state {
+    color: var(--color-text);
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .state.cancelado {
+    margin-top: 14px;
+    color: var(--color-text-dim);
+  }
+
+  .note {
+    margin: 14px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--color-border-strong);
+    color: var(--color-text-soft);
+    font-size: 14.5px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+  }
+
+  .empty {
+    margin: 0;
+    padding: 20px;
+    border: 1px dashed var(--color-border-cta);
+    border-radius: 14px;
+    color: var(--color-text-dim);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .empty p {
+    margin: 0 0 16px;
+  }
+
+  .apps li,
+  .requests li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding-block: 18px;
+    border-top: 1px solid var(--color-border-strong);
+  }
+
+  .apps li:last-child,
+  .requests li:last-child {
+    border-bottom: 1px solid var(--color-border-strong);
+  }
+
+  .apps li > div:first-child {
+    flex: 1 1 260px;
+  }
+
+  aside form {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  aside .af-btn {
+    justify-self: start;
+  }
+
+  .methods li {
+    display: flex;
+    min-height: 60px;
+    align-items: center;
+    gap: 14px;
+    border-top: 1px solid var(--color-border-strong);
+  }
+
+  .methods li:last-child {
+    border-bottom: 1px solid var(--color-border-strong);
+  }
+
+  .methods div {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .methods strong {
+    font-size: 15px;
+    font-weight: 500;
+  }
+
+  .methods button {
+    min-height: 44px;
+  }
+
+  .methods ~ form,
+  .methods ~ .af-status {
+    margin-top: var(--space-5);
+  }
+
+  .row-link {
+    min-height: 44px;
+    margin-top: 8px;
+  }
+
+  .danger {
+    border-top: 1px solid var(--color-border-strong);
+    font-size: 14px;
+  }
+
+  .danger summary {
+    padding-block: 14px;
+    color: var(--color-text-dim);
+    cursor: pointer;
+  }
+
+  .danger form > p:first-child {
+    margin: 0;
+    color: var(--color-text-soft);
+    line-height: 1.6;
+  }
+
+  .danger .danger-btn {
+    border-color: var(--color-danger);
+    color: var(--color-danger);
+  }
+
+  @media (min-width: 960px) {
+    .columns {
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: var(--space-16);
+    }
+  }
+</style>

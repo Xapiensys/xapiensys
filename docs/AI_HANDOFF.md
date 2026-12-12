@@ -1,6 +1,6 @@
 # AI Handoff — Xapiensys
 
-Última actualización: 2026-12-10
+Última actualización: 2026-12-11
 
 ## Visión vigente
 
@@ -14,6 +14,8 @@ Aplicar `docs/COMMERCIAL_UPDATE_2.0.md` como la instrucción más reciente sobre
 - La consola de ChatGPT/Codex no pudo consultar Git desde este entorno; Claude Code sí verificó el estado durante la auditoría.
 
 ## Tarea activa
+
+**Estado (2026-12-11): cuentas de clientes, lista para revisión.** Jefferson pidió ingreso con Facebook, Google, GitHub, teléfono y contraseña, con los datos y compras del cliente guardados en Xapiensys. Claude Code lo implementó en la rama `feat/cuentas-clientes`. Detalle, claves pendientes y decisiones en `docs/CUENTAS.md`; pendientes en `docs/ROADMAP.md` (F10). La migración `0005_cuentas` solo agrega tablas y corre en el deploy.
 
 **Estado (2026-12-10, tarde): lista para revisión.** Jefferson pidió convertir la web en una tienda de cierre rápido hasta el 10-ene-2027. Claude Code lo implementó en la rama `codex/commercial-update-2-0-2026-12-10`, con revisión previa de Codex (copy, clave VIP y prompt de Tommy). El detalle está en `docs/ROADMAP.md` §F9. Esta tarea **sustituye la exclusión «No cambiar apps»** del brief anterior, por orden de Jefferson.
 

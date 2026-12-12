@@ -1,0 +1,283 @@
+/* Piezas compartidas por /ingresar y /cuenta. */
+html:has(.account) {
+  scrollbar-gutter: stable;
+}
+
+body:has(> .account) {
+  display: flex;
+  min-height: 100svh;
+  flex-direction: column;
+}
+
+.account,
+.account-bar {
+  width: min(var(--content-width), calc(100% - 2 * var(--page-gutter)));
+  margin-inline: auto;
+}
+
+.account {
+  flex: 1;
+}
+
+.account-bar {
+  display: flex;
+  min-height: var(--header-height);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.account-bar nav {
+  display: flex;
+  align-items: center;
+}
+
+.account-bar nav :is(a, button) {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: 0 12px;
+  border: 0;
+  color: var(--color-text-soft);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.18s ease;
+}
+
+.account-bar nav :is(a, button):hover {
+  color: var(--color-text);
+}
+
+.skip {
+  position: fixed;
+  z-index: var(--z-skip);
+  top: 12px;
+  left: 12px;
+  padding: 10px 16px;
+  transform: translateY(-160%);
+  color: var(--color-on-cyan);
+  background: var(--color-cyan);
+  font-weight: 700;
+}
+
+.skip:focus {
+  transform: none;
+}
+
+/* Formularios */
+.af-field {
+  display: grid;
+  gap: 7px;
+}
+
+.af-field label {
+  color: var(--color-text-soft);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.af-field small {
+  color: var(--color-text-dim);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+/* 16 px de letra: iOS no hace zoom al enfocar. */
+.af-input {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 15px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 10px;
+  color: var(--color-text);
+  background: var(--color-bg);
+  font-size: 16px;
+  transition: border-color 0.18s ease;
+}
+
+.af-input::placeholder {
+  color: var(--color-muted);
+}
+
+.af-input:hover {
+  border-color: var(--color-border-cta);
+}
+
+.af-input:focus-visible {
+  border-color: var(--color-cyan);
+  outline: 2px solid var(--color-cyan-a42);
+  outline-offset: 1px;
+}
+
+.af-input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.af-pass {
+  position: relative;
+}
+
+.af-pass .af-input {
+  padding-right: 88px;
+}
+
+.af-pass button {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  bottom: 3px;
+  min-width: 78px;
+  border: 0;
+  border-radius: 8px;
+  color: var(--color-text-dim);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.af-pass button:hover {
+  color: var(--color-text);
+}
+
+.af-btn {
+  display: inline-flex;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 20px;
+  border: 1px solid var(--color-border-cta);
+  border-radius: 10px;
+  color: var(--color-text);
+  background: var(--color-fill-faint);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  transition:
+    border-color 0.18s ease,
+    background 0.18s ease,
+    opacity 0.18s ease;
+}
+
+.af-btn:hover {
+  border-color: var(--color-text-dim);
+  background: var(--color-surface-strong);
+}
+
+.af-btn.primary {
+  border-color: var(--color-text);
+  color: var(--color-bg);
+  background: var(--color-text);
+}
+
+.af-btn.primary:hover {
+  border-color: var(--color-cyan-bright);
+  background: var(--color-cyan-bright);
+}
+
+.af-btn.small {
+  min-height: 44px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+.af-btn.danger {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+  background: transparent;
+}
+
+.af-btn:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.af-check {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  align-items: start;
+  gap: 11px;
+  color: var(--color-text-soft);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.af-check input {
+  width: 20px;
+  height: 20px;
+  margin: 1px 0 0;
+  accent-color: var(--color-cyan);
+}
+
+.af-link {
+  padding: 0;
+  border: 0;
+  color: var(--color-text);
+  background: none;
+  font-size: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--color-muted);
+  text-underline-offset: 4px;
+}
+
+.af-link:hover {
+  text-decoration-color: currentColor;
+}
+
+.af-link.dim {
+  color: var(--color-text-dim);
+  font-size: 13px;
+}
+
+.af-link.dim:hover {
+  color: var(--color-text);
+}
+
+.af-status {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.af-status:empty {
+  display: none;
+}
+
+.af-status:focus {
+  outline: none;
+}
+
+.af-status[data-kind='error'] {
+  color: var(--color-danger);
+}
+
+.af-status[data-kind='ok'] {
+  color: var(--color-cyan-bright);
+}
+
+/* Campo trampa para bots */
+.af-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.account [hidden] {
+  display: none !important;
+}
+
+/* En celulares el logo ya lleva al inicio: queda solo «Cerrar sesión». */
+@media (max-width: 559px) {
+  .account-bar nav:has(button) a {
+    display: none;
+  }
+}
+
+[data-captcha]:empty {
+  display: none;
+}

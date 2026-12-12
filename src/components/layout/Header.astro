@@ -1,4 +1,5 @@
 ---
+import { AUTH_SECRET, DATABASE_URL } from 'astro:env/server';
 import { mainNav } from '@/lib/site';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import Logo from './Logo.astro';
@@ -6,6 +7,8 @@ import MobileMenu from './MobileMenu.astro';
 
 const current = Astro.url.pathname;
 const isActive = (href: string) => current === href || current.startsWith(`${href}/`);
+/** Solo un sí/no llega al HTML: sin cuentas configuradas, el enlace no existe. */
+const accounts = Boolean(AUTH_SECRET && DATABASE_URL);
 ---
 
 <header class="site-header">
@@ -42,6 +45,18 @@ const isActive = (href: string) => current === href || current.startsWith(`${hre
           {item.label}
         </a>
       ),
+    )}
+    {accounts && (
+      <a
+        class="nav-account"
+        href="/ingresar"
+        data-account-link
+        data-astro-reload
+        data-track="account_click"
+        data-track-location="header"
+      >
+        Ingresar
+      </a>
     )}
     <a
       class="nav-whatsapp"
@@ -85,6 +100,14 @@ const isActive = (href: string) => current === href || current.startsWith(`${hre
 
 <script>
   import { onPageLoad } from '@/lib/pageLifecycle';
+
+  // Con sesión abierta, «Ingresar» pasa a «Mi cuenta» (pista no secreta: setAccountHint).
+  onPageLoad(() => {
+    const link = document.querySelector<HTMLAnchorElement>('[data-account-link]');
+    if (!link || !/(?:^|; )xp_cuenta=1/.test(document.cookie)) return;
+    link.textContent = 'Mi cuenta';
+    link.href = '/cuenta';
+  });
 
   // Menú «Soluciones»: se cierra con Escape, al hacer clic fuera o al elegir un enlace.
   onPageLoad((signal) => {
@@ -476,6 +499,15 @@ const isActive = (href: string) => current === href || current.startsWith(`${hre
       text-decoration-color: var(--color-cyan);
       text-decoration-thickness: 1px;
       text-underline-offset: 8px;
+    }
+
+    /* «Ingresar» va a la derecha, junto al CTA. */
+    #main-nav > .nav-account {
+      margin-left: auto;
+    }
+
+    #main-nav > .nav-account ~ .nav-cta {
+      margin-left: 0;
     }
 
     /* WhatsApp sigue a un clic en el botón flotante; en el menú de escritorio solo resta foco. */

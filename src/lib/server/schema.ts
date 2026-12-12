@@ -10,9 +10,19 @@ import {
   primaryKey,
   numeric,
   index,
+  uniqueIndex,
   boolean,
   date,
+  type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
+
+export const purchaseStatus = [
+  'pendiente',
+  'pagado',
+  'en_proceso',
+  'entregado',
+  'cancelado',
+] as const;
 
 export const leadStatus = ['nuevo', 'contactado', 'propuesta', 'ganado', 'perdido'] as const;
 
@@ -43,8 +53,15 @@ export const leads = pgTable(
     userAgent: text('user_agent'),
     status: varchar('status', { length: 16, enum: leadStatus }).notNull().default('nuevo'),
     notes: text('notes'),
+    /** Cuenta del cliente, si envió la solicitud con su sesión abierta. */
+    customerId: text('customer_id').references((): AnyPgColumn => customers.id, {
+      onDelete: 'set null',
+    }),
   },
-  (t) => [index('contacts_created_at_idx').on(t.createdAt)],
+  (t) => [
+    index('contacts_created_at_idx').on(t.createdAt),
+    index('contacts_customer_idx').on(t.customerId),
+  ],
 );
 
 export const quotes = pgTable('quotes', {
@@ -137,4 +154,121 @@ export const agendaPicks = pgTable(
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('agenda_picks_dia_idx').on(t.dia)],
+);
+
+/* ============================================================================
+ * Cuentas de clientes (Better Auth, src/lib/server/auth.ts) y sus compras.
+ * Las propiedades en camelCase son el contrato con la librería: no renombrarlas.
+ * ========================================================================== */
+
+export const customers = pgTable('customers', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  /** Quien entra solo con teléfono recibe un correo técnico `…@telefono.invalid` (nunca se usa). */
+  email: text('email').notNull().unique(),
+  emailVerified: boolean('email_verified').notNull().default(false),
+  image: text('image'),
+  /** Teléfono con el que se ingresa: solo existe si se verificó con código. */
+  phoneNumber: varchar('phone_number', { length: 20 }).unique(),
+  phoneNumberVerified: boolean('phone_number_verified').notNull().default(false),
+  company: text('company'),
+  /** Teléfono de contacto que escribe el cliente (sin verificar: no da acceso a nada). */
+  contactPhone: varchar('contact_phone', { length: 32 }),
+  /** Aceptación de la política de privacidad (Ley 29733). */
+  consentAt: timestamp('consent_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const customerSessions = pgTable(
+  'customer_sessions',
+  {
+    id: text('id').primaryKey(),
+    token: text('token').notNull().unique(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => customers.id, { onDelete: 'cascade' }),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    /** Siempre vacío: la política de privacidad promete no guardar la IP. */
+    ipAddress: text('ip_address'),
+    userAgent: text('user_agent'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('customer_sessions_user_idx').on(t.userId)],
+);
+
+/** Métodos de ingreso de cada cliente: Google, Facebook, GitHub o `credential` (contraseña). */
+export const customerAccounts = pgTable(
+  'customer_accounts',
+  {
+    id: text('id').primaryKey(),
+    accountId: text('account_id').notNull(),
+    providerId: text('provider_id').notNull(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => customers.id, { onDelete: 'cascade' }),
+    /** Los tokens de Google/Facebook/GitHub no se guardan (ver databaseHooks en auth.ts). */
+    accessToken: text('access_token'),
+    refreshToken: text('refresh_token'),
+    idToken: text('id_token'),
+    accessTokenExpiresAt: timestamp('access_token_expires_at', { withTimezone: true }),
+    refreshTokenExpiresAt: timestamp('refresh_token_expires_at', { withTimezone: true }),
+    scope: text('scope'),
+    /** Hash scrypt de la contraseña, nunca la contraseña. */
+    password: text('password'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('customer_accounts_user_idx').on(t.userId),
+    uniqueIndex('customer_accounts_provider_idx').on(t.providerId, t.accountId),
+  ],
+);
+
+export const customerVerifications = pgTable(
+  'customer_verifications',
+  {
+    id: text('id').primaryKey(),
+    identifier: text('identifier').notNull(),
+    value: text('value').notNull(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('customer_verifications_identifier_idx').on(t.identifier)],
+);
+
+/**
+ * Compras registradas por el equipo en /admin/clientes (la venta se cierra por WhatsApp).
+ * Si el cliente aún no tiene cuenta queda su correo o teléfono, y se vincula sola cuando ingresa
+ * con ese dato VERIFICADO (src/lib/server/purchases.ts).
+ */
+export const purchases = pgTable(
+  'purchases',
+  {
+    id: serial('id').primaryKey(),
+    code: varchar('code', { length: 12 }).notNull().unique(),
+    customerId: text('customer_id').references(() => customers.id, { onDelete: 'set null' }),
+    buyerName: text('buyer_name').notNull(),
+    email: text('email'),
+    phone: varchar('phone', { length: 32 }),
+    leadId: integer('lead_id').references(() => leads.id, { onDelete: 'set null' }),
+    /** Ids de oferta o app (`x-sales`, `casero`…) o `combo`. */
+    items: text('items').array().notNull(),
+    /** Total en soles. */
+    amount: numeric('amount', { precision: 10, scale: 2, mode: 'number' }).notNull(),
+    status: varchar('status', { length: 12, enum: purchaseStatus }).notNull().default('pendiente'),
+    /** Fin del acceso a las apps; vacío = sin vencimiento. */
+    accessUntil: date('access_until', { mode: 'string' }),
+    /** Nota que SÍ ve el cliente en su cuenta. */
+    note: text('note'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('purchases_customer_idx').on(t.customerId),
+    index('purchases_email_idx').on(t.email),
+    index('purchases_phone_idx').on(t.phone),
+  ],
 );

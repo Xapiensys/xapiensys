@@ -21,6 +21,8 @@ export interface NewLead {
   userAgent?: string | null;
   /** País del visitante (cabecera `x-vercel-ip-country`) para completar el código telefónico. */
   country?: string | null;
+  /** Cuenta del cliente, si tenía la sesión abierta al enviar. */
+  customerId?: string | null;
 }
 
 const randomCode = () =>
@@ -62,6 +64,7 @@ export async function createLead(input: NewLead): Promise<{ code: string; id: nu
             utmCampaign: lead.utm?.utm_campaign ?? null,
             landingPath: lead.utm?.landing_path ?? null,
             userAgent: lead.userAgent ?? null,
+            customerId: lead.customerId ?? null,
           })
           .onConflictDoNothing({ target: schema.leads.code })
           .returning({ id: schema.leads.id });
