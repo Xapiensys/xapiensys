@@ -141,6 +141,15 @@ export function guessDistrict(address: string | null | undefined): string | null
   return null;
 }
 
+/**
+ * Celular peruano (9 dígitos que empiezan en 9, con o sin 51): el único al que se le puede escribir
+ * por WhatsApp. Los fijos de Lima (01 + 7 dígitos) que publica Maps solo sirven para llamar.
+ */
+export function isMobilePe(phone: string | null | undefined): boolean {
+  if (!phone) return false;
+  return /^(51)?9\d{8}$/.test(phone.replace(/\D/g, ''));
+}
+
 export interface ScoreInput {
   rubro: RubroId;
   district: string | null;
@@ -220,7 +229,8 @@ export function scoreProspect(i: ScoreInput): {
   const capacidad = Math.round(25 * (0.5 * rubroCapacity[i.rubro] + 0.5 * volume));
 
   // Contacto: teléfono publicado y reputación que demuestra que atiende.
-  let contacto = i.phone ? 12 : 3;
+  // Celular (WhatsApp directo) vale más que un fijo, que obliga a llamar y preguntar por el dueño.
+  let contacto = isMobilePe(i.phone) ? 12 : i.phone ? 8 : 3;
   if (i.rating !== null && i.rating >= 4) contacto += 5;
   else if (i.rating !== null) contacto += 2;
   if (reviews > 0) contacto += 3;
@@ -254,7 +264,11 @@ export function scoreProspect(i: ScoreInput): {
       label: 'Contactabilidad',
       points: contacto,
       max: 20,
-      why: i.phone ? 'teléfono publicado' : 'sin teléfono',
+      why: isMobilePe(i.phone)
+        ? 'celular publicado'
+        : i.phone
+          ? 'solo teléfono fijo'
+          : 'sin teléfono',
     },
     {
       key: 'zona',

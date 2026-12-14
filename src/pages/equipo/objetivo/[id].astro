@@ -11,6 +11,7 @@ import { getProspect } from '@/lib/server/equipo';
 import { log } from '@/lib/server/http';
 import { waDigits } from '@/lib/phone';
 import {
+  isMobilePe,
   lostReasonLabels,
   lostReasons,
   prospectStatusLabels,
@@ -56,7 +57,8 @@ const demoUrl = demo ? `${Astro.url.origin}/p/${demo.token}` : null;
 const shared = Boolean(demo?.expiresAt);
 const expired = demo?.expiresAt ? demo.expiresAt.getTime() < Date.now() : false;
 const parts = (p?.scoreParts ?? []) as ScorePart[];
-const waTo = p?.phone ? waDigits(p.phone) : null;
+const waTo = p?.phone && isMobilePe(p.phone) ? waDigits(p.phone) : null;
+const landline = Boolean(p?.phone) && !waTo;
 const waMsg = (url: string) =>
   `Hola, te escribe el equipo de Xapiensys. Preparamos una propuesta de página web para ${p?.name}, con su asistente de WhatsApp: ${url} . Queda disponible ${DEMO_LINK_DAYS} días. Cualquier duda, me escribes por aquí.`;
 const fmt = (d: Date) =>
@@ -129,7 +131,7 @@ const notice = params.get('lead')
           )}
           {p.phone && (
             <a class="eq-btn" href={`tel:${p.phone}`}>
-              Llamar
+              {landline ? 'Llamar (fijo)' : 'Llamar'}
             </a>
           )}
           {waTo && (
@@ -190,6 +192,9 @@ const notice = params.get('lead')
               <label class="eq-field">
                 Su WhatsApp
                 <input name="contactPhone" inputmode="tel" maxlength="32" autocomplete="off" />
+                {landline && (
+                  <small class="eq-muted">El número de Maps es fijo: pídele su celular.</small>
+                )}
               </label>
               <label class="eq-field">
                 Si no le interesa, ¿por qué?

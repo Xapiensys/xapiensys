@@ -12,6 +12,7 @@ import {
   classifyRubro,
   coordsFromMapsUrl,
   guessDistrict,
+  isMobilePe,
   orderRoute,
   productFit,
   prospectStatuses,
@@ -359,7 +360,8 @@ export async function logVisit(
   let leadId = p.leadId;
   let leadSkipped = false;
   if ((v.outcome === 'interesado' || v.outcome === 'ganado') && !p.leadId) {
-    const phone = v.contactPhone ?? p.phone;
+    // El lead necesita un WhatsApp: el del contacto o, si no hay, el del negocio solo si es celular.
+    const phone = v.contactPhone ?? (isMobilePe(p.phone) ? p.phone : null);
     if (phone) {
       try {
         const lead = await createLead({

@@ -12,7 +12,7 @@ import { themeFor } from '@/components/demo-themes/registry';
 import { combo, formatSoles, isComboActive, xmasOfferPrice } from '@/lib/promo';
 import { fromAmount } from '@/lib/catalogPricing';
 import { ofertaNames } from '@/lib/equipo/labels';
-import { productFit } from '@/lib/equipo/prospects';
+import { isMobilePe, productFit } from '@/lib/equipo/prospects';
 import { sceneNotes } from '@/lib/pitch/notes';
 import {
   pitchModes,
@@ -58,7 +58,7 @@ const fits = productFit({ rubro: b.rubro, website: b.website ?? null, reviews: b
   .filter((f): f is OfferId => f in ofertaNames)
   .slice(0, 3);
 const priceOf = (o: OfferId) => xmasOfferPrice(o) ?? fromAmount(o);
-const waTo = b.phone ? waDigits(b.phone) : null;
+const waTo = b.phone && isMobilePe(b.phone) ? waDigits(b.phone) : null;
 const shareText = link
   ? `Hola, te escribe el equipo de Xapiensys. Esta es la propuesta para ${b.name}: ${link} . Queda disponible 5 días.`
   : '';
