@@ -13,7 +13,7 @@ import { combo, formatSoles, isComboActive, xmasOfferPrice } from '@/lib/promo';
 import { fromAmount } from '@/lib/catalogPricing';
 import { ofertaNames } from '@/lib/equipo/labels';
 import { isMobilePe, productFit } from '@/lib/equipo/prospects';
-import { sceneNotes } from '@/lib/pitch/notes';
+import { notesFor, objections } from '@/lib/pitch/notes';
 import {
   pitchModes,
   rubroLabels,
@@ -367,10 +367,16 @@ const config = JSON.stringify({
 
   <aside class="notes" data-notes hidden aria-label="Notas del vendedor">
     {sceneIds.map((s) => (
-      <ul data-notes-for={s}>
-        {sceneNotes[s].map((n) => (
+      <ul data-notes-for={s} hidden={s !== startScene}>
+        {notesFor(b.rubro, s).map((n) => (
           <li>{n}</li>
         ))}
+        {s === 'cierre' &&
+          objections.map(([o, r], i) => (
+            <li class:list={['obj', { 'obj-first': i === 0 }]}>
+              <b>{o}</b> {r}
+            </li>
+          ))}
       </ul>
     ))}
   </aside>
@@ -1232,12 +1238,32 @@ const config = JSON.stringify({
     border: 1px solid var(--color-violet-a25);
     font-size: 15px;
     z-index: 4;
+    max-height: calc(100% - 120px);
+    overflow-y: auto;
   }
   .notes ul {
     margin: 0;
     padding-left: 18px;
     display: grid;
     gap: 6px;
+  }
+  .notes ul[hidden] {
+    display: none;
+  }
+  .notes .obj {
+    list-style: none;
+    margin-left: -18px;
+    font-size: 14px;
+    color: var(--color-text-soft);
+  }
+  .notes .obj b {
+    color: var(--color-violet-pale);
+    font-weight: 600;
+  }
+  .notes .obj-first {
+    margin-top: 6px;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-border);
   }
   .hud {
     position: absolute;
