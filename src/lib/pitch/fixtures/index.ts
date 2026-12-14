@@ -7,7 +7,10 @@ import { demoSiteSchema, type DemoSiteData } from '../contract';
 
 const build = (d: DemoSiteData) => demoSiteSchema.parse(d);
 
-export const fixtures: Record<'ferreteria' | 'taller' | 'clinica', DemoSiteData> = {
+export const fixtures: Record<
+  'ferreteria' | 'taller' | 'clinica' | 'bodega' | 'restaurante' | 'academia',
+  DemoSiteData
+> = {
   ferreteria: build(
     templateDemo({
       name: 'Ferretería El Sol',
@@ -42,6 +45,41 @@ export const fixtures: Record<'ferreteria' | 'taller' | 'clinica', DemoSiteData>
       hours: ['Lun–Sáb 8:00–20:00'],
       rating: 4.8,
       reviews: 141,
+    }),
+  ),
+  bodega: build(
+    templateDemo({
+      name: 'Minimarket Don Pepe',
+      rubro: 'comercio',
+      category: 'Minimarket',
+      district: 'San Juan de Miraflores',
+      address: 'Av. Prueba 789, San Juan de Miraflores',
+      phone: '+51900000004',
+      rating: 4.4,
+      reviews: 58,
+    }),
+  ),
+  restaurante: build(
+    templateDemo({
+      name: 'Cevichería La Ola',
+      rubro: 'gastronomia',
+      category: 'Restaurante de mariscos',
+      district: 'Villa El Salvador',
+      phone: '+51900000005',
+      hours: ['Lun–Dom 11:00–17:00'],
+      rating: 4.7,
+      reviews: 203,
+    }),
+  ),
+  academia: build(
+    templateDemo({
+      name: 'Academia Preuniversitaria Ingenio',
+      rubro: 'educacion',
+      category: 'Academia preuniversitaria',
+      district: 'San Juan de Miraflores',
+      phone: '+51900000006',
+      rating: 4.5,
+      reviews: 64,
     }),
   ),
 };

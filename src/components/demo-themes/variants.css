@@ -410,3 +410,235 @@
     transition: none;
   }
 }
+
+/* ── Mercado: comercio y gastronomía. Cálido y cercano: ticket de pedido, etiquetas, sellos. ── */
+.demo.demo[data-variant='mercado'] {
+  --v-radius: 14px;
+}
+.demo.demo[data-variant='mercado'] .d-head {
+  border-bottom: 2px dashed var(--d-line);
+}
+.demo.demo[data-variant='mercado'] .d-mono {
+  border-radius: 50%;
+  background: var(--d-accent);
+  color: var(--d-on-accent);
+}
+.demo.demo[data-variant='mercado'] .d-kicker {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--d-accent);
+  color: var(--d-on-accent);
+  transform: rotate(-2deg);
+}
+.demo.demo[data-variant='mercado'] .d-title {
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.demo.demo[data-variant='mercado'] .d-btn {
+  border-radius: var(--v-radius);
+}
+.demo.demo[data-variant='mercado'] .d-hero-art {
+  border-radius: var(--v-radius);
+  border: 0;
+  transform: rotate(1.2deg);
+  box-shadow: 0 24px 50px -28px var(--d-deep);
+}
+.demo.demo[data-variant='mercado'] .d-chip-card {
+  border: 0;
+  border-radius: 6px;
+  transform: rotate(-2.4deg);
+  /* Borde dentado de ticket, hecho con máscara: sin imágenes. */
+  -webkit-mask:
+    radial-gradient(circle 5px at 50% 0, transparent 98%, #000) 0 0 / 14px 51% repeat-x,
+    radial-gradient(circle 5px at 50% 100%, transparent 98%, #000) 0 100% / 14px 51% repeat-x;
+  mask:
+    radial-gradient(circle 5px at 50% 0, transparent 98%, #000) 0 0 / 14px 51% repeat-x,
+    radial-gradient(circle 5px at 50% 100%, transparent 98%, #000) 0 100% / 14px 51% repeat-x;
+  padding-block: 20px;
+}
+.demo.demo[data-variant='mercado'] .d-chip-card li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.demo.demo[data-variant='mercado'] .d-chip-card li i {
+  flex: 1;
+  border-bottom: 2px dotted var(--d-line);
+}
+.demo.demo[data-variant='mercado'] .d-chip-card li b {
+  color: var(--d-accent);
+}
+.demo.demo[data-variant='mercado'] .d-highlights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  border: 0;
+  padding-block: 24px;
+}
+.demo.demo[data-variant='mercado'] .d-highlights li,
+.demo.demo[data-variant='mercado'] .d-highlights li:first-child {
+  border: 1.5px solid var(--d-ink);
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 15px;
+}
+.demo.demo[data-variant='mercado'] .d-highlights li:nth-child(2) {
+  background: var(--d-accent);
+  color: var(--d-on-accent);
+  border-color: var(--d-accent);
+}
+.demo.demo[data-variant='mercado'] .d-h {
+  font-weight: 700;
+}
+.demo.demo[data-variant='mercado'] .d-card {
+  border: 2px dashed var(--d-line);
+  border-radius: var(--v-radius);
+}
+.demo.demo[data-variant='mercado'] .d-num {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--d-accent);
+  color: var(--d-on-accent);
+  font-weight: 700;
+}
+.demo.demo[data-variant='mercado'] .d-steps li {
+  border-top: 0;
+  padding: 22px;
+  border-radius: var(--v-radius);
+  background: color-mix(in srgb, var(--d-on-deep) 8%, transparent);
+}
+.demo.demo[data-variant='mercado'] .d-steps li::before {
+  font-weight: 700;
+}
+.demo.demo[data-variant='mercado'] .d-faq details {
+  border-bottom: 2px dotted var(--d-line);
+}
+.demo.demo[data-variant='mercado'] .d-band {
+  background: var(--d-accent);
+  color: var(--d-on-accent);
+}
+.demo.demo[data-variant='mercado'] .d-band p {
+  font-weight: 700;
+}
+.demo.demo[data-variant='mercado'] .d-btn-inv {
+  background: var(--d-ink);
+  color: var(--d-bg);
+}
+
+/* ── Estudio: profesionales y academias. Editorial y sobrio: filetes finos, números, aire. ── */
+.demo.demo[data-variant='estudio'] .d-head {
+  border-bottom: 1px solid var(--d-ink);
+}
+.demo.demo[data-variant='estudio'] .d-mono {
+  border-radius: 0;
+  background: transparent;
+  color: var(--d-ink);
+  box-shadow: inset 0 0 0 1.5px var(--d-ink);
+}
+.demo.demo[data-variant='estudio'] .d-btn {
+  border-radius: 2px;
+}
+.demo.demo[data-variant='estudio'] .d-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.demo.demo[data-variant='estudio'] .d-kicker::before {
+  content: '';
+  width: 36px;
+  height: 1px;
+  background: var(--d-accent);
+}
+.demo.demo[data-variant='estudio'] .d-title {
+  font-weight: 300;
+  letter-spacing: -0.035em;
+}
+.demo.demo[data-variant='estudio'] .d-hero-art {
+  border-radius: 0;
+  border: 0;
+  border-left: 1px solid var(--d-line);
+  padding-left: clamp(0px, 2vw, 24px);
+}
+.demo.demo[data-variant='estudio'] .d-chip-card {
+  border: 0;
+  border-top: 2px solid var(--d-accent);
+  border-radius: 0;
+  box-shadow: 0 20px 40px -30px var(--d-deep);
+}
+.demo.demo[data-variant='estudio'] .d-cc-t {
+  font: 500 20px/1.2 var(--font-heading);
+}
+.demo.demo[data-variant='estudio'] .d-cc-s {
+  margin: 6px 0 0;
+  color: var(--d-muted);
+}
+.demo.demo[data-variant='estudio'] .d-highlights {
+  border-block-color: var(--d-ink);
+}
+.demo.demo[data-variant='estudio'] .d-highlights li {
+  font-weight: 400;
+}
+.demo.demo[data-variant='estudio'] .d-h {
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  border-bottom: 1px solid var(--d-line);
+  padding-bottom: 16px;
+}
+.demo.demo[data-variant='estudio'] .d-services {
+  gap: 0;
+}
+.demo.demo[data-variant='estudio'] .d-card {
+  background: transparent;
+  border: 0;
+  border-left: 1px solid var(--d-line);
+  border-radius: 0;
+}
+.demo.demo[data-variant='estudio'] .d-num::after {
+  content: ' —';
+  color: var(--d-muted);
+}
+.demo.demo[data-variant='estudio'] .d-ct {
+  font-weight: 500;
+}
+.demo.demo[data-variant='estudio'] .d-steps li {
+  border-top: 1px solid var(--d-on-deep);
+}
+.demo.demo[data-variant='estudio'] .d-steps li::before {
+  content: counter(s, decimal-leading-zero);
+  font-size: 56px;
+  font-weight: 200;
+}
+.demo.demo[data-variant='estudio'] .d-faq details {
+  border-bottom-color: var(--d-ink);
+}
+.demo.demo[data-variant='estudio'] .d-band p {
+  font-weight: 300;
+}
+
+/* En celular la tarjeta va debajo del arte, recta y sin dientes. */
+@media (max-width: 480px) {
+  .demo.demo[data-variant='mercado'] .d-chip-card {
+    transform: none;
+    -webkit-mask: none;
+    mask: none;
+  }
+  .demo.demo[data-variant='mercado'] .d-hero-art {
+    transform: none;
+  }
+  .demo.demo[data-variant='estudio'] .d-hero-art {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .demo.demo[data-variant='mercado'] :is(.d-hero-art, .d-chip-card, .d-kicker) {
+    transform: none;
+  }
+}
