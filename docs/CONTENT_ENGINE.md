@@ -1,3 +1,5 @@
+> **Actualización (2026-12-14, Claude Code):** la entrada principal ahora es el tablero simple `/equipo/contenido` (Idea → Guion → Grabar y editar → Publicado). Este estudio V4 sigue completo en `/equipo/contenido/avanzado`. Detalle en `HANDOFF.md`.
+
 # Content Engine V4 · auditoría del 14 de diciembre de 2026
 
 ## Antes de editar
