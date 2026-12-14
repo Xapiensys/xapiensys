@@ -1,6 +1,6 @@
 # AI Handoff — Xapiensys
 
-Última actualización: 2026-12-12
+Última actualización: 2026-12-14
 
 ## Visión vigente
 
@@ -14,6 +14,9 @@ Aplicar `docs/COMMERCIAL_UPDATE_2.0.md` como la instrucción más reciente sobre
 - La consola de ChatGPT/Codex no pudo consultar Git desde este entorno; Claude Code sí verificó el estado durante la auditoría.
 
 ## Tarea activa
+
+**Estado (2026-12-14): F11 «Xapiensys Command» (PITCH + ADMIN) en plan, sin implementar.** Jefferson pidió el sistema de venta en campo dentro de `/equipo`: radar de Google Maps, calificación, rutas, motor de demos por negocio y presentador a pantalla completa con las apps. Plan completo, reparto por carpetas y criterios en `docs/PITCH_PLAN.md`. Claude Code: contrato, datos, Places, FORJA, hub y reproductor. Codex (ASTRA 6.3): 8 temas de web, guiones de escenas y del pitch, playbook de campo, pesos del puntaje, prueba de humo de las apps y revisión cruzada. Primero va la Fase 0 (productos listos para mostrar). Antes de implementar faltan las decisiones de Jefferson de §7 del plan (Google Cloud y tope de gasto, usuarios, dispositivo, zonas, enlace privado, fotos).
+
 
 **Estado (2026-12-12): cuentas de clientes publicadas.** PR #9 ya estaba en `main` y desplegado, pero apagado por falta de `AUTH_SECRET`. Claude Code la creó en Vercel (Production, sensible) y redesplegó: correo + contraseña queda activo en `/ingresar`. Google, Facebook, GitHub y WhatsApp siguen ocultos hasta cargar sus claves (`docs/CUENTAS.md`).
 

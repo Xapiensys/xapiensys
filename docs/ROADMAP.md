@@ -230,6 +230,21 @@ Guía de claves y uso diario: `docs/CUENTAS.md`.
 
 ---
 
+## F11 — Xapiensys Command: PITCH + ADMIN (plan, 2026-12-14)
+
+Plan, reparto Claude/Codex y criterios en `docs/PITCH_PLAN.md`.
+
+- [ ] F11.0 Productos listos para mostrar: demo propia de X-Quote, muestras de X-Studio, Tommy en modo negocio, prueba de humo de Casero, Dharma y Prompta.
+- [ ] F11.1 Cimientos: contrato `src/lib/pitch/contract.ts`, fixtures, migración `0006_equipo`, hub sobrio en `/equipo`, 2 temas.
+- [ ] F11.2 ADMIN: radar de Maps, puntaje A/B/C, ruta del día, registro de visita, puente a leads.
+- [ ] F11.3 FORJA: demo por negocio con fotos, paleta AA, textos sin datos inventados, enlace privado `/p/[token]`.
+- [ ] F11.4 PITCH: 8 escenas, modos 90 s / 5 min / libre, sin conexión, registro de sesión.
+- [ ] F11.5 Pulido audiovisual del hub y del reproductor.
+- [ ] F11.6 Recalibrar puntaje y pitch con 50 visitas.
+- [ ] 🧑 Decisiones de §7 del plan (Google Cloud y tope, usuarios, dispositivo, zonas, enlace privado, fotos).
+
+---
+
 ## Prompt de arranque por fase (para pegar en Claude Code)
 
 ```
