@@ -271,14 +271,15 @@ Orden sugerido para no frenar la venta: F11.0 ya; F11.1 y F11.2 en paralelo con 
 - Reglas del radar `src/lib/equipo/prospects.ts`: rubro por categoría, puntaje A/B/C (encaje 35, capacidad 25, contacto 20, zona 10, ajuste ±10), productos que encajan, ruta por cercanía y enlaces de Google Maps con paradas (gratis).
 - `/equipo` (hub con dos mosaicos, teclado y sonido opcional), `/equipo/admin` (radar, ruta, importación, alta manual, embudo), `/equipo/objetivo/[id]` (ficha para celular: llamar, WhatsApp, visita, demo, puntaje, edición).
 - FORJA `src/lib/server/forja.ts`: plantilla por rubro con textos honestos + reescritura opcional con IA (Gemini, 60/día) con respaldo a plantilla.
-- Tema base `src/components/demo-themes/Base.astro` + 5 paletas en tokens + arte por rubro. Registro por rubro en `registry.ts`.
+- Tema base `src/components/demo-themes/Base.astro` + 5 paletas en tokens + arte por rubro, con **tres personalidades** en `variants.css`: obra (ferreterías y construcción: industrial, recto), taller (automotriz: técnico, oscuro, retícula) y clínica (salud y belleza: calma, esquinas suaves), cada una con su tarjeta en el hero. Registro por rubro en `registry.ts`.
+- Radar: «Descartar marcados» (estado «No volver»), etiqueta «Fijo» para teléfonos sin WhatsApp y «Revisar rubro» cuando no se pudo clasificar. Primera captura real (20 ferreterías de Villa El Salvador) correcta.
 - Demo privada `/p/[token]`: franja de propuesta, días restantes, «Quiero esta web» por WhatsApp, asistente de chat de demostración; vencida → 404 con CTA.
 - PITCH: `/equipo/pitch` (ruta de hoy primero, otras demos, **ensayo con negocios ficticios** sin base de datos) y reproductor `PitchPlayer.astro` con 8 escenas, modos Express/Completo/Libre, notas (N), pantalla completa, Wake Lock y registro de la sesión.
 - Visitas «Interesado»/«Compró» crean lead `XP-####` con fuente «Visita en campo» en `/admin`.
 
 **Pendiente:**
 
-- Codex: temas dirigidos por rubro (empezar por Construcción y Automotriz) registrados en `registry.ts`; reescribir `notes.ts` y los kits de `src/lib/equipo/templates.ts` con el guion de campo; revisar pesos del puntaje.
+- Codex: su trabajo de temas no llegó al repositorio (2026-12-14). Si lo retoma: temas para los rubros que aún usan la base (gastronomía, comercio, profesional, educación) o reemplazar una variante con un componente propio en `registry.ts`; reescribir `notes.ts` y los kits de `src/lib/equipo/templates.ts` con el guion de campo; revisar pesos del puntaje.
 - Service Worker para el pitch sin conexión (hoy funciona offline una vez cargada la página, pero no tras recargar).
 - Fase 0 (§3): demo propia de X-Quote, muestras de X-Studio, pruebas de humo de las apps.
 - Primera corrida real de `npm run maps` en la laptop (no se pudo probar contra Maps en vivo desde el entorno de desarrollo).

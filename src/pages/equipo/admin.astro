@@ -10,6 +10,7 @@ import { isAdmin } from '@/lib/server/adminAuth';
 import { funnel, listProspects, prospectFacets, routeOf } from '@/lib/server/equipo';
 import { log } from '@/lib/server/http';
 import {
+  isMobilePe,
   mapsRouteLinks,
   prospectStatusLabels,
   prospectStatuses,
@@ -128,6 +129,12 @@ const barClass = (n: number) => `w${Math.round((n / maxStep) * 20) * 5}`;
         {Number(params.get('descartados')) > 0 &&
           `, ${params.get('descartados')} filas sin nombre descartadas`}
         .
+      </p>
+    )}
+    {params.get('descartados') && (
+      <p class="eq-notice" role="status">
+        {params.get('descartados')} objetivos descartados. Están en el estado «No volver» si los
+        necesitas.
       </p>
     )}
     {params.get('ruta') && (
@@ -272,12 +279,16 @@ const barClass = (n: number) => `w${Math.round((n / maxStep) * 20) * 5}`;
 
       {rows && rows.length ? (
         <form method="post" action="/api/equipo/prospect">
-          <input type="hidden" name="accion" value="ruta" />
           <div class="bar">
             <span class="eq-muted">{rows.length} objetivos · ordenados por puntaje</span>
-            <button class="eq-btn is-primary" type="submit">
-              Agregar marcados a la ruta de hoy
-            </button>
+            <span class="bar-actions">
+              <button class="eq-btn" type="submit" name="accion" value="descartar">
+                Descartar marcados
+              </button>
+              <button class="eq-btn is-primary" type="submit" name="accion" value="ruta">
+                Agregar marcados a la ruta de hoy
+              </button>
+            </span>
           </div>
           <ul class="list">
             {rows.map((p) => (
@@ -306,6 +317,12 @@ const barClass = (n: number) => `w${Math.round((n / maxStep) * 20) * 5}`;
                     </span>
                   )}
                   {!p.phone && <span class="eq-pill">Sin teléfono</span>}
+                  {p.phone && !isMobilePe(p.phone) && (
+                    <span class="eq-pill" title="Teléfono fijo: solo llamada">
+                      Fijo
+                    </span>
+                  )}
+                  {p.rubro === 'otro' && <span class="eq-pill warn">Revisar rubro</span>}
                 </span>
                 <span class="fit">
                   {p.productsFit
@@ -580,6 +597,11 @@ const barClass = (n: number) => `w${Math.round((n / maxStep) * 20) * 5}`;
     .filters {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+  }
+  .bar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
   }
   .bar {
     display: flex;

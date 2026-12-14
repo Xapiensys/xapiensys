@@ -115,6 +115,10 @@
   color: var(--color-text-soft);
   white-space: nowrap;
 }
+.eq-pill.warn {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
 .eq-prio {
   display: inline-grid;
   place-items: center;

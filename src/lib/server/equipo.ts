@@ -287,6 +287,17 @@ export async function addToRoute(ids: number[], day = limaToday()) {
   return true;
 }
 
+/** Saca de la lista abierta los que no son cliente (rubro equivocado, cerrado, etc.). */
+export async function discardProspects(ids: number[]) {
+  const db = getDb();
+  if (!db || !ids.length) return false;
+  await db
+    .update(schema.prospects)
+    .set({ status: 'no_volver', routeDate: null, routeOrder: null, updatedAt: new Date() })
+    .where(inArray(schema.prospects.id, ids));
+  return true;
+}
+
 export async function removeFromRoute(id: number) {
   const db = getDb();
   if (!db) return false;

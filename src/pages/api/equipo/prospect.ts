@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { isAdmin, sameOrigin } from '@/lib/server/adminAuth';
 import {
   addToRoute,
+  discardProspects,
   createManualProspect,
   removeFromRoute,
   updateProspect,
@@ -65,6 +66,13 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
       const ids = idsSchema.safeParse(form.getAll('ids'));
       if (!ids.success) return back('error=seleccion');
       return (await addToRoute(ids.data)) ? back('ruta=1', '#ruta') : back('error=bd');
+    }
+    if (action === 'descartar') {
+      const ids = idsSchema.safeParse(form.getAll('ids'));
+      if (!ids.success) return back('error=seleccion');
+      return (await discardProspects(ids.data))
+        ? back('descartados=' + ids.data.length)
+        : back('error=bd');
     }
     if (action === 'quitar-ruta') {
       const id = z.coerce.number().int().positive().safeParse(raw.id);

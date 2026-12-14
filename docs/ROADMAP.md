@@ -235,7 +235,7 @@ Guía de claves y uso diario: `docs/CUENTAS.md`.
 Plan, reparto Claude/Codex y criterios en `docs/PITCH_PLAN.md`.
 
 - [ ] F11.0 Productos listos para mostrar: demo propia de X-Quote, muestras de X-Studio, Tommy en modo negocio, prueba de humo de Casero, Dharma y Prompta.
-- [x] F11.1 Cimientos: contrato `src/lib/pitch/contract.ts`, fixtures, migración `0006_equipo`, hub en `/equipo`. Falta: los 2 temas dirigidos (Codex); hoy todos usan el tema base.
+- [x] F11.1 Cimientos: contrato `src/lib/pitch/contract.ts`, fixtures, migración `0006_equipo`, hub en `/equipo`. Temas: personalidades obra, taller y clínica en `variants.css`; el resto de rubros usa la base.
 - [x] F11.2 ADMIN: radar con importación de Maps sin API (`npm run maps` o CSV), puntaje A/B/C, ruta del día con enlace de Maps, registro de visita, puente a leads. Falta: primera corrida real del script en la laptop.
 - [ ] F11.3 FORJA: hecho con arte por código (sin fotos de Google), textos de plantilla o IA sin datos inventados y enlace privado `/p/[token]` de 5 días. Falta: temas dirigidos por rubro y revisión AA de las 5 paletas.
 - [ ] F11.4 PITCH: hecho con 8 escenas, modos Express/Completo/Libre, notas, ensayo con negocios ficticios y registro de sesión. Falta: Service Worker para recargar sin conexión.

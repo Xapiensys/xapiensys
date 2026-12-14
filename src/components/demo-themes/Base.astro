@@ -7,11 +7,22 @@
 import type { ThemeProps } from '@/lib/pitch/contract';
 import RubroArt from './RubroArt.astro';
 import './palettes.css';
+import './variants.css';
+import type { RubroId } from '@/lib/pitch/contract';
 
 type Props = ThemeProps;
+
+/** Personalidad visual por familia de rubro (variants.css). El resto usa la base. */
+const variants: Partial<Record<RubroId, 'obra' | 'taller' | 'clinica'>> = {
+  construccion: 'obra',
+  automotriz: 'taller',
+  salud: 'clinica',
+  belleza: 'clinica',
+};
 const { data, mode, ctaHref } = Astro.props;
 const { business: b, copy: c, brand } = data;
 const external = ctaHref.startsWith('http');
+const variant = variants[b.rubro] ?? 'base';
 const hasRating = b.rating !== undefined && (b.reviews ?? 0) > 0;
 const telHref = b.phone ? `tel:${b.phone.replace(/[^\d+]/g, '')}` : null;
 // Una sola h1 por página: en /p/[token] el título del negocio es la h1; dentro del pitch, h2.
@@ -19,7 +30,7 @@ const [TitleTag, SectionTag, CardTag] =
   mode === 'pagina' ? (['h1', 'h2', 'h3'] as const) : (['h2', 'h3', 'h4'] as const);
 ---
 
-<div class="demo" data-palette={brand.palette} data-mode={mode}>
+<div class="demo" data-palette={brand.palette} data-mode={mode} data-variant={variant}>
   <header class="d-head">
     <a class="d-brand" href="#inicio">
       <span class="d-mono">{brand.monogram}</span>
@@ -67,6 +78,32 @@ const [TitleTag, SectionTag, CardTag] =
     </div>
     <div class="d-hero-art">
       <RubroArt rubro={b.rubro} monogram={brand.monogram} />
+      {variant === 'obra' && (
+        <div class="d-chip-card" aria-hidden="true">
+          <p class="d-cc-h">Cotiza en un mensaje</p>
+          <ul>
+            {c.services.slice(0, 3).map((s) => (
+              <li>{s.title}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {variant === 'taller' && (
+        <div class="d-chip-card" aria-hidden="true">
+          <p class="d-cc-h">Así trabajamos</p>
+          <ol>
+            {c.steps.map((s, i) => (
+              <li class:list={{ on: i === 1 }}>{s.title}</li>
+            ))}
+          </ol>
+        </div>
+      )}
+      {variant === 'clinica' && (b.hours?.length || b.address) && (
+        <div class="d-chip-card" aria-hidden="true">
+          <p class="d-cc-h">{b.hours?.length ? 'Horario de atención' : 'Te esperamos en'}</p>
+          <p class="d-cc-t">{b.hours?.length ? b.hours.slice(0, 2).join(' · ') : b.address}</p>
+        </div>
+      )}
     </div>
   </section>
 
@@ -226,6 +263,12 @@ const [TitleTag, SectionTag, CardTag] =
       display: none;
     }
   }
+  /* En celular el nombre del negocio manda: el CTA ya está en el hero y en la franja de /p. */
+  @media (max-width: 480px) {
+    .d-head .d-btn-sm {
+      display: none;
+    }
+  }
   .d-btn {
     display: inline-flex;
     align-items: center;
@@ -310,6 +353,7 @@ const [TitleTag, SectionTag, CardTag] =
     margin-right: 4px;
   }
   .d-hero-art {
+    position: relative;
     border-radius: 24px;
     overflow: hidden;
     border: 1px solid var(--d-line);
