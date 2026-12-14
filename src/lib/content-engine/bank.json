@@ -1,0 +1,740 @@
+{
+  "schemaVersion": 4,
+  "active": "ferreteria",
+  "projects": [
+    {
+      "id": "ferreteria",
+      "idea": "El pedido que cambió por un rodillo",
+      "line": "Autoridad",
+      "blocker": "Revisar la propuesta B y definir la locución.",
+      "target": "2026-12-17",
+      "stage": "Arena",
+      "createdAt": "2026-12-14T12:30:00.000Z",
+      "updatedAt": "2026-12-14T12:30:00.000Z",
+      "version": 1,
+      "history": [
+        {
+          "at": "2026-12-14T12:30:00.000Z",
+          "action": "Investigación inicial y auditoría de conceptos"
+        }
+      ],
+      "research": {
+        "topic": "El pedido que cambió por un rodillo",
+        "date": "2026-12-14",
+        "audience": "Dueños de ferreterías y comercios que cotizan por chat.",
+        "evidence": "Un cambio de una unidad modifica el total y el mensaje. Caso de prueba propio, sin datos de audiencia.",
+        "competition": "Frente a las demos de automatización, aquí el espectador puede reproducir el cálculo.",
+        "originality": "El comprador cambia de opinión cuando el mensaje ya está armado.",
+        "feasibility": "Alta. Hay demo propia y se puede grabar sin datos personales.",
+        "resources": "Demo local, tres capturas de carrito, voz autorizada, grafismo de ticket y efectos originales",
+        "hours": 6,
+        "story": "El precio inicial es correcto hasta que llega otra instrucción.",
+        "business": "Diagnóstico de pedidos por WhatsApp con enlace a la demo.",
+        "sources": [
+          {
+            "id": "ref0",
+            "reference": "xapiensys@9f6cf88 · src/pages/demos/ferreteria.astro",
+            "finding": "DEMO-006 a S/ 64, DEMO-007 a S/ 18, DEMO-008 a S/ 12. Precios ficticios."
+          },
+          {
+            "id": "ref1",
+            "reference": "xapiensys@9f6cf88 · src/lib/whatsapp.ts",
+            "finding": "El enlace prepara texto, el usuario decide si lo envía."
+          },
+          {
+            "id": "ref2",
+            "reference": "videos-agencia@dd1854c · contexto/sistema-guiones.md §2",
+            "finding": "Formato E, prueba real del flujo. Sin testimonio de cliente."
+          },
+          {
+            "id": "test",
+            "reference": "videos-agencia · scripts/prueba-pedido.py · Chromium local 14/12/2026",
+            "finding": "Carrito y texto de enlace pasaron de 176 a 158. Al vaciar, href vuelve a #. No hubo envío."
+          }
+        ],
+        "trends": []
+      },
+      "packaging": {
+        "titles": [
+          "Le pedí a la IA que probara mi ferretería con un pedido que cambia",
+          "Un rodillo de más. ¿Lo detectas antes de enviar?",
+          "Construí con IA una prueba para mi tienda de ejemplo"
+        ],
+        "thumbnails": [
+          "Ticket oscuro, S/ 176 en grande y rodillo coral sobre la segunda unidad. «¿SOBRA UNO?»",
+          "Dos totales enfrentados, S/ 176 y S/ 158. Cursor detenido entre ambos. «¿CUÁL ENVÍAS?»"
+        ],
+        "promise": "Seguir el cambio del carrito hasta el texto preparado y encontrar el límite del sistema.",
+        "hook": "¿Enviarías este pedido por ciento setenta y seis soles?",
+        "difference": "Revelar el mensaje antes de abrir WhatsApp.",
+        "click": "Un total sospechoso que puedes calcular.",
+        "stay": "Comprobar qué ocurre con una copia anterior.",
+        "share": "Una prueba de tres pasos para quien atiende pedidos."
+      },
+      "proposals": [
+        {
+          "id": "A",
+          "title": "Un rodillo de más. ¿Lo detectas antes de enviar?",
+          "thumbnail": "Ticket y segundo rodillo",
+          "hook": "Ya estaba listo el pedido. Y llegó otro mensaje.",
+          "structure": "Mostrador, corrección tardía, lectura cruzada.",
+          "surprise": "El primer total estaba bien.",
+          "demo": "Rehacer el pedido desde cero.",
+          "resolution": "Confirmar cantidades con el comprador.",
+          "cta": "¿Qué te corrigen más?",
+          "segments": "El cambio · lectura final",
+          "audit": {
+            "score": [18, 17, 17, 16, 9, 9],
+            "strength": "Dolor reconocible.",
+            "weakness": "Reconstruir un chat alarga la apertura.",
+            "risk": "Que parezca un cliente real.",
+            "fix": "Rotular dramatización y cortar el saludo."
+          }
+        },
+        {
+          "id": "B",
+          "title": "Le pedí a la IA que probara mi ferretería con un pedido que cambia",
+          "thumbnail": "Dos tickets, S/ 176 y S/ 158",
+          "hook": "¿Enviarías este pedido por ciento setenta y seis soles?",
+          "structure": "Predicción, prueba de cambio, comprobación del enlace y caso límite.",
+          "surprise": "La copia vieja todavía dice 176.",
+          "demo": "Codex automatiza el navegador. El carrito hace las cuentas.",
+          "resolution": "Tres controles antes de enviar.",
+          "cta": "¿Qué cambio probarías en tu tienda?",
+          "segments": "Ticket · corrección · enlace · vaciado",
+          "audit": {
+            "score": [19, 19, 18, 19, 10, 9],
+            "strength": "Prueba visible, sin gasto de API.",
+            "weakness": "La suma sola da poco recorrido.",
+            "risk": "Atribuir IA al carrito.",
+            "fix": "Mostrar el test y separar claramente al asistente del código de tienda."
+          }
+        }
+      ],
+      "assets": [
+        {
+          "id": "a0",
+          "kind": "Captura",
+          "path": "captures/pedido176.png",
+          "availability": "Local",
+          "license": "Demo propia · revisar marca y derechos antes de publicar",
+          "sceneId": "s01"
+        },
+        {
+          "id": "a1",
+          "kind": "Captura",
+          "path": "captures/catalogo.png",
+          "availability": "Local",
+          "license": "Demo propia · revisar marca y derechos antes de publicar",
+          "sceneId": "s02"
+        },
+        {
+          "id": "a2",
+          "kind": "Captura",
+          "path": "captures/pedido158.png",
+          "availability": "Local",
+          "license": "Demo propia · revisar marca y derechos antes de publicar",
+          "sceneId": "s05"
+        },
+        {
+          "id": "a3",
+          "kind": "Texto extraído",
+          "path": "captures/pedido176.txt",
+          "availability": "Local",
+          "license": "Demo propia · revisar marca y derechos antes de publicar",
+          "sceneId": "s07"
+        },
+        {
+          "id": "a4",
+          "kind": "Texto extraído",
+          "path": "captures/pedido158.txt",
+          "availability": "Local",
+          "license": "Demo propia · revisar marca y derechos antes de publicar",
+          "sceneId": "s07"
+        },
+        {
+          "id": "a5",
+          "kind": "Captura",
+          "path": "captures/vacio.png",
+          "availability": "Local",
+          "license": "Demo propia · revisar marca y derechos antes de publicar",
+          "sceneId": "s09"
+        },
+        {
+          "id": "voz",
+          "kind": "Voz",
+          "path": "audio/ferreteria.wav",
+          "availability": "No disponible",
+          "license": "Pendiente de autorización"
+        }
+      ],
+      "narrations": [],
+      "compositions": [
+        {
+          "id": "Pilar",
+          "format": "16:9",
+          "fps": 30,
+          "scenes": ["s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s10", "s11"]
+        },
+        {
+          "id": "Corte",
+          "format": "9:16",
+          "fps": 30,
+          "scenes": ["s03", "s05", "s07", "s09"]
+        }
+      ],
+      "renders": [],
+      "clips": [
+        {
+          "id": "reel1",
+          "sceneId": "s03",
+          "hook": "¿Para qué usar inteligencia artificial si esto se resuelve con una calculadora? Para que alguien repita la misma compra cada vez que cambiemos la tienda",
+          "context": "Ferretería demo · precios ficticios",
+          "development": "Explicar el papel de la IA",
+          "reward": "IA para probar · código para sumar",
+          "subtitles": "¿Para qué usar inteligencia artificial si esto se resuelve con una calculadora? Para que alguien repita la misma compra cada vez que cambiemos la tienda. Codex escribió una prueba que abre la página, elige la categoría Pinturas y pulsa los botones como lo haría una persona. El precio lo pone el catálogo. El total lo calcula el carrito. La prueba tiene que avisar si el resultado se aparta del que calculamos por separado.",
+          "framing": "Alternar selector y ficha · captura sobre subtítulos en zona segura",
+          "title": "¿IA para sumar?",
+          "description": "Codex escribe una prueba para el catálogo de ejemplo.",
+          "path": "exports/reel1.mp4",
+          "verified": false
+        },
+        {
+          "id": "reel2",
+          "sceneId": "s05",
+          "hook": "Un pedido de ciento setenta y seis soles acaba de cambiar",
+          "context": "Ferretería demo · precios ficticios",
+          "development": "Resolver el cambio",
+          "reward": "Quita uno · S/ 158",
+          "subtitles": "Un pedido de ciento setenta y seis soles acaba de cambiar. El comprador quiere un rodillo en vez de dos. Hay que quitar una unidad de dieciocho soles. Pulso menos una vez. El renglón sigue ahí. Cambia el dos por un uno y la línea baja de treinta y seis a dieciocho. El nuevo total es ciento cincuenta y ocho. Si borrabas toda la línea, ibas a cotizar ciento cuarenta. ¿Cuál de esas dos operaciones hace tu tienda?",
+          "framing": "Fijo sobre el control menos · captura sobre subtítulos en zona segura",
+          "title": "Un rodillo cambia el total",
+          "description": "Un cambio de cantidad en la demo de Xapiensys.",
+          "path": "exports/reel2.mp4",
+          "verified": false
+        },
+        {
+          "id": "reel3",
+          "sceneId": "s07",
+          "hook": "Hay una forma de probar el botón de WhatsApp sin mandarle nada a nadie",
+          "context": "Ferretería demo · precios ficticios",
+          "development": "Comprobar sin enviar",
+          "reward": "Leer antes de enviar",
+          "subtitles": "Hay una forma de probar el botón de WhatsApp sin mandarle nada a nadie. En esta demo leemos la dirección que tiene el botón y extraemos la parte que contiene el texto. Aquí está la primera versión. Dos rodillos, ciento setenta y seis soles. Y aquí la que obtuvimos después del cambio. Un rodillo, ciento cincuenta y ocho. Las dos comprobaciones pasaron. Eso prueba qué mensaje se preparó. La entrega del mensaje es otra prueba.",
+          "framing": "Plano partido · captura sobre subtítulos en zona segura",
+          "title": "Prueba el enlace sin enviar nada",
+          "description": "Así comprobamos el texto de un pedido ficticio.",
+          "path": "exports/reel3.mp4",
+          "verified": false
+        },
+        {
+          "id": "reel4",
+          "sceneId": "s09",
+          "hook": "¿Qué pasa con el botón de pedir cuando borras todo el carrito? En la ferretería de prueba pulso Vaciar",
+          "context": "Ferretería demo · precios ficticios",
+          "development": "Ensayar cancelación",
+          "reward": "Vacío · sin pedido",
+          "subtitles": "¿Qué pasa con el botón de pedir cuando borras todo el carrito? En la ferretería de prueba pulso Vaciar. Las líneas desaparecen. También desaparece el total. Ahora reviso el destino del botón. Antes tenía el mensaje completo. Ahora queda un numeral y el control figura como deshabilitado. Es una prueba que puedes pedir en cualquier demo. Agrega algo, cambia una cantidad y cancela todo. Revisa qué queda listo para enviar en cada paso.",
+          "framing": "Abrir encuadre · captura sobre subtítulos en zona segura",
+          "title": "¿Qué queda al vaciar tu carrito?",
+          "description": "El último paso de nuestra prueba de compra.",
+          "path": "exports/reel4.mp4",
+          "verified": false
+        }
+      ],
+      "publications": [
+        {
+          "id": "post0",
+          "platform": "YouTube",
+          "title": "Le pedí a la IA que probara mi ferretería con un pedido que cambia",
+          "description": "Un pedido ficticio, dos totales y el enlace de WhatsApp. Codex escribió la prueba. La tienda hace las cuentas.",
+          "cta": "Repite la compra en la demo. ¿Qué otra corrección probarías?",
+          "path": "renders/ferreteria.mp4",
+          "status": "Borrador",
+          "link": "https://xapiensys.com/demos/ferreteria?utm_source=youtube&utm_medium=organic&utm_campaign=pedido&utm_content=post0"
+        },
+        {
+          "id": "post1",
+          "platform": "YouTube Shorts",
+          "title": "¿Por qué le pedí a la IA que comprara pintura?",
+          "description": "Prueba de navegador con Codex en una tienda demo.",
+          "cta": "¿Qué le pedirías probar después?",
+          "path": "exports/reel1.mp4",
+          "status": "Borrador",
+          "link": "https://xapiensys.com/demos/ferreteria?utm_source=youtube&utm_medium=organic&utm_campaign=pedido&utm_content=post1",
+          "clipId": "reel1"
+        },
+        {
+          "id": "post2",
+          "platform": "TikTok",
+          "title": "¿176 o 158 soles?",
+          "description": "Quita un rodillo en el carrito de ejemplo antes de confirmar.",
+          "cta": "¿Cuánto te dio?",
+          "path": "exports/reel2.mp4",
+          "status": "Borrador",
+          "link": "https://xapiensys.com/demos/ferreteria?utm_source=tiktok&utm_medium=organic&utm_campaign=pedido&utm_content=post2",
+          "clipId": "reel2"
+        },
+        {
+          "id": "post3",
+          "platform": "Instagram Reels",
+          "title": "Revisa el pedido antes de abrir WhatsApp",
+          "description": "Comparación del texto de dos enlaces reales en nuestra demo.",
+          "cta": "Guárdalo para tu próxima prueba.",
+          "path": "exports/reel3.mp4",
+          "status": "Borrador",
+          "link": "https://xapiensys.com/demos/ferreteria?utm_source=instagram&utm_medium=organic&utm_campaign=pedido&utm_content=post3",
+          "clipId": "reel3"
+        },
+        {
+          "id": "post4",
+          "platform": "Facebook Reels",
+          "title": "Cuando cancelan el pedido completo",
+          "description": "Probamos qué ocurre con el botón de la tienda demo al vaciar el carrito.",
+          "cta": "¿Qué cambio te piden en el mostrador?",
+          "path": "exports/reel4.mp4",
+          "status": "Borrador",
+          "link": "https://xapiensys.com/demos/ferreteria?utm_source=facebook&utm_medium=organic&utm_campaign=pedido&utm_content=post4",
+          "clipId": "reel4"
+        }
+      ],
+      "metrics": [],
+      "experiments": [],
+      "leads": [],
+      "conversions": [],
+      "finances": [],
+      "eligibility": [],
+      "opportunities": [],
+      "qa": [],
+      "script": {
+        "proposal": "B",
+        "scenes": [
+          {
+            "id": "s01",
+            "seconds": 20,
+            "goal": "Abrir la duda",
+            "voice": "¿Enviarías este pedido por ciento setenta y seis soles? Dos galones de pintura blanca, dos rodillos y una brocha. La cuenta cuadra. Pero justo antes de enviarlo llega una corrección. «De los rodillos, déjame uno». Te doy un segundo. ¿Qué total le confirmarías ahora?",
+            "visual": "Ticket y pregunta en paralelo",
+            "extras": "Rótulo permanente DEMO · precios ficticios",
+            "capture": "pedido176.png",
+            "camera": "Acercamiento al segundo renglón",
+            "motion": "Círculo sobre cantidad",
+            "screen": "¿S/ 176 o S/ 158?",
+            "subtitles": "¿Enviarías este pedido por ciento setenta y seis soles? Dos galones de pintura blanca, dos rodillos y una brocha. La cuenta cuadra. Pero justo antes de enviarlo llega una corrección. «De los rodillos, déjame uno». Te doy un segundo. ¿Qué total le confirmarías ahora?",
+            "music": "Sin música en prueba. Considerar lofi con licencia tras mezclar la voz.",
+            "sfx": "Dos pulsos y pausa",
+            "transition": "Corte por coincidencia en el dato destacado",
+            "state": "Pendiente"
+          },
+          {
+            "id": "s02",
+            "seconds": 30,
+            "goal": "Delimitar la prueba",
+            "voice": "Le pedí a Codex que pusiera a prueba la ferretería de Xapiensys. Es una tienda de demostración. Los precios son ficticios y el cambio de pedido lo escribimos para esta prueba. Lo que vas a ver sí ocurrió en el navegador. Guardamos capturas y también el texto que el botón prepara para WhatsApp. Ahí es donde puede esconderse una diferencia que la pantalla del carrito no te deja ver.",
+            "visual": "Abrir el catálogo de pinturas",
+            "extras": "Rótulo permanente DEMO · precios ficticios",
+            "capture": "catalogo.png",
+            "camera": "Plano general a fichas",
+            "motion": "Resaltar etiquetas de ejemplo",
+            "screen": "Ferretería de prueba",
+            "subtitles": "Le pedí a Codex que pusiera a prueba la ferretería de Xapiensys. Es una tienda de demostración. Los precios son ficticios y el cambio de pedido lo escribimos para esta prueba. Lo que vas a ver sí ocurrió en el navegador. Guardamos capturas y también el texto que el botón prepara para WhatsApp. Ahí es donde puede esconderse una diferencia que la pantalla del carrito no te deja ver.",
+            "music": "Sin música en prueba. Considerar lofi con licencia tras mezclar la voz.",
+            "sfx": "Clic seco",
+            "transition": "Corte por coincidencia en el dato destacado",
+            "state": "Pendiente"
+          },
+          {
+            "id": "s03",
+            "seconds": 32,
+            "goal": "Explicar el papel de la IA",
+            "voice": "¿Para qué usar inteligencia artificial si esto se resuelve con una calculadora? Para que alguien repita la misma compra cada vez que cambiemos la tienda. Codex escribió una prueba que abre la página, elige la categoría Pinturas y pulsa los botones como lo haría una persona. El precio lo pone el catálogo. El total lo calcula el carrito. La prueba tiene que avisar si el resultado se aparta del que calculamos por separado.",
+            "visual": "Editor real junto al navegador",
+            "extras": "Rótulo permanente DEMO · precios ficticios",
+            "capture": "scripts/prueba-pedido.py",
+            "camera": "Alternar selector y ficha",
+            "motion": "Seguir la secuencia de cinco clics",
+            "screen": "IA para probar · código para sumar",
+            "subtitles": "¿Para qué usar inteligencia artificial si esto se resuelve con una calculadora? Para que alguien repita la misma compra cada vez que cambiemos la tienda. Codex escribió una prueba que abre la página, elige la categoría Pinturas y pulsa los botones como lo haría una persona. El precio lo pone el catálogo. El total lo calcula el carrito. La prueba tiene que avisar si el resultado se aparta del que calculamos por separado.",
+            "music": "Sin música en prueba. Considerar lofi con licencia tras mezclar la voz.",
+            "sfx": "Teclas suaves",
+            "transition": "Corte por coincidencia en el dato destacado",
+            "state": "Pendiente",
+            "marker": "[INICIO REEL 01] … [FIN REEL 01]"
+          },
+          {
+            "id": "s04",
+            "seconds": 29,
+            "goal": "Fijar el punto de partida",
+            "voice": "Haz la primera cuenta conmigo. Cada galón cuesta sesenta y cuatro soles. Dos suman ciento veintiocho. Cada rodillo cuesta dieciocho. Con dos añadimos treinta y seis. Falta la brocha, doce soles más. Total, ciento setenta y seis. Mira el detalle de la derecha. Hay tres líneas, aunque acabamos de agregar cinco unidades. Si solo cuentas filas, el siguiente cambio te va a pasar de largo.",
+            "visual": "Desglose de cinco unidades",
+            "extras": "Rótulo permanente DEMO · precios ficticios",
+            "capture": "pedido176.png",
+            "camera": "Recorrido vertical",
+            "motion": "Sumar por línea",
+            "screen": "128 + 36 + 12",
+            "subtitles": "Haz la primera cuenta conmigo. Cada galón cuesta sesenta y cuatro soles. Dos suman ciento veintiocho. Cada rodillo cuesta dieciocho. Con dos añadimos treinta y seis. Falta la brocha, doce soles más. Total, ciento setenta y seis. Mira el detalle de la derecha. Hay tres líneas, aunque acabamos de agregar cinco unidades. Si solo cuentas filas, el siguiente cambio te va a pasar de largo.",
+            "music": "Sin música en prueba. Considerar lofi con licencia tras mezclar la voz.",
+            "sfx": "Tres notas ascendentes",
+            "transition": "Corte por coincidencia en el dato destacado",
+            "state": "Pendiente"
+          },
+          {
+            "id": "s05",
+            "seconds": 34,
+            "goal": "Resolver el cambio",
+            "voice": "Un pedido de ciento setenta y seis soles acaba de cambiar. El comprador quiere un rodillo en vez de dos. Hay que quitar una unidad de dieciocho soles. Pulso menos una vez. El renglón sigue ahí. Cambia el dos por un uno y la línea baja de treinta y seis a dieciocho. El nuevo total es ciento cincuenta y ocho. Si borrabas toda la línea, ibas a cotizar ciento cuarenta. ¿Cuál de esas dos operaciones hace tu tienda?",
+            "visual": "Carrito antes y después",
+            "extras": "Rótulo permanente DEMO · precios ficticios",
+            "capture": "pedido158.png",
+            "camera": "Fijo sobre el control menos",
+            "motion": "Alternar tomas en el clic",
+            "screen": "Quita uno · S/ 158",
+            "subtitles": "Un pedido de ciento setenta y seis soles acaba de cambiar. El comprador quiere un rodillo en vez de dos. Hay que quitar una unidad de dieciocho soles. Pulso menos una vez. El renglón sigue ahí. Cambia el dos por un uno y la línea baja de treinta y seis a dieciocho. El nuevo total es ciento cincuenta y ocho. Si borrabas toda la línea, ibas a cotizar ciento cuarenta. ¿Cuál de esas dos operaciones hace tu tienda?",
+            "music": "Sin música en prueba. Considerar lofi con licencia tras mezclar la voz.",
+            "sfx": "Pulsación y confirmación",
+            "transition": "Corte por coincidencia en el dato destacado",
+            "state": "Pendiente",
+            "marker": "[INICIO REEL 02] … [FIN REEL 02]"
+          },
+          {
+            "id": "s06",
+            "seconds": 30,
+            "goal": "Introducir el segundo problema",
+            "voice": "Hasta acá yo habría dado la prueba por terminada. Pero piensa en la persona que prepara el pedido. Puede que nunca vea el carrito. Solo verá el mensaje que le llegue. Si la pantalla muestra un rodillo y el mensaje todavía pide dos, la suma perfecta de la pantalla sirve de muy poco. Así que vamos a mirar qué está a punto de salir de la tienda.",
+            "visual": "Recorrido del total al enlace",
+            "extras": "Rótulo permanente DEMO · precios ficticios",
+            "capture": "pedido158.png",
+            "camera": "Bajar al botón",
+            "motion": "Pasar del botón a su destino",
+            "screen": "¿Y el mensaje?",
+            "subtitles": "Hasta acá yo habría dado la prueba por terminada. Pero piensa en la persona que prepara el pedido. Puede que nunca vea el carrito. Solo verá el mensaje que le llegue. Si la pantalla muestra un rodillo y el mensaje todavía pide dos, la suma perfecta de la pantalla sirve de muy poco. Así que vamos a mirar qué está a punto de salir de la tienda.",
+            "music": "Sin música en prueba. Considerar lofi con licencia tras mezclar la voz.",
+            "sfx": "Pausa de ambiente",
+            "transition": "Corte por coincidencia en el dato destacado",
+            "state": "Pendiente"
+          },
+          {
+            "id": "s07",
+            "seconds": 33,
+            "goal": "Comprobar sin enviar",
+            "voice": "Hay una forma de probar el botón de WhatsApp sin mandarle nada a nadie. En esta demo leemos la dirección que tiene el botón y extraemos la parte que contiene el texto. Aquí está la primera versión. Dos rodillos, ciento setenta y seis soles. Y aquí la que obtuvimos después del cambio. Un rodillo, ciento cincuenta y ocho. Las dos comprobaciones pasaron. Eso prueba qué mensaje se preparó. La entrega del mensaje es otra prueba.",
+            "visual": "Comparar texto extraído, ocultar URL y números de contacto",
+            "extras": "Rótulo permanente DEMO · precios ficticios",
+            "capture": "pedido176.txt + pedido158.txt",
+            "camera": "Plano partido",
+            "motion": "Subrayar solo diferencias",
+            "screen": "Leer antes de enviar",
+            "subtitles": "Hay una forma de probar el botón de WhatsApp sin mandarle nada a nadie. En esta demo leemos la dirección que tiene el botón y extraemos la parte que contiene el texto. Aquí está la primera versión. Dos rodillos, ciento setenta y seis soles. Y aquí la que obtuvimos después del cambio. Un rodillo, ciento cincuenta y ocho. Las dos comprobaciones pasaron. Eso prueba qué mensaje se preparó. La entrega del mensaje es otra prueba.",
+            "music": "Sin música en prueba. Considerar lofi con licencia tras mezclar la voz.",
+            "sfx": "Doble clic",
+            "transition": "Corte por coincidencia en el dato destacado",
+            "state": "Pendiente",
+            "marker": "[INICIO REEL 03] … [FIN REEL 03]"
+          },
+          {
+            "id": "s08",
+            "seconds": 31,
+            "goal": "Probar el límite",
+            "voice": "Ahora mira lo que dejé guardado desde el principio. Es una copia del primer texto, tomada antes de tocar el botón menos. Vuelvo a leerla y sigue diciendo dos rodillos. Tiene sentido. El carrito puede cambiar su enlace, pero una copia que ya sacaste de ahí queda como estaba. Si atiendes por chat y alguien corrige su pedido, de nada sirve actualizar la pantalla y seguir trabajando con la primera captura.",
+            "visual": "Congelar la copia y actualizar el pedido de la derecha",
+            "extras": "Rótulo permanente DEMO · precios ficticios",
+            "capture": "pedido176.txt",
+            "camera": "Cenital de dos recibos",
+            "motion": "Sello de versión anterior",
+            "screen": "La copia sigue en 176",
+            "subtitles": "Ahora mira lo que dejé guardado desde el principio. Es una copia del primer texto, tomada antes de tocar el botón menos. Vuelvo a leerla y sigue diciendo dos rodillos. Tiene sentido. El carrito puede cambiar su enlace, pero una copia que ya sacaste de ahí queda como estaba. Si atiendes por chat y alguien corrige su pedido, de nada sirve actualizar la pantalla y seguir trabajando con la primera captura.",
+            "music": "Sin música en prueba. Considerar lofi con licencia tras mezclar la voz.",
+            "sfx": "Papel breve",
+            "transition": "Corte por coincidencia en el dato destacado",
+            "state": "Pendiente"
+          },
+          {
+            "id": "s09",
+            "seconds": 32,
+            "goal": "Ensayar cancelación",
+            "voice": "¿Qué pasa con el botón de pedir cuando borras todo el carrito? En la ferretería de prueba pulso Vaciar. Las líneas desaparecen. También desaparece el total. Ahora reviso el destino del botón. Antes tenía el mensaje completo. Ahora queda un numeral y el control figura como deshabilitado. Es una prueba que puedes pedir en cualquier demo. Agrega algo, cambia una cantidad y cancela todo. Revisa qué queda listo para enviar en cada paso.",
+            "visual": "Carrito vacío y comprobación del atributo",
+            "extras": "Rótulo permanente DEMO · precios ficticios",
+            "capture": "vacio.png",
+            "camera": "Abrir encuadre",
+            "motion": "Retirar las líneas y mostrar el valor leído",
+            "screen": "Vacío · sin pedido",
+            "subtitles": "¿Qué pasa con el botón de pedir cuando borras todo el carrito? En la ferretería de prueba pulso Vaciar. Las líneas desaparecen. También desaparece el total. Ahora reviso el destino del botón. Antes tenía el mensaje completo. Ahora queda un numeral y el control figura como deshabilitado. Es una prueba que puedes pedir en cualquier demo. Agrega algo, cambia una cantidad y cancela todo. Revisa qué queda listo para enviar en cada paso.",
+            "music": "Sin música en prueba. Considerar lofi con licencia tras mezclar la voz.",
+            "sfx": "Descenso corto",
+            "transition": "Corte por coincidencia en el dato destacado",
+            "state": "Pendiente",
+            "marker": "[INICIO REEL 04] … [FIN REEL 04]"
+          },
+          {
+            "id": "s10",
+            "seconds": 28,
+            "goal": "Dar un protocolo de uso",
+            "voice": "Si mañana tuviera que revisar el sistema de pedidos de una tienda, empezaría con una sola compra y una corrección. Anotaría la cantidad que pidió la persona, haría la cuenta aparte y leería el mensaje final. Si cualquiera de los tres falla, ya sé dónde mirar. Todavía quedaría comprobar existencias, pago y entrega con el negocio. En esta prueba no cobramos ni despachamos nada.",
+            "visual": "Tres marcas ligadas al recibo",
+            "extras": "Rótulo permanente DEMO · precios ficticios",
+            "capture": "pedido158.png",
+            "camera": "Acercamiento gradual",
+            "motion": "Encender una marca por comprobación",
+            "screen": "Cantidad · importe · mensaje",
+            "subtitles": "Si mañana tuviera que revisar el sistema de pedidos de una tienda, empezaría con una sola compra y una corrección. Anotaría la cantidad que pidió la persona, haría la cuenta aparte y leería el mensaje final. Si cualquiera de los tres falla, ya sé dónde mirar. Todavía quedaría comprobar existencias, pago y entrega con el negocio. En esta prueba no cobramos ni despachamos nada.",
+            "music": "Sin música en prueba. Considerar lofi con licencia tras mezclar la voz.",
+            "sfx": "Tres clics cortos",
+            "transition": "Corte por coincidencia en el dato destacado",
+            "state": "Pendiente"
+          },
+          {
+            "id": "s11",
+            "seconds": 24,
+            "goal": "Cerrar con el primer ticket",
+            "voice": "Vuelvo a la pregunta del comienzo. ¿Enviarías el pedido de ciento setenta y seis? Yo lo dejaría como la primera versión. El que confirmaría es el de ciento cincuenta y ocho, con un solo rodillo. En la descripción tienes la demo para repetirlo. ¿Qué cambio de último minuto le harías probar a tu tienda?",
+            "visual": "Segundo ticket en primer plano",
+            "extras": "Rótulo permanente DEMO · precios ficticios",
+            "capture": "pedido158.png",
+            "camera": "Volver al plano inicial",
+            "motion": "Apartar la versión anterior",
+            "screen": "¿Qué cambio probarías?",
+            "subtitles": "Vuelvo a la pregunta del comienzo. ¿Enviarías el pedido de ciento setenta y seis? Yo lo dejaría como la primera versión. El que confirmaría es el de ciento cincuenta y ocho, con un solo rodillo. En la descripción tienes la demo para repetirlo. ¿Qué cambio de último minuto le harías probar a tu tienda?",
+            "music": "Sin música en prueba. Considerar lofi con licencia tras mezclar la voz.",
+            "sfx": "Resolución suave",
+            "transition": "Corte por coincidencia en el dato destacado",
+            "state": "Pendiente"
+          }
+        ]
+      }
+    },
+    {
+      "id": "empresa",
+      "idea": "Intenté construir una empresa desde cero con IA",
+      "line": "Autoridad",
+      "blocker": "Falta reconstruir qué hizo la IA y documentar gastos reales.",
+      "target": "2026-12-23",
+      "stage": "Arena",
+      "createdAt": "2026-12-14T12:30:00.000Z",
+      "updatedAt": "2026-12-14T12:30:00.000Z",
+      "version": 1,
+      "history": [
+        {
+          "at": "2026-12-14T12:30:00.000Z",
+          "action": "Investigación inicial y auditoría de conceptos"
+        }
+      ],
+      "research": {
+        "topic": "Intenté construir una empresa desde cero con IA",
+        "date": "2026-12-14",
+        "audience": "Emprendedores con una idea y poca experiencia técnica.",
+        "evidence": "La historia del repositorio permite seguir el cambio de una web a un sistema comercial. Sin cifras de demanda.",
+        "competition": "Diarios de emprendimiento. Falta medir cobertura local.",
+        "originality": "Mostrar lo que quedó fuera de la oferta y por qué.",
+        "feasibility": "Media. Requiere validar decisiones con Jefferson.",
+        "resources": "Historial, capturas anonimizadas, bitácora de horas y gastos",
+        "hours": 10,
+        "story": "¿En qué momento un proyecto técnico se puede ofrecer a alguien?",
+        "business": "Diagnóstico de alcance para un primer servicio digital.",
+        "sources": [
+          {
+            "id": "ref0",
+            "reference": "xapiensys@01d7d41",
+            "finding": "Primer commit del proyecto. No acredita fecha de fundación ni ventas."
+          },
+          {
+            "id": "ref1",
+            "reference": "xapiensys@9f6cf88 · docs/ESTRATEGIA.md",
+            "finding": "La estrategia pide validar demanda antes de construir."
+          },
+          {
+            "id": "ref2",
+            "reference": "videos-agencia@dd1854c · contexto/ideas-agencia.md",
+            "finding": "Existe interés editorial interno por mostrar el proceso."
+          }
+        ],
+        "trends": []
+      },
+      "packaging": {
+        "titles": [
+          "Intenté montar una agencia con IA. ¿Qué pude vender de verdad?",
+          "De mi primer commit a una oferta que puedo explicar",
+          "¿Cuánta agencia cabe en una laptop?"
+        ],
+        "thumbnails": [
+          "Izquierda, terminal. Derecha, hoja de propuesta. Texto «¿YA ES EMPRESA?»",
+          "Laptop cerrada y una factura en blanco. Texto «FALTA VENDER»."
+        ],
+        "promise": "Separar software construido, oferta y venta probada.",
+        "hook": "Mi primer commit no era una empresa.",
+        "difference": "Contrastar hitos con evidencia fechada.",
+        "click": "La brecha entre abrir una web y cobrar.",
+        "stay": "Ver qué sobrevivió a la poda del catálogo.",
+        "share": "Checklist para un socio que quiere emprender."
+      },
+      "proposals": [
+        {
+          "id": "A",
+          "title": "De mi primer commit a una oferta que puedo explicar",
+          "thumbnail": "Terminal y propuesta",
+          "hook": "Mi primer commit no era una empresa.",
+          "structure": "Origen, exceso de funciones, primera oferta.",
+          "surprise": "La decisión más útil pudo ser quitar algo.",
+          "demo": "Comparar dos versiones del catálogo.",
+          "resolution": "Listar lo que aún falta validar.",
+          "cta": "¿Qué sacarías tú?",
+          "segments": "Primer commit · catálogo · oferta",
+          "audit": {
+            "score": [17, 18, 17, 16, 8, 10],
+            "strength": "Historia propia.",
+            "weakness": "Riesgo de cronología lenta.",
+            "risk": "Confundir intención con venta.",
+            "fix": "Abrir con dos capturas y verificar la intervención de IA."
+          }
+        },
+        {
+          "id": "B",
+          "title": "¿Cuánta agencia cabe en una laptop?",
+          "thumbnail": "Laptop y factura vacía",
+          "hook": "¿Qué parte harías sin IA mañana?",
+          "structure": "Auditar diseño, código y atención.",
+          "surprise": "Una tarea sigue requiriendo al dueño.",
+          "demo": "Reconstruir una decisión con y sin asistencia.",
+          "resolution": "Separar ahorro medido y tareas abiertas.",
+          "cta": "¿Cuál delegarías?",
+          "segments": "Costos · límites",
+          "audit": {
+            "score": [17, 16, 16, 14, 9, 9],
+            "strength": "Reto replicable.",
+            "weakness": "Sin línea base todavía.",
+            "risk": "Atribuir horas sin registro.",
+            "fix": "Cronometrar una tarea aislada y omitir ahorros globales."
+          }
+        }
+      ],
+      "assets": [],
+      "narrations": [],
+      "compositions": [],
+      "renders": [],
+      "clips": [],
+      "publications": [],
+      "metrics": [],
+      "experiments": [],
+      "leads": [],
+      "conversions": [],
+      "finances": [],
+      "eligibility": [],
+      "opportunities": [],
+      "qa": []
+    },
+    {
+      "id": "duelo",
+      "idea": "Claude Code vs. Codex en el mismo sistema",
+      "line": "Alcance",
+      "blocker": "Dos ejecuciones independientes y presupuestos equivalentes pendientes.",
+      "target": "2026-12-28",
+      "stage": "Arena",
+      "createdAt": "2026-12-14T12:30:00.000Z",
+      "updatedAt": "2026-12-14T12:30:00.000Z",
+      "version": 1,
+      "history": [
+        {
+          "at": "2026-12-14T12:30:00.000Z",
+          "action": "Investigación inicial y auditoría de conceptos"
+        }
+      ],
+      "research": {
+        "topic": "Claude Code vs. Codex en el mismo sistema",
+        "date": "2026-12-14",
+        "audience": "Desarrolladores y dueños que evalúan asistentes.",
+        "evidence": "El archivo J2 ya propone una prueba reproducible, todavía sin ejecutar.",
+        "competition": "Formato versus habitual en las referencias internas. No hay ranking medido.",
+        "originality": "Juzgar a ciegas con un cambio tardío.",
+        "feasibility": "Media. Registrar planes, versiones, tiempo y límites sin compras.",
+        "resources": "Dos copias limpias del mismo SHA, prompt, reloj, tests y capturas",
+        "hours": 8,
+        "story": "Una corrección de pedido puede cambiar el resultado.",
+        "business": "Revisión técnica de prototipos y sistemas.",
+        "sources": [
+          {
+            "id": "ref0",
+            "reference": "videos-agencia@dd1854c · guiones/2026-12-jefferson-tres-ias-una-web.md",
+            "finding": "Precedente de prueba controlada y bloqueo por falta de evidencia."
+          },
+          {
+            "id": "ref1",
+            "reference": "xapiensys@9f6cf88 · src/pages/demos/ferreteria.astro",
+            "finding": "Referencia funcional para comparar cantidades y totales."
+          }
+        ],
+        "trends": []
+      },
+      "packaging": {
+        "titles": [
+          "Claude Code vs. Codex. ¿Quién entrega un carrito que aguanta cambios?",
+          "Dos agentes, un pedido y una corrección de último minuto",
+          "¿Elegirías el mismo sistema sin ver quién lo hizo?"
+        ],
+        "thumbnails": [
+          "Dos tickets sin marca. Una línea tachada. Texto «¿A O B?»",
+          "Dos carritos y un cronómetro. Texto «MISMO PEDIDO»."
+        ],
+        "promise": "Probar alta, corrección, vaciado y móvil con el mismo encargo.",
+        "hook": "Los dos tienen que sobrevivir a este cambio.",
+        "difference": "Publicar fallos, reintentos y configuración.",
+        "click": "Resolver un duelo real.",
+        "stay": "Revelar autoría tras puntuar.",
+        "share": "Protocolo para evaluar un proveedor."
+      },
+      "proposals": [
+        {
+          "id": "A",
+          "title": "¿Elegirías el mismo sistema sin ver quién lo hizo?",
+          "thumbnail": "Tickets A y B",
+          "hook": "Elige uno antes de ver el nombre.",
+          "structure": "Uso a ciegas, cambio, revelación.",
+          "surprise": "Puede haber empate.",
+          "demo": "Grabar la misma tarea en móvil.",
+          "resolution": "Separar preferencia de fallos.",
+          "cta": "¿Cambiarías tu voto?",
+          "segments": "Voto · revelación",
+          "audit": {
+            "score": [18, 18, 17, 15, 9, 8],
+            "strength": "Involucra al espectador.",
+            "weakness": "Preferencia subjetiva.",
+            "risk": "Sesgo de orden.",
+            "fix": "Sortear el orden y mostrar errores."
+          }
+        },
+        {
+          "id": "B",
+          "title": "Claude Code vs. Codex. ¿Quién entrega un carrito que aguanta cambios?",
+          "thumbnail": "Cronómetro y dos carritos",
+          "hook": "Los dos tienen que sobrevivir a este cambio.",
+          "structure": "Mismo prompt, pruebas ocultas, clasificación.",
+          "surprise": "Quitar la última unidad.",
+          "demo": "Prompt idéntico «Crea un carrito móvil con precios en soles, altas, bajas y vaciado». Dos copias, 20 min, sin pistas. Un punto por alta, baja, vaciado y móvil a 360 px.",
+          "resolution": "Mostrar pruebas y empates, sin generalizar a otros proyectos.",
+          "cta": "¿Qué prueba faltó?",
+          "segments": "Última unidad · móvil · empate",
+          "audit": {
+            "score": [18, 19, 18, 16, 10, 9],
+            "strength": "Reglas claras.",
+            "weakness": "Exige dos sesiones.",
+            "risk": "Planes desiguales o ganador anticipado.",
+            "fix": "Guardar versiones y costos, repetir si las condiciones difieren."
+          }
+        }
+      ],
+      "assets": [],
+      "narrations": [],
+      "compositions": [],
+      "renders": [],
+      "clips": [],
+      "publications": [],
+      "metrics": [],
+      "experiments": [],
+      "leads": [],
+      "conversions": [],
+      "finances": [],
+      "eligibility": [],
+      "opportunities": [],
+      "qa": []
+    }
+  ]
+}

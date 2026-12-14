@@ -93,3 +93,7 @@ Reutiliza activos existentes y trátalos como ilustraciones conceptuales, nunca 
 - Unificar precios entre catálogo, páginas, FAQ, Tommy, cotizador y JSON-LD; los precios del catálogo en PEN, y el cotizador aún puede pedir presupuesto en USD solo si el texto lo identifica explícitamente como preferencia de presupuesto, no precio de venta.
 - No crear demos nuevas ni selector de divisas en esta entrega; usar las demos ya existentes. No cambiar apps.
 - Rama/repo tienen cambios locales de documentación de coordinación; preservarlos y no descartar. Revisar `git status`/`diff` antes de editar y desplegar. No incluir `.env`, credenciales ni datos privados en el build.
+
+# Content Engine V4 · 2026-12-14
+
+Codex en codex/content-v4. Alcance, turnos y pruebas en [HANDOFF.md](../HANDOFF.md). Conserva Command, FORJA, PITCH y agenda.

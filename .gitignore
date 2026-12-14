@@ -13,3 +13,6 @@ assets/src/
 
 # Capturas locales de Google Maps (teléfonos de negocios): no se suben al repo
 capturas/
+
+# Medios locales de Content Engine V4
+media-workspace/

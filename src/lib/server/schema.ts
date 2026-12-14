@@ -379,3 +379,11 @@ export const pitchSessions = pgTable(
   },
   (t) => [index('pitch_sessions_demo_idx').on(t.demoId)],
 );
+
+// Documento privado compartido por el equipo. Solo una revisión puede ganar cada escritura.
+export const contentEngine = pgTable('content_engine', {
+  id: text('id').primaryKey(),
+  revision: integer('revision').notNull(),
+  document: jsonb('document').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
