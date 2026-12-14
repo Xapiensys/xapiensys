@@ -1,23 +1,15 @@
 ---
 import EquipoLayout from '@/layouts/EquipoLayout.astro';
 import { isAdmin } from '@/lib/server/adminAuth';
-import { openStudio } from '@/lib/server/contentEngine';
 import Studio from '@/components/equipo/content/Studio';
 export const prerender = false;
 if (!isAdmin(Astro.cookies)) return Astro.redirect('/admin/login?next=/equipo/contenido');
 Astro.response.headers.set('cache-control', 'private, no-store');
 Astro.response.headers.set('x-robots-tag', 'noindex');
-const initial = await openStudio().catch(() => null);
-if (!initial) Astro.response.status = 503;
+// El worker anterior puede conservar el HTML. El banco solo se entrega por la API autenticada.
 ---
 
 <EquipoLayout title="Estudio de contenido">
-  {initial ? (
-    <Studio initial={initial} client:load />
-  ) : (
-    <main class="ce">
-      <p role="alert">No se pudo abrir el banco. Verifica la migración y el contrato.</p>
-      <a href="/equipo/contenido">Reintentar</a>
-    </main>
-  )}
+  <link rel="preload" href="/api/equipo/contenido" as="fetch" crossorigin="anonymous" />
+  <Studio client:load />
 </EquipoLayout>

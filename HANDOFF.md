@@ -3,12 +3,12 @@
 Agente activo: Codex · integración y publicación autorizada
 Fase actual: integrar main, verificar publicación y preservar datos privados
 Tarea asignada: camino al primer pilar, sin publicar ni cambiar el sistema comercial.
-Rama de trabajo: codex/content-v4 (local). Restauración: restore/antes-content-v4.
-Último commit relevante: 06cc261 (web), 1b1bca4 (contrato y migración), be4d265 (video)
-Estado: MVP local probado. Tres conceptos, once escenas en revisión, cuatro cortes candidatos y cinco borradores. Sin publicación.
+Rama de trabajo: codex/content-v4. Base de publicación: restore/pre-publicacion-v4 (3f4ab62).
+Último commit relevante: 6f01575 (integración con PR 14), 2413926 (motor en main de videos-agencia).
+Estado: MVP probado con el modo sin conexión de Command. Subida del código autorizada. Verificar main remoto y despliegue. El video sigue en revisión.
 Archivos modificados: docs, HANDOFF, ignores, drizzle 0007, schema, server y lib content-engine, página y API de contenido, enlace del hub, componentes privados, tipos de Base.astro y tests. Consultar git diff --stat restore/antes-content-v4.
 Decisiones técnicas: contrato único en xapiensys, intercambio explícito con videos-agencia.
-Errores pendientes: lint global previo, SEO privado, sin voz ni máster. Pruebas y límites en docs/CONTENT_ENGINE.md.
+Errores pendientes: GitHub devolvió 403 para Xapiensys en la comprobación de escritura. Revisar acceso del conector. Sin voz ni máster.
 Próximo paso: Jefferson revisa el enfoque B de ferretería y el guion. Revisar la voz y el costo antes de cualquier generación.
 
 Leer este archivo y el del otro repositorio antes de cada fase. Registrar agente y tarea primero.

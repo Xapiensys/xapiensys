@@ -24,7 +24,37 @@ async function request(body: unknown): Promise<Pick<Session, 'document' | 'revis
   if (!response.ok) throw Error(result.error ?? 'No se pudo guardar.');
   return result;
 }
-export default function Studio({ initial }: { initial: Session }) {
+export default function Studio() {
+  const [initial, open] = useState<Session>();
+  const [error, fail] = useState('');
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const response = await fetch(api, { signal: controller.signal });
+        if (response.status === 401) {
+          window.location.replace('/admin/login?next=/equipo/contenido');
+          return;
+        }
+        if (!response.ok) throw Error();
+        open(await response.json());
+      } catch {
+        if (!controller.signal.aborted)
+          fail('No se pudo abrir el banco. Comprueba la conexión y la migración.');
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, []);
+  if (initial) return <Workspace initial={initial} />;
+  return (
+    <main class="ce">
+      <p role="status">{error || 'Abriendo el estudio…'}</p>
+      {error && <a href="/equipo/contenido">Reintentar</a>}
+    </main>
+  );
+}
+function Workspace({ initial }: { initial: Session }) {
   const [state, set] = useState<Session>(initial),
     [tab, select] = useState(0),
     [error, fail] = useState(''),
