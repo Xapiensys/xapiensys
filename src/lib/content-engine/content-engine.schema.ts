@@ -1,44 +1,5 @@
 import { z } from 'zod';
-
-export const stages = [
-  'Idea',
-  'Investigación',
-  'Validación',
-  'Arena',
-  'Guion oficial',
-  'Producción',
-  'Render',
-  'Control de calidad',
-  'Extracción',
-  'Publicación',
-  'Análisis',
-  'Optimización',
-] as const;
-export const channels = [
-  'YouTube',
-  'YouTube Shorts',
-  'TikTok',
-  'Instagram Reels',
-  'Facebook Reels',
-] as const;
-export const windows = ['24 h', '72 h', '7 días', '30 días'] as const;
-export const checks = {
-  editorial: 'Promesa, gancho, claridad, rigor, ritmo, originalidad, resolución y valor',
-  visual: 'Legibilidad, tipografía, encuadres, transiciones y ausencia de cuadros negros',
-  sound: 'Audio sin saturación, voz clara y subtítulos sincronizados',
-  file: 'Duración, formato, resolución, zonas seguras e integridad del archivo',
-  brand: 'Identidad, CTA contextual y relevancia comercial sin intrusiones',
-  rights: 'Fuentes, licencias, divulgaciones, permiso de uso, autenticidad y políticas',
-};
-export const weights = [20, 20, 20, 20, 10, 10] as const;
-export const fields = [
-  'Paquete',
-  'Gancho',
-  'Narrativa',
-  'Evidencia',
-  'Reutilización',
-  'Estrategia',
-] as const;
+import { stages, channels, windows, checks, weights } from './vocabulary.ts';
 const obj = z.strictObject,
   id = z.string().regex(/^[a-zA-Z0-9_-]{1,80}$/);
 const text = z.string().trim().min(1).max(4000);
@@ -49,7 +10,7 @@ const qty = z.int().min(0).max(1e10),
 const link = z
   .url({ protocol: /^https?$/ })
   .max(1200)
-  .refine((x) => !new URL(x).username && !new URL(x).password);
+  .refine((x) => URL.canParse(x) && !new URL(x).username && !new URL(x).password);
 const file = z
   .string()
   .max(200)
@@ -362,7 +323,16 @@ export const engine = obj({
         p.clips.every((c) => hasScene(c.sceneId)),
       'Referencia audiovisual inválida',
     );
-    check(step < 7 || p.renders.some((r) => r.kind === 'Máster'), 'Registra un máster');
+    const masters = p.renders.filter((r) => r.kind === 'Máster');
+    check(
+      step < 7 || (masters.length === 1 && p.renders.some((r) => r.kind === 'Prueba')),
+      'Registra prueba y máster',
+    );
+    check(
+      p.clips.every((c) => !c.verified || (step >= 8 && c.end! <= (masters[0]?.seconds ?? 0))),
+      'Verifica los límites del corte contra el máster',
+    );
+    check(step < 8 || scenes.every((s) => s.state === 'Lista'), 'Quedan escenas sin revisar');
     check(step < 8 || p.qa.length === Object.keys(checks).length, 'Completa la auditoría');
     for (const a of p.publications) {
       const clip = p.clips.find((c) => c.id === a.clipId);
@@ -383,8 +353,11 @@ export const engine = obj({
       'Registra una publicación',
     );
     check(
-      p.metrics.every((m) => pub(m.publicationId)?.status === 'Publicada') &&
-        new Set(p.metrics.map((m) => m.publicationId + m.window)).size === p.metrics.length,
+      p.metrics.every(
+        (m) =>
+          pub(m.publicationId)?.status === 'Publicada' &&
+          Object.values(m).some((v) => typeof v === 'number'),
+      ) && new Set(p.metrics.map((m) => m.publicationId + m.window)).size === p.metrics.length,
       'Medición duplicada o sin publicación',
     );
     check(

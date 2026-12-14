@@ -1,0 +1,460 @@
+.ce {
+  --line: 1px solid var(--color-border-strong);
+  max-width: 1580px;
+  margin: auto;
+  padding: 0 clamp(16px, 4vw, 64px) 70px;
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.ce :is(h1, h2, h3, strong, .logo) {
+  font-family: var(--font-heading);
+  line-height: 1.2;
+  color: var(--color-text);
+  font-weight: 600;
+}
+.ce h1 {
+  font-size: clamp(24px, 2.35vw, 38px);
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.ce h2 {
+  font-size: 22px;
+  margin: 32px 0 16px;
+  letter-spacing: -0.02em;
+}
+.ce h3 {
+  font-size: 21px;
+  margin: 14px 0;
+}
+.ce p,
+.ce dd,
+.ce li {
+  color: var(--color-text-soft);
+  margin: 10px 0;
+}
+.ce small,
+.ce .crumb,
+.ce dt {
+  color: var(--color-text-dim);
+  font-size: 13px;
+}
+.ce a {
+  color: var(--color-text-soft);
+  text-decoration: none;
+}
+.ce header,
+.ce .top,
+.ce .tools,
+.ce .asset,
+.ce .project,
+.ce .event,
+.ce .meter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.ce header {
+  min-height: 80px;
+  border-bottom: var(--line);
+  margin-bottom: 34px;
+}
+.ce .logo {
+  font-size: 16px;
+  letter-spacing: 0.055em;
+  white-space: nowrap;
+}
+.ce .logo b {
+  color: var(--color-cyan);
+  font-size: 22px;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+.ce .logo span {
+  font-weight: 400;
+  color: var(--color-text-dim);
+  letter-spacing: 0;
+  margin-left: 6px;
+}
+.ce button,
+.ce select,
+.ce textarea,
+.ce input:not([hidden]) {
+  color: var(--color-text);
+  font: inherit;
+  padding: 10px 14px;
+  border: var(--line);
+  border-radius: 8px;
+  background: var(--color-surface);
+  max-width: 100%;
+  min-height: 44px;
+}
+.ce button,
+.ce summary,
+.ce select {
+  cursor: pointer;
+  font-size: 14px;
+}
+.ce button {
+  font-weight: 500;
+}
+.ce button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.ce button:hover,
+.ce summary:hover,
+.ce a:hover {
+  color: var(--color-cyan);
+  border-color: var(--color-cyan-a42);
+}
+.ce .primary {
+  background: var(--color-cyan);
+  color: var(--color-on-cyan);
+  font-weight: 600;
+  border: 0;
+  padding: 12px 20px;
+}
+.ce button.primary:hover {
+  background: var(--color-cyan-bright);
+}
+.ce .shell {
+  display: grid;
+  grid-template-columns: 205px minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 68px);
+}
+.ce aside {
+  border-right: var(--line);
+  padding-right: 22px;
+}
+.ce aside strong {
+  font-size: 17px;
+  display: block;
+  padding: 10px 0 28px;
+}
+.ce em,
+.ce .hero small,
+.ce .scene small,
+.ce .duel small,
+.ce .project b {
+  font: 500 12px/1.5 monospace;
+  color: var(--color-cyan-bright);
+  letter-spacing: 0.06em;
+}
+.ce em {
+  background: var(--color-cyan-a12);
+  padding: 4px 7px;
+  border-radius: 4px;
+  margin-left: 5px;
+}
+.ce nav,
+.ce .legacy {
+  display: grid;
+  gap: 5px;
+}
+.ce nav button,
+.ce button.project {
+  background: none;
+  text-align: left;
+  border: 0;
+  color: var(--color-text-soft);
+  padding: 12px;
+}
+.ce nav button small {
+  font: 12px monospace;
+  margin-right: 10px;
+}
+.ce nav button[aria-current],
+.ce nav button:hover,
+.ce button.project:hover {
+  background: var(--color-cyan-a12);
+  color: var(--color-cyan-bright);
+}
+.ce .legacy {
+  font-size: 13px;
+  border-top: var(--line);
+  margin-top: 26px;
+  padding: 22px 10px;
+  gap: 17px;
+}
+.ce .top select {
+  width: 265px;
+  text-overflow: ellipsis;
+}
+.ce .feedback {
+  position: sticky;
+  top: 5px;
+  z-index: 2;
+  color: var(--color-cyan-bright);
+  background: var(--color-bg);
+  font-size: 14px;
+  min-height: 24px;
+}
+.ce .warning,
+.ce [role='alert'] {
+  color: var(--color-danger);
+}
+.ce fieldset {
+  min-inline-size: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.ce .hero {
+  border: var(--line);
+  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+  background: var(--color-surface-raised);
+}
+.ce .hero div {
+  position: relative;
+  padding: clamp(24px, 3vw, 46px);
+  width: 65%;
+}
+.ce .hero h2 {
+  font-size: clamp(30px, 3.15vw, 52px);
+  letter-spacing: -0.048em;
+  line-height: 1.06;
+  margin: 15px 0;
+}
+.ce .hero p {
+  font-size: 15px;
+  margin-bottom: 24px;
+}
+.ce .art {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: 40%;
+}
+.ce .stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding: 26px 0;
+  border-bottom: var(--line);
+}
+.ce .stats strong {
+  display: block;
+  font-size: 26px;
+  letter-spacing: -0.04em;
+  margin-top: 5px;
+}
+.ce .split,
+.ce .duel,
+.ce .entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(20px, 3vw, 50px);
+}
+.ce button.project,
+.ce .event,
+.ce .asset {
+  width: 100%;
+  border-radius: 0;
+  border-top: var(--line);
+  justify-content: flex-start;
+  min-height: 85px;
+  padding: 14px 4px;
+}
+.ce .project span,
+.ce .event small,
+.ce .asset small {
+  display: block;
+  font-size: 13px;
+  color: var(--color-text-dim);
+  margin: 4px 0;
+}
+.ce .project strong {
+  font-size: 17px;
+}
+.ce .project b,
+.ce .asset select {
+  margin-left: auto;
+}
+.ce .event time {
+  min-width: 57px;
+  color: var(--color-violet-pale);
+  font-weight: 600;
+  font-size: 14px;
+}
+.ce .event {
+  font-size: 14px;
+}
+.ce details {
+  border-top: var(--line);
+  padding: 10px 0;
+  margin: 8px 0;
+}
+.ce summary {
+  padding: 12px 0;
+  color: var(--color-cyan-bright);
+}
+.ce .entry,
+.ce .duel {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 18px 0;
+}
+.ce .wide,
+.ce .duel label {
+  grid-column: 1/-1;
+}
+.ce label {
+  display: grid;
+  gap: 7px;
+  color: var(--color-text-soft);
+  font-size: 14px;
+  align-content: start;
+}
+.ce label :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+}
+.ce textarea {
+  resize: vertical;
+}
+.ce label.check {
+  display: flex;
+  align-items: center;
+  margin: 12px 0;
+}
+.ce input[type='checkbox'] {
+  width: 20px;
+  accent-color: var(--color-cyan);
+  margin-right: 12px;
+}
+.ce dl div {
+  display: grid;
+  grid-template-columns: 26% minmax(0, 1fr);
+  gap: 16px;
+  border-top: var(--line);
+  padding: 10px 0;
+}
+.ce dd {
+  font-size: 14px;
+  margin: 0;
+}
+.ce .duel section,
+.ce .scene {
+  background: var(--color-surface);
+  border: var(--line);
+  border-radius: 14px;
+  padding: clamp(16px, 2vw, 30px);
+  margin-bottom: 22px;
+}
+.ce .meter {
+  font-size: 13px;
+}
+.ce meter {
+  min-width: 0;
+  margin-left: auto;
+  accent-color: var(--color-cyan);
+}
+@media (max-width: 1050px) {
+  .ce .shell {
+    display: block;
+  }
+  .ce nav {
+    display: flex;
+    overflow: auto;
+    padding: 6px 0;
+    margin-bottom: 20px;
+  }
+  .ce nav button {
+    white-space: nowrap;
+  }
+  .ce aside {
+    padding: 0;
+    border: 0;
+  }
+  .ce aside strong,
+  .ce .legacy {
+    display: none;
+  }
+  .ce header {
+    margin-bottom: 10px;
+  }
+  .ce .hero div {
+    padding: 30px;
+  }
+}
+@media (max-width: 760px) {
+  .ce .duel,
+  .ce .split,
+  .ce .entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ce .split {
+    gap: 0;
+  }
+  .ce .logo span,
+  .ce .tools small {
+    display: none;
+  }
+  .ce .tools {
+    gap: 6px;
+  }
+  .ce .tools button {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  .ce .logo {
+    font-size: 13px;
+  }
+  .ce .logo b {
+    margin: 0;
+  }
+  .ce .top,
+  .ce .asset {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .ce .top select,
+  .ce .asset select {
+    width: 100%;
+  }
+  .ce .hero div {
+    padding: 22px;
+    width: 100%;
+  }
+  .ce .hero h2 {
+    max-width: 80%;
+  }
+  .ce .art {
+    width: 29%;
+    height: auto;
+    top: 38px;
+    right: -12px;
+  }
+  .ce .stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .ce nav button {
+    padding: 10px;
+  }
+  .ce nav button small {
+    display: none;
+  }
+  .ce header {
+    min-height: 64px;
+  }
+  .ce h2 {
+    margin-top: 24px;
+  }
+  .ce .entry label {
+    min-width: 0;
+  }
+  .ce .project strong {
+    font-size: 16px;
+  }
+}
+.ce .project > small {
+  flex: none;
+}
+.ce .tools small {
+  white-space: nowrap;
+}
