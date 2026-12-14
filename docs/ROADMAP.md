@@ -255,3 +255,10 @@ Vamos a ejecutar la fase F<N>. Antes de escribir código:
 Luego implementa, verifica los criterios de aceptación de la fase con comandos reales
 (build, check, Lighthouse) y termina con un resumen de lo hecho y lo pendiente.
 ```
+
+## Content Engine V4 · rama local del 14 de diciembre
+
+- [x] Prototipo funcional privado, contrato, copia recuperable y banco inicial. Ver [auditoría y pruebas](CONTENT_ENGINE.md).
+- [x] Ensayos locales de la corrección del pedido en dos formatos, en videos-agencia.
+- [ ] Revisión humana del candidato 03, voz, montaje del pilar y auditoría del máster.
+- [ ] Cortes y publicaciones reales, seguimiento y autorización independiente de despliegue.

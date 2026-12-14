@@ -97,3 +97,5 @@ Reutiliza activos existentes y trátalos como ilustraciones conceptuales, nunca 
 # Content Engine V4 · 2026-12-14
 
 Codex en codex/content-v4. Alcance, turnos y pruebas en [HANDOFF.md](../HANDOFF.md). Conserva Command, FORJA, PITCH y agenda.
+
+MVP probado localmente en 06cc261. Sin push ni despliegue. Véanse [pruebas y límites](CONTENT_ENGINE.md). El turno de edición queda libre.
