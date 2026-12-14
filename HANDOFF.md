@@ -1,7 +1,7 @@
 # Xapiensys Content Engine V4 · xapiensys
 
-Agente activo: Codex · cierre de turno, sin escrituras pendientes
-Fase actual: MVP y pruebas de control de calidad, distribución y medición
+Agente activo: Codex · integración y publicación autorizada
+Fase actual: integrar main, verificar publicación y preservar datos privados
 Tarea asignada: camino al primer pilar, sin publicar ni cambiar el sistema comercial.
 Rama de trabajo: codex/content-v4 (local). Restauración: restore/antes-content-v4.
 Último commit relevante: 06cc261 (web), 1b1bca4 (contrato y migración), be4d265 (video)
