@@ -69,13 +69,14 @@ const samples = Object.entries(fixtures).map(([slug, d]) => ({
 
     <section class="eq-section">
       <h2 class="eq-h2">Ruta de hoy</h2>
+      <p class="eq-muted pl-offline" data-offline-state hidden></p>
       {todayDemos.length === 0 ? (
         <p class="eq-muted">
           Ningún objetivo de la ruta de hoy tiene demo. Fórjala desde su ficha en{' '}
           <a href="/equipo/admin#ruta">el radar</a>.
         </p>
       ) : (
-        <ul class="pl-list">
+        <ul class="pl-list" data-offline-list>
           {todayDemos.map((d) => (
             <li class="eq-card pl-item">
               <div>
@@ -153,7 +154,34 @@ const samples = Object.entries(fixtures).map(([slug, d]) => ({
   </main>
 </EquipoLayout>
 
+<script>
+  // Deja guardadas la ficha y el pitch de la ruta de hoy para abrirlos sin señal.
+  const state = document.querySelector<HTMLElement>('[data-offline-state]');
+  const urls = [
+    '/equipo/pitch',
+    ...Array.from(
+      document.querySelectorAll<HTMLAnchorElement>('[data-offline-list] a[href^="/equipo/"]'),
+      (a) => a.getAttribute('href')!,
+    ),
+  ];
+  if ('serviceWorker' in navigator && urls.length > 1) {
+    void navigator.serviceWorker.ready.then((reg) => {
+      const channel = new MessageChannel();
+      channel.port1.onmessage = (e: MessageEvent<{ saved: number }>) => {
+        if (!state) return;
+        state.textContent = `Guardado para usar sin señal: ${e.data.saved} pantallas de la ruta.`;
+        state.hidden = false;
+      };
+      reg.active?.postMessage({ type: 'precache', urls }, [channel.port2]);
+    });
+  }
+</script>
+
 <style>
+  .pl-offline {
+    margin: -6px 0 14px;
+    font-size: 14px;
+  }
   .pl-list {
     list-style: none;
     margin: 0;

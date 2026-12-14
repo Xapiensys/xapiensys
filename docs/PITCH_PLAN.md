@@ -275,12 +275,13 @@ Orden sugerido para no frenar la venta: F11.0 ya; F11.1 y F11.2 en paralelo con 
 - Radar: «Descartar marcados» (estado «No volver»), etiqueta «Fijo» para teléfonos sin WhatsApp y «Revisar rubro» cuando no se pudo clasificar. Primera captura real (20 ferreterías de Villa El Salvador) correcta.
 - Demo privada `/p/[token]`: franja de propuesta, días restantes, «Quiero esta web» por WhatsApp, asistente de chat de demostración; vencida → 404 con CTA.
 - PITCH: `/equipo/pitch` (ruta de hoy primero, otras demos, **ensayo con negocios ficticios** sin base de datos) y reproductor `PitchPlayer.astro` con 8 escenas, modos Express/Completo/Libre, notas (N), pantalla completa, Wake Lock y registro de la sesión.
+- **Cinco personalidades** (2026-12-14, segunda tanda): se suman mercado (comercio y gastronomía: ticket de pedido, etiquetas, sellos) y estudio (profesional y educación: editorial, filetes finos, números). Solo «otro» usa la base. Muestras ficticias nuevas: bodega, restaurante y academia.
+- Guion de campo en `notes.ts`: notas comunes + preguntas por rubro (`rubroNotes`) + objeciones en el cierre. Corregido: el panel de notas mostraba las de todas las escenas a la vez.
+- Sin conexión: `public/equipo-sw.js` (alcance `/equipo/`). Páginas con red primero y copia de respaldo; `/_astro` y fuentes en caché. Al abrir PITCH se guardan la ficha y el pitch de cada objetivo de la ruta de hoy.
 - Visitas «Interesado»/«Compró» crean lead `XP-####` con fuente «Visita en campo» en `/admin`.
 
 **Pendiente:**
 
-- Codex: su trabajo de temas no llegó al repositorio (2026-12-14). Si lo retoma: temas para los rubros que aún usan la base (gastronomía, comercio, profesional, educación) o reemplazar una variante con un componente propio en `registry.ts`; reescribir `notes.ts` y los kits de `src/lib/equipo/templates.ts` con el guion de campo; revisar pesos del puntaje.
-- Service Worker para el pitch sin conexión (hoy funciona offline una vez cargada la página, pero no tras recargar).
+- Codex: su trabajo de temas no llegó al repositorio (2026-12-14); Claude cubrió los rubros. Queda abierto: revisar pesos del puntaje con datos reales de visitas.
 - Fase 0 (§3): demo propia de X-Quote, muestras de X-Studio, pruebas de humo de las apps.
-- Primera corrida real de `npm run maps` en la laptop (no se pudo probar contra Maps en vivo desde el entorno de desarrollo).
 - Pulido F11.5 (fondo 3D, transiciones compartidas, presentador/Gamepad).

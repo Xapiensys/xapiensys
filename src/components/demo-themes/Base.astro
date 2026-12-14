@@ -13,11 +13,15 @@ import type { RubroId } from '@/lib/pitch/contract';
 type Props = ThemeProps;
 
 /** Personalidad visual por familia de rubro (variants.css). El resto usa la base. */
-const variants: Partial<Record<RubroId, 'obra' | 'taller' | 'clinica'>> = {
+const variants: Partial<Record<RubroId, 'obra' | 'taller' | 'clinica' | 'mercado' | 'estudio'>> = {
   construccion: 'obra',
   automotriz: 'taller',
   salud: 'clinica',
   belleza: 'clinica',
+  comercio: 'mercado',
+  gastronomia: 'mercado',
+  profesional: 'estudio',
+  educacion: 'estudio',
 };
 const { data, mode, ctaHref } = Astro.props;
 const { business: b, copy: c, brand } = data;
@@ -102,6 +106,27 @@ const [TitleTag, SectionTag, CardTag] =
         <div class="d-chip-card" aria-hidden="true">
           <p class="d-cc-h">{b.hours?.length ? 'Horario de atención' : 'Te esperamos en'}</p>
           <p class="d-cc-t">{b.hours?.length ? b.hours.slice(0, 2).join(' · ') : b.address}</p>
+        </div>
+      )}
+      {variant === 'mercado' && (
+        <div class="d-chip-card" aria-hidden="true">
+          <p class="d-cc-h">Pide por WhatsApp</p>
+          <ul>
+            {c.services.slice(0, 3).map((s) => (
+              <li>
+                <span>{s.title}</span>
+                <i></i>
+                <b>✓</b>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {variant === 'estudio' && (
+        <div class="d-chip-card" aria-hidden="true">
+          <p class="d-cc-h">Primer paso</p>
+          <p class="d-cc-t">{c.steps[0]?.title}</p>
+          <p class="d-cc-s">{c.steps[0]?.text}</p>
         </div>
       )}
     </div>
