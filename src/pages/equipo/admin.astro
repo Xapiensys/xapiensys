@@ -20,6 +20,7 @@ import {
 } from '@/lib/equipo/prospects';
 import { rubroIds, rubroLabels, type RubroId } from '@/lib/pitch/contract';
 import { ofertaNames } from '@/lib/equipo/labels';
+import mapsCapture from '@/lib/equipo/maps-capture.js?raw';
 
 export const prerender = false;
 
@@ -66,19 +67,21 @@ const errors: Record<string, string> = {
 };
 const importados = params.get('importados');
 
-// Búsquedas listas para abrir en Google Maps (rubros × distritos de arranque).
-const searches = [
+// Captura sin terminal: qué y dónde buscar en Maps, y el marcador que lee los resultados.
+const searchWhat = [
   'ferreterías',
   'talleres mecánicos',
-  'clínicas',
-  'policlínicos',
-  'bodegas y comercios',
-].flatMap((r) =>
-  targetDistricts.map((d) => ({
-    label: `${r} en ${d}`,
-    href: `https://www.google.com/maps/search/${encodeURIComponent(`${r} en ${d}, Lima`)}`,
-  })),
-);
+  'clínicas y policlínicos',
+  'consultorios dentales',
+  'bodegas y minimarkets',
+  'restaurantes',
+  'salones de belleza',
+  'academias',
+  'estudios contables',
+];
+const bookmarklet = `javascript:${encodeURIComponent(
+  mapsCapture.replace(/^\/\*[\s\S]*?\*\/\s*/, '').replace('__ORIGIN__', Astro.url.origin),
+)}`;
 const total = facets ? Object.values(facets.byStatus).reduce((s, n) => s + n, 0) : 0;
 const funnelSteps: { label: string; n: number }[] = results
   ? [
@@ -126,11 +129,12 @@ const barClass = (n: number) => `w${Math.round((n / maxStep) * 20) * 5}`;
     {importados !== null && (
       <p class="eq-notice" role="status">
         Importación lista: {importados} nuevos, {params.get('actualizados') ?? 0} actualizados
-        {Number(params.get('descartados')) > 0 &&
-          `, ${params.get('descartados')} filas sin nombre descartadas`}
+        {Number(params.get('sinNombre')) > 0 &&
+          `, ${params.get('sinNombre')} filas sin nombre descartadas`}
         .
       </p>
     )}
+    <p class="eq-notice" data-capture-status role="status" hidden></p>
     {params.get('descartados') && (
       <p class="eq-notice" role="status">
         {params.get('descartados')} objetivos descartados. Están en el estado «No volver» si los
@@ -347,60 +351,53 @@ const barClass = (n: number) => `w${Math.round((n / maxStep) * 20) * 5}`;
     </section>
 
     <section class="eq-section" id="importar">
-      <h2 class="eq-h2">Importar de Google Maps</h2>
+      <h2 class="eq-h2">Buscar negocios</h2>
       <div class="eq-grid">
-        <div class="eq-card">
-          <h3 class="h3">1. Captura</h3>
-          <p class="eq-muted">
-            En tu laptop, con el script local (sin API ni tarjeta). Abre Chrome, busca en Maps con
-            pausas entre negocios y guarda un JSON:
-          </p>
-          <pre><code>npm run maps -- "ferreterías en Villa El Salvador" --max 40</code></pre>
-          <p class="eq-muted small">
-            Guía completa en <code>scripts/maps/README.md</code>. También sirve cualquier CSV con
-            columnas como nombre, categoría, dirección, teléfono, web, rating y reseñas.
-          </p>
-          <details>
-            <summary>Búsquedas de arranque para abrir en Maps</summary>
-            <ul class="searches">
-              {searches.map((s) => (
-                <li>
-                  <a href={s.href} target="_blank" rel="noopener">
-                    {s.label}
-                  </a>
-                </li>
+        <form class="eq-card imp" data-maps-search>
+          <h3 class="h3">1. Busca en Google Maps</h3>
+          <label class="eq-field">
+            Qué
+            <select name="que">
+              {searchWhat.map((w) => (
+                <option value={w}>{w[0]!.toUpperCase() + w.slice(1)}</option>
               ))}
-            </ul>
-          </details>
-        </div>
-        <form
-          class="eq-card imp"
-          method="post"
-          action="/api/equipo/import"
-          enctype="multipart/form-data"
-        >
-          <h3 class="h3">2. Sube el archivo</h3>
-          <label class="eq-field">
-            Archivo JSON o CSV (máx. 2 MB)
-            <input type="file" name="archivo" accept=".json,.csv,application/json,text/csv" />
+            </select>
           </label>
           <label class="eq-field">
-            o pega los datos
-            <textarea name="datos" placeholder="nombre,categoría,dirección,teléfono…"></textarea>
-          </label>
-          <label class="eq-field">
-            Rubro (si la categoría de Maps no basta)
-            <select name="rubro">
-              <option value="">Detectar automáticamente</option>
-              {rubroIds.map((r) => (
-                <option value={r}>{rubroLabels[r]}</option>
+            Dónde
+            <select name="donde">
+              {targetDistricts.map((d) => (
+                <option value={d}>{d}</option>
               ))}
             </select>
           </label>
           <button class="eq-btn is-primary" type="submit">
-            Importar y calificar
+            Buscar en Maps <span aria-hidden="true">↗</span>
           </button>
+          <p class="eq-muted small">Se abre en otra pestaña. Esta se queda aquí.</p>
         </form>
+        <div class="eq-card imp">
+          <h3 class="h3">2. Toca «Capturar a Xapiensys»</h3>
+          <p class="eq-muted">
+            En la pestaña de Maps toca ese botón en tu barra de favoritos. Lee cada negocio con
+            pausas (más o menos un minuto por cada 20). Al terminar toca «Enviar a Xapiensys» y
+            vuelves aquí con todo importado y calificado.
+          </p>
+          <div class="bm" data-bm-setup>
+            <p class="small">
+              <b>Solo la primera vez:</b> arrastra este botón a tu barra de favoritos.
+            </p>
+            <a class="bm-btn" href={bookmarklet} data-bookmarklet draggable="true">
+              <span aria-hidden="true">⊕</span> Capturar a Xapiensys
+            </a>
+            <p class="eq-muted small">
+              ¿No ves la barra de favoritos? Pulsa Ctrl + Mayús + B en Chrome.
+            </p>
+          </div>
+          <p class="eq-muted small" data-bm-hint hidden>
+            Este botón no se usa aquí: arrástralo a tu barra de favoritos y tócalo en Google Maps.
+          </p>
+        </div>
         <form class="eq-card imp" method="post" action="/api/equipo/prospect">
           <h3 class="h3">¿Lo encontraste en la calle?</h3>
           <input type="hidden" name="accion" value="crear" />
@@ -439,6 +436,37 @@ const barClass = (n: number) => `w${Math.round((n / maxStep) * 20) * 5}`;
           </button>
         </form>
       </div>
+      <details class="eq-card more">
+        <summary>Subir un archivo de captura (opcional)</summary>
+        <form
+          class="imp"
+          method="post"
+          action="/api/equipo/import"
+          enctype="multipart/form-data"
+          data-import-form
+        >
+          <label class="eq-field">
+            Archivo JSON o CSV (máx. 2 MB)
+            <input type="file" name="archivo" accept=".json,.csv,application/json,text/csv" />
+          </label>
+          <label class="eq-field">
+            o pega los datos
+            <textarea name="datos" placeholder="nombre,categoría,dirección,teléfono…"></textarea>
+          </label>
+          <label class="eq-field">
+            Rubro (si la categoría de Maps no basta)
+            <select name="rubro">
+              <option value="">Detectar automáticamente</option>
+              {rubroIds.map((r) => (
+                <option value={r}>{rubroLabels[r]}</option>
+              ))}
+            </select>
+          </label>
+          <button class="eq-btn" type="submit">
+            Importar y calificar
+          </button>
+        </form>
+      </details>
     </section>
 
     <section class="eq-section" id="resultados">
@@ -503,7 +531,111 @@ const barClass = (n: number) => `w${Math.round((n / maxStep) * 20) * 5}`;
   </main>
 </EquipoLayout>
 
+<script>
+  // 1. Buscar: abre Google Maps en otra pestaña con la búsqueda armada.
+  document.querySelector<HTMLFormElement>('[data-maps-search]')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget as HTMLFormElement);
+    const q = `${String(f.get('que'))} en ${String(f.get('donde'))}, Lima`;
+    window.open(`https://www.google.com/maps/search/${encodeURIComponent(q)}?hl=es`, '_blank');
+  });
+
+  // El marcador solo funciona en Maps: aquí se arrastra, no se toca.
+  const hint = document.querySelector<HTMLElement>('[data-bm-hint]');
+  document.querySelector('[data-bookmarklet]')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (hint) hint.hidden = false;
+  });
+
+  // 2. Llega la captura del marcador (vía /equipo/recibir): se importa sola, una vez.
+  const status = document.querySelector<HTMLElement>('[data-capture-status]');
+  let pending: string | null = null;
+  try {
+    pending = sessionStorage.getItem('xp-captura');
+    sessionStorage.removeItem('xp-captura');
+  } catch {
+    pending = null;
+  }
+  if (pending) {
+    const form = document.querySelector<HTMLFormElement>('[data-import-form]');
+    const box = form?.querySelector<HTMLTextAreaElement>('textarea[name="datos"]');
+    try {
+      const data = JSON.parse(pending) as { items?: unknown[] };
+      if (!form || !box || !Array.isArray(data.items) || !data.items.length) throw new Error();
+      box.value = pending;
+      if (status) {
+        status.textContent = `Importando ${data.items.length} negocios de Google Maps…`;
+        status.hidden = false;
+      }
+      try {
+        localStorage.setItem('xp-bm-ok', '1');
+      } catch {
+        /* sin almacenamiento: no pasa nada */
+      }
+      form.requestSubmit();
+    } catch {
+      if (status) {
+        status.textContent = 'No pude leer la captura. Vuelve a tocar el botón en Google Maps.';
+        status.classList.add('is-error');
+        status.hidden = false;
+      }
+    }
+  }
+
+  // Ya instalado: la guía de instalación pasa a segundo plano.
+  try {
+    if (localStorage.getItem('xp-bm-ok'))
+      document.querySelector('[data-bm-setup]')?.classList.add('is-done');
+  } catch {
+    /* sin almacenamiento */
+  }
+</script>
+
 <style>
+  .bm {
+    display: grid;
+    justify-items: start;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 16px;
+    border-radius: 12px;
+    border: 1px dashed var(--color-cyan-a42);
+    background: var(--color-cyan-a06);
+  }
+  .bm p {
+    margin: 0;
+  }
+  .bm.is-done {
+    border-style: solid;
+    border-color: var(--color-border);
+    background: none;
+  }
+  .bm.is-done > p:first-child {
+    display: none;
+  }
+  .bm-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--color-cyan);
+    color: var(--color-on-cyan);
+    font-weight: 600;
+    cursor: grab;
+    box-shadow: var(--glow-cyan);
+  }
+  .bm-btn:active {
+    cursor: grabbing;
+  }
+  .more {
+    margin-top: 16px;
+  }
+  .more .imp {
+    margin-top: 14px;
+    max-width: 520px;
+  }
   .kpis {
     list-style: none;
     margin: 28px 0 0;
@@ -693,25 +825,8 @@ const barClass = (n: number) => `w${Math.round((n / maxStep) * 20) * 5}`;
     gap: 14px;
     align-content: start;
   }
-  pre {
-    overflow-x: auto;
-    padding: 12px;
-    border-radius: 10px;
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    font-size: 13px;
-  }
   .small {
     font-size: 13px;
-  }
-  .searches {
-    margin: 10px 0 0;
-    padding-left: 18px;
-    display: grid;
-    gap: 6px;
-  }
-  .searches a {
-    color: var(--color-cyan);
   }
   details summary {
     cursor: pointer;

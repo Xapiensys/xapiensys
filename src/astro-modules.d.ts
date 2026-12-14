@@ -7,3 +7,8 @@ declare module '*.astro' {
   const Component: AstroComponentFactory;
   export default Component;
 }
+
+declare module '*?raw' {
+  const text: string;
+  export default text;
+}

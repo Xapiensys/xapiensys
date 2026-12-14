@@ -1,0 +1,69 @@
+---
+/**
+ * Puente de la captura de Google Maps (src/lib/equipo/maps-capture.js). La pestaña llega desde
+ * google.com y la cookie de sesión es SameSite=Strict: en un salto entre sitios no viaja. Esta
+ * página pública no lee ni guarda nada en el servidor (los datos van en el #fragmento, que el
+ * navegador no envía); los deja en sessionStorage y sigue al radar desde el propio sitio, donde la
+ * cookie sí viaja. Si la sesión venció, los datos esperan al login en la misma pestaña.
+ */
+import EquipoLayout from '@/layouts/EquipoLayout.astro';
+
+export const prerender = true;
+---
+
+<EquipoLayout title="Recibiendo captura">
+  <main class="relay">
+    <p class="relay-dot" aria-hidden="true"></p>
+    <h1>Recibiendo tu captura…</h1>
+    <p data-relay-msg>Te llevo al Radar.</p>
+  </main>
+</EquipoLayout>
+
+<script>
+  const match = location.hash.match(/^#captura=(.+)$/);
+  const msg = document.querySelector('[data-relay-msg]');
+  if (match) {
+    try {
+      sessionStorage.setItem('xp-captura', decodeURIComponent(match[1]!));
+      location.replace('/equipo/admin#importar');
+    } catch {
+      if (msg)
+        msg.textContent = 'No pude guardar la captura en este navegador. Vuelve a intentarlo.';
+    }
+  } else {
+    location.replace('/equipo/admin#importar');
+  }
+</script>
+
+<style>
+  .relay {
+    min-height: 100dvh;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 10px;
+    padding: 24px;
+    text-align: center;
+  }
+  .relay h1 {
+    margin: 0;
+    font: 300 clamp(28px, 4vw, 40px) / 1.1 var(--font-heading);
+  }
+  .relay p {
+    margin: 0;
+    color: var(--color-text-soft);
+  }
+  .relay-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-cyan);
+    box-shadow: var(--glow-cyan);
+    animation: relay-pulse 1s var(--ease-enter) infinite alternate;
+  }
+  @keyframes relay-pulse {
+    to {
+      opacity: 0.3;
+    }
+  }
+</style>
