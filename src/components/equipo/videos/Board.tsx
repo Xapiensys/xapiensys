@@ -1,19 +1,47 @@
 /**
- * CONTENIDO · tablero de videos. Cuatro columnas (Idea → Guion → Grabar → Publicado), tarjetas
- * que se abren en un panel para escribir, y guardado automático. Nada obligatorio.
+ * CONTENIDO · proyectos audiovisuales. Tres vistas sobre los mismos datos: Tablero (etapas),
+ * Guiones (registro por proyecto y por mes, con versiones y puntaje) y Calendario. Cada proyecto
+ * guarda versiones de su guion (v1, v2…) con puntaje 1–100; al marcar una como definitiva el
+ * proyecto queda cerrado hasta que se reabra. Guardado automático.
  */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   blankVideo,
+  currentDraft,
+  MAX_DRAFTS,
+  newDraft,
+  normalize,
   platforms,
   stageHints,
   stageIds,
   stageLabels,
   type Board as BoardData,
+  type Draft,
   type StageId,
   type Video,
 } from '@/lib/content/videos';
+import { scoreScript, type ScriptScore } from '@/lib/content/scriptScore';
 import './board.css';
+
+type View = 'tablero' | 'guiones' | 'calendario';
+const views: { id: View; label: string }[] = [
+  { id: 'tablero', label: 'Tablero' },
+  { id: 'guiones', label: 'Guiones' },
+  { id: 'calendario', label: 'Calendario' },
+];
+const tier = (n: number) => (n >= 80 ? 'top' : n >= 60 ? 'good' : n >= 40 ? 'mid' : 'low');
+const byN = (a: Draft, b: Draft) => a.n - b.n;
+/** Fecha local AAAA-MM-DD de un instante ISO (la versión se escribió ese día, en tu zona). */
+const localDay = (iso: string) => new Date(iso).toLocaleDateString('en-CA');
+const monthKey = (d: string) => d.slice(0, 7);
+const monthName = (key: string) => {
+  const s = new Intl.DateTimeFormat('es-PE', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${key}-01T00:00:00Z`));
+  return s.charAt(0).toUpperCase() + s.slice(1);
+};
 
 const api = '/api/equipo/videos';
 type Save = 'ok' | 'saving' | 'error' | 'offline';
@@ -45,6 +73,15 @@ export default function Board() {
   const [message, setMessage] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
+  const [view, setView] = useState<View>('tablero');
+  useEffect(() => {
+    const saved = localStorage.getItem('xp-vb-view');
+    if (saved === 'guiones' || saved === 'calendario') setView(saved);
+  }, []);
+  const pick = (v: View) => {
+    setView(v);
+    localStorage.setItem('xp-vb-view', v);
+  };
   const timer = useRef<number | undefined>(undefined);
   const inFlight = useRef(false);
   const queued = useRef<BoardData | null>(null);
@@ -56,7 +93,7 @@ export default function Board() {
       if (res.status === 401) return location.assign('/admin/login?next=/equipo/contenido');
       if (!res.ok) throw new Error();
       const data = (await res.json()) as { board: BoardData; revision: number; connected: boolean };
-      setBoard(data.board);
+      setBoard(normalize(data.board));
       rev.current = data.revision;
       setConnected(data.connected);
       setSave(data.connected ? 'ok' : 'offline');
@@ -132,9 +169,9 @@ export default function Board() {
       now,
     );
   };
-  const add = (title: string, stage: StageId = 'idea') => {
+  const add = (title: string, stage: StageId = 'idea', date = '') => {
     if (!board || !title.trim()) return null;
-    const v = blankVideo(title, stage);
+    const v = { ...blankVideo(title, stage), date };
     commit({ ...board, videos: [v, ...board.videos] }, true);
     return v;
   };
@@ -151,6 +188,7 @@ export default function Board() {
     return by;
   }, [board]);
   const totalLeads = (board?.videos ?? []).reduce((n, v) => n + (v.leads ?? 0), 0);
+  const closedCount = (board?.videos ?? []).filter((v) => v.finalDraft).length;
   const open = board?.videos.find((v) => v.id === openId) ?? null;
 
   if (!board)
@@ -171,17 +209,17 @@ export default function Board() {
           }}
         >
           <label class="vb-sr" for="vb-new">
-            Nueva idea de video
+            Nuevo proyecto audiovisual
           </label>
           <input
             id="vb-new"
             value={draft}
             maxLength={160}
-            placeholder="Escribe una idea de video y pulsa Enter…"
+            placeholder="Nuevo proyecto: escribe el tema y pulsa Enter…"
             onInput={(e) => setDraft(e.currentTarget.value)}
           />
           <button class="eq-btn is-primary" type="submit" disabled={!draft.trim()}>
-            Agregar idea
+            Agregar
           </button>
         </form>
         <p class={`vb-save is-${save}`} role="status" aria-live="polite">
@@ -203,11 +241,31 @@ export default function Board() {
           </span>
         ))}
         <span>
+          <b>{closedCount}</b> con guion definitivo
+        </span>
+        <span>
           <b>{totalLeads}</b> leads de videos
         </span>
       </p>
 
-      <div class="vb-cols">
+      <div class="vb-views" role="group" aria-label="Vista">
+        {views.map((x) => (
+          <button type="button" key={x.id} aria-pressed={view === x.id} onClick={() => pick(x.id)}>
+            {x.label}
+          </button>
+        ))}
+      </div>
+
+      {view === 'guiones' && <Registry videos={board.videos} onOpen={setOpenId} />}
+      {view === 'calendario' && (
+        <Calendar
+          videos={board.videos}
+          onOpen={setOpenId}
+          onAdd={(title, date) => add(title, 'idea', date)}
+        />
+      )}
+
+      <div class="vb-cols" hidden={view !== 'tablero'}>
         {stageIds.map((s) => (
           <section class={`vb-col st-${s}`} key={s} aria-labelledby={`vb-h-${s}`}>
             <header>
@@ -233,6 +291,7 @@ export default function Board() {
                           </span>
                         ))}
                         {v.script && <span class="chip ghost">{duration(v.script)}</span>}
+                        <DraftChip video={v} />
                         {v.views !== null && <span class="chip">{v.views} vistas</span>}
                         {(v.leads ?? 0) > 0 && <span class="chip hot">{v.leads} leads</span>}
                       </span>
@@ -279,7 +338,6 @@ interface EditorProps {
 
 function Editor({ video: v, onChange, onClose, onDelete, save }: EditorProps) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [copied, setCopied] = useState(false);
   useEffect(() => {
     dialog.current?.showModal();
   }, []);
@@ -307,7 +365,7 @@ function Editor({ video: v, onChange, onClose, onDelete, save }: EditorProps) {
       <div class="vb-ed">
         <header class="vb-ed-head">
           <p id="vb-ed-title" class="vb-ed-kicker">
-            Video
+            Proyecto
           </p>
           <span class={`vb-save is-${save}`}>
             {save === 'saving' ? 'Guardando…' : save === 'ok' ? 'Guardado' : ''}
@@ -337,7 +395,7 @@ function Editor({ video: v, onChange, onClose, onDelete, save }: EditorProps) {
             class="vb-title"
             value={v.title}
             maxLength={160}
-            placeholder="¿De qué trata el video?"
+            placeholder="¿De qué trata el proyecto?"
             onInput={(e) => onChange({ title: e.currentTarget.value })}
           />
         </label>
@@ -353,38 +411,7 @@ function Editor({ video: v, onChange, onClose, onDelete, save }: EditorProps) {
           />
         </label>
 
-        <label class="vb-f">
-          <span>
-            Guion
-            <small>
-              {words(v.script)} palabras · ≈ {duration(v.script)}
-            </small>
-          </span>
-          <textarea
-            class="vb-script"
-            rows={12}
-            value={v.script}
-            maxLength={20000}
-            placeholder={
-              'Escribe lo que vas a decir, escena por escena.\n\n1. Gancho…\n2. El problema…\n3. La solución…\n4. Llamado a la acción…'
-            }
-            onInput={(e) => onChange({ script: e.currentTarget.value })}
-          />
-        </label>
-        {v.script && (
-          <button
-            type="button"
-            class="eq-btn vb-copy"
-            onClick={() => {
-              void navigator.clipboard?.writeText(v.script).then(() => {
-                setCopied(true);
-                setTimeout(() => setCopied(false), 1800);
-              });
-            }}
-          >
-            {copied ? 'Guion copiado ✓' : 'Copiar guion'}
-          </button>
-        )}
+        <Versions video={v} onChange={onChange} />
 
         <fieldset class="vb-f">
           <legend>Dónde se publica</legend>
@@ -470,11 +497,15 @@ function Editor({ video: v, onChange, onClose, onDelete, save }: EditorProps) {
             type="button"
             class="vb-del"
             onClick={() => {
-              if (confirm(`¿Borrar «${v.title || 'este video'}»? No se puede deshacer.`))
+              if (
+                confirm(
+                  `¿Borrar «${v.title || 'este proyecto'}» y todas sus versiones? No se puede deshacer.`,
+                )
+              )
                 onDelete();
             }}
           >
-            Borrar video
+            Borrar proyecto
           </button>
           <button type="button" class="eq-btn is-primary" onClick={() => dialog.current?.close()}>
             Listo
@@ -482,5 +513,501 @@ function Editor({ video: v, onChange, onClose, onDelete, save }: EditorProps) {
         </footer>
       </div>
     </dialog>
+  );
+}
+
+/* ───────────────────────── Versiones del guion ───────────────────────── */
+
+function Versions({
+  video: v,
+  onChange,
+}: {
+  video: Video;
+  onChange: (patch: Partial<Video>, now?: boolean) => void;
+}) {
+  const drafts = [...v.drafts].sort(byN);
+  const [sel, setSel] = useState<string | null>(() => currentDraft(v)?.id ?? null);
+  const [copied, setCopied] = useState(false);
+  const d = drafts.find((x) => x.id === sel) ?? drafts[drafts.length - 1] ?? null;
+  const closed = Boolean(v.finalDraft);
+  const final = drafts.find((x) => x.id === v.finalDraft) ?? null;
+  const score = useMemo(() => scoreScript(d?.text ?? '', v.hook), [d?.text, v.hook]);
+
+  /** Aplica cambios a las versiones y mantiene `script` igual al texto que manda. */
+  const apply = (
+    next: Draft[],
+    finalDraft = v.finalDraft,
+    extra: Partial<Video> = {},
+    now = false,
+  ) => {
+    const pickd = next.find((x) => x.id === finalDraft) ?? [...next].sort(byN).at(-1);
+    onChange({ drafts: next, finalDraft, script: pickd?.text ?? '', ...extra }, now);
+  };
+  const write = (text: string) => {
+    if (closed) return;
+    if (!d) {
+      const first = newDraft(1, text);
+      setSel(first.id);
+      apply([first], null, v.stage === 'idea' ? { stage: 'guion' } : {});
+      return;
+    }
+    apply(drafts.map((x) => (x.id === d.id ? { ...x, text } : x)));
+  };
+  const addVersion = () => {
+    const n = (drafts.at(-1)?.n ?? 0) + 1;
+    const next = newDraft(n, d?.text ?? '');
+    setSel(next.id);
+    apply([...drafts, next], v.finalDraft, v.stage === 'idea' ? { stage: 'guion' } : {}, true);
+  };
+  const removeVersion = () => {
+    if (!d || d.id === v.finalDraft) return;
+    if (d.text.trim() && !confirm(`¿Borrar la versión ${d.n}? No se puede deshacer.`)) return;
+    const next = drafts.filter((x) => x.id !== d.id);
+    setSel(next.at(-1)?.id ?? null);
+    apply(next, v.finalDraft, {}, true);
+  };
+  const markFinal = () => {
+    if (!d) return;
+    apply(drafts, d.id, v.stage === 'idea' || v.stage === 'guion' ? { stage: 'grabar' } : {}, true);
+  };
+
+  return (
+    <section class="vb-vers" aria-labelledby="vb-vers-h">
+      <header class="vb-vers-head">
+        <h3 id="vb-vers-h">Guiones</h3>
+        <small>
+          {drafts.length
+            ? `${drafts.length} ${drafts.length === 1 ? 'versión' : 'versiones'}`
+            : 'Aún sin versiones'}
+        </small>
+      </header>
+
+      {closed && final && (
+        <div class="vb-final" role="status">
+          <p>
+            <b>★ Guion definitivo: versión {final.n}</b> · {scoreScript(final.text, v.hook).total}
+            /100. El proyecto quedó cerrado.
+          </p>
+          <button type="button" class="eq-btn" onClick={() => apply(drafts, null, {}, true)}>
+            Reabrir para seguir editando
+          </button>
+        </div>
+      )}
+
+      {drafts.length > 0 && (
+        <div class="vb-tabs" role="group" aria-label="Versiones del guion">
+          {drafts.map((x) => {
+            const n = scoreScript(x.text, v.hook).total;
+            return (
+              <button
+                type="button"
+                key={x.id}
+                aria-pressed={x.id === d?.id}
+                class={x.id === v.finalDraft ? 'is-final' : ''}
+                onClick={() => setSel(x.id)}
+              >
+                {x.id === v.finalDraft && <span aria-hidden="true">★ </span>}v{x.n}
+                <span class={`vb-pill t-${tier(n)}`}>{n}</span>
+              </button>
+            );
+          })}
+          {!closed && (
+            <button
+              type="button"
+              class="vb-tab-add"
+              onClick={addVersion}
+              disabled={drafts.length >= MAX_DRAFTS}
+              title="Copia esta versión para mejorarla sin perder la anterior"
+            >
+              + Versión {(drafts.at(-1)?.n ?? 0) + 1}
+            </button>
+          )}
+        </div>
+      )}
+
+      <label class="vb-f">
+        <span>
+          {d ? `Versión ${d.n}` : 'Versión 1'}
+          {d && (
+            <small>
+              escrita el {shortDate(localDay(d.createdAt))} · {words(d.text)} palabras · ≈{' '}
+              {duration(d.text)}
+            </small>
+          )}
+        </span>
+        <textarea
+          class="vb-script"
+          rows={12}
+          value={d?.text ?? ''}
+          maxLength={20000}
+          readOnly={closed}
+          placeholder={
+            'Escribe lo que vas a decir, escena por escena.\n\n1. Gancho…\n2. El problema…\n3. La solución…\n4. Llamado a la acción…'
+          }
+          onInput={(e) => write(e.currentTarget.value)}
+        />
+      </label>
+
+      {d && (
+        <label class="vb-f">
+          <span>Qué cambió en esta versión</span>
+          <input
+            value={d.note}
+            maxLength={300}
+            readOnly={closed}
+            placeholder="Ej.: gancho más corto, cierre con WhatsApp"
+            onInput={(e) => {
+              const note = e.currentTarget.value;
+              apply(drafts.map((x) => (x.id === d.id ? { ...x, note } : x)));
+            }}
+          />
+        </label>
+      )}
+
+      {d && d.text.trim() && <ScoreCard score={score} />}
+
+      {d && (
+        <div class="vb-vers-actions">
+          {!closed && d.text.trim() && (
+            <button type="button" class="eq-btn is-primary" onClick={markFinal}>
+              ★ Marcar versión {d.n} como definitiva
+            </button>
+          )}
+          {d.text && (
+            <button
+              type="button"
+              class="eq-btn"
+              onClick={() => {
+                void navigator.clipboard?.writeText(d.text).then(() => {
+                  setCopied(true);
+                  setTimeout(() => setCopied(false), 1800);
+                });
+              }}
+            >
+              {copied ? 'Copiado ✓' : `Copiar v${d.n}`}
+            </button>
+          )}
+          {!closed && (
+            <button type="button" class="vb-del" onClick={removeVersion}>
+              Borrar versión
+            </button>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function ScoreCard({ score }: { score: ScriptScore }) {
+  const r = 34;
+  const c = 2 * Math.PI * r;
+  return (
+    <div class={`vb-score t-${tier(score.total)}`}>
+      <div class="vb-ring" role="img" aria-label={`Puntaje ${score.total} de 100: ${score.grade}`}>
+        <svg viewBox="0 0 80 80" aria-hidden="true">
+          <circle cx="40" cy="40" r={r} class="bg" />
+          <circle
+            cx="40"
+            cy="40"
+            r={r}
+            class="fg"
+            stroke-dasharray={`${(score.total / 100) * c} ${c}`}
+          />
+        </svg>
+        <b>{score.total}</b>
+        <span>/100</span>
+      </div>
+      <div class="vb-score-body">
+        <p class="vb-grade">{score.grade}</p>
+        <ul>
+          {score.criteria.map((k) => (
+            <li key={k.id}>
+              <span class="k">{k.label}</span>
+              <span class="bar" aria-hidden="true">
+                <i style={{ width: `${(k.pts / k.max) * 100}%` }} />
+              </span>
+              <span class="n">
+                {k.pts}/{k.max}
+              </span>
+              {k.tip && <small>{k.tip}</small>}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/** Chip de la tarjeta: versión que manda y su puntaje. */
+function DraftChip({ video: v }: { video: Video }) {
+  const d = currentDraft(v);
+  if (!d || !d.text.trim()) return null;
+  const n = scoreScript(d.text, v.hook).total;
+  return (
+    <span class={`chip vb-dchip t-${tier(n)}`}>
+      {v.finalDraft ? '★ ' : ''}v{d.n} · {n}
+    </span>
+  );
+}
+
+/* ───────────────────────── Registro de guiones ───────────────────────── */
+
+type Filter = 'todos' | 'curso' | 'definitivos';
+
+function Registry({ videos, onOpen }: { videos: Video[]; onOpen: (id: string) => void }) {
+  const [filter, setFilter] = useState<Filter>('todos');
+  const [q, setQ] = useState('');
+  const groups = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    const list = videos.filter(
+      (v) =>
+        (filter === 'todos' ||
+          (filter === 'definitivos' ? Boolean(v.finalDraft) : !v.finalDraft)) &&
+        (!needle ||
+          v.title.toLowerCase().includes(needle) ||
+          v.drafts.some((d) => d.text.toLowerCase().includes(needle))),
+    );
+    const map = new Map<string, Video[]>();
+    for (const v of list) {
+      const k = v.date ? monthKey(v.date) : 'sin-fecha';
+      map.set(k, [...(map.get(k) ?? []), v]);
+    }
+    return [...map.entries()]
+      .sort(([a], [b]) => (a === 'sin-fecha' ? 1 : b === 'sin-fecha' ? -1 : b.localeCompare(a)))
+      .map(([k, vs]) => [k, vs.sort(order)] as const);
+  }, [videos, filter, q]);
+
+  return (
+    <div class="vb-reg">
+      <div class="vb-reg-tools">
+        <div class="vb-seg" role="group" aria-label="Filtrar proyectos">
+          {(
+            [
+              ['todos', 'Todos'],
+              ['curso', 'En curso'],
+              ['definitivos', 'Definitivos'],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              type="button"
+              key={id}
+              aria-pressed={filter === id}
+              onClick={() => setFilter(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <label class="vb-sr" for="vb-q">
+          Buscar en guiones
+        </label>
+        <input
+          id="vb-q"
+          class="vb-q"
+          type="search"
+          value={q}
+          placeholder="Buscar en títulos y guiones…"
+          onInput={(e) => setQ(e.currentTarget.value)}
+        />
+      </div>
+
+      {groups.length === 0 && <p class="vb-empty">No hay proyectos con ese filtro.</p>}
+      {groups.map(([k, vs]) => (
+        <section
+          key={k}
+          class="vb-month"
+          aria-label={k === 'sin-fecha' ? 'Sin fecha' : monthName(k)}
+        >
+          <h2>
+            {k === 'sin-fecha' ? 'Sin fecha' : monthName(k)} <span>{vs.length}</span>
+          </h2>
+          <ul>
+            {vs.map((v) => {
+              const ds = [...v.drafts].sort(byN);
+              return (
+                <li key={v.id} class={`st-${v.stage}`}>
+                  <button type="button" class="vb-row" onClick={() => onOpen(v.id)}>
+                    <span class="vb-row-date">{v.date ? shortDate(v.date) : '—'}</span>
+                    <span class="vb-row-main">
+                      <b>{v.title || 'Sin título'}</b>
+                      <span class="vb-row-sub">
+                        <span class="vb-stage">{stageLabels[v.stage]}</span>
+                        {v.finalDraft ? (
+                          <span class="vb-done">★ Definitivo</span>
+                        ) : ds.length ? (
+                          <span>En versión {ds.at(-1)?.n}</span>
+                        ) : (
+                          <span>Sin guion</span>
+                        )}
+                      </span>
+                    </span>
+                    <span class="vb-trend" aria-label="Puntaje por versión">
+                      {ds.map((d) => {
+                        const n = scoreScript(d.text, v.hook).total;
+                        return (
+                          <span
+                            key={d.id}
+                            class={`vb-pill t-${tier(n)}${d.id === v.finalDraft ? ' is-final' : ''}`}
+                          >
+                            v{d.n} {n}
+                          </span>
+                        );
+                      })}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+/* ───────────────────────── Calendario ───────────────────────── */
+
+interface DayItem {
+  kind: 'project' | 'draft';
+  video: Video;
+  label: string;
+}
+const weekdays = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+
+function Calendar({
+  videos,
+  onOpen,
+  onAdd,
+}: {
+  videos: Video[];
+  onOpen: (id: string) => void;
+  onAdd: (title: string, date: string) => unknown;
+}) {
+  const today = new Date().toLocaleDateString('en-CA');
+  const [month, setMonth] = useState(monthKey(today));
+  const shift = (delta: number) => {
+    const [y, m] = month.split('-').map(Number) as [number, number];
+    const d = new Date(Date.UTC(y, m - 1 + delta, 1));
+    setMonth(d.toISOString().slice(0, 7));
+  };
+
+  const items = useMemo(() => {
+    const map = new Map<string, DayItem[]>();
+    const push = (day: string, it: DayItem) => map.set(day, [...(map.get(day) ?? []), it]);
+    for (const v of videos) {
+      if (v.date) push(v.date, { kind: 'project', video: v, label: v.title || 'Sin título' });
+      for (const d of v.drafts)
+        push(localDay(d.createdAt), {
+          kind: 'draft',
+          video: v,
+          label: `v${d.n} · ${v.title || 'Sin título'}`,
+        });
+    }
+    return map;
+  }, [videos]);
+
+  const cells = useMemo(() => {
+    const [y, m] = month.split('-').map(Number) as [number, number];
+    const first = new Date(Date.UTC(y, m - 1, 1));
+    const lead = (first.getUTCDay() + 6) % 7; // lunes = 0
+    const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const out: (string | null)[] = Array.from({ length: lead }, () => null);
+    for (let i = 1; i <= days; i++) out.push(`${month}-${String(i).padStart(2, '0')}`);
+    while (out.length % 7) out.push(null);
+    return out;
+  }, [month]);
+
+  const undated = videos.filter((v) => !v.date && v.stage !== 'publicado').length;
+  const agenda = cells.filter((c): c is string => Boolean(c && items.get(c)?.length));
+
+  const addOn = (day: string) => {
+    const title = prompt(`Nuevo proyecto para el ${shortDate(day)}:`);
+    if (title?.trim()) onAdd(title, day);
+  };
+  const Item = ({ it }: { it: DayItem }) => (
+    <button
+      type="button"
+      class={`vb-ev ${it.kind === 'draft' ? 'is-draft' : `st-${it.video.stage}`}`}
+      onClick={() => onOpen(it.video.id)}
+      title={it.kind === 'draft' ? `Versión escrita: ${it.label}` : it.label}
+    >
+      {it.kind === 'draft' ? '✎ ' : it.video.finalDraft ? '★ ' : ''}
+      {it.label}
+    </button>
+  );
+
+  return (
+    <div class="vb-cal">
+      <div class="vb-cal-head">
+        <button type="button" class="vb-x" onClick={() => shift(-1)} aria-label="Mes anterior">
+          ‹
+        </button>
+        <h2>{monthName(month)}</h2>
+        <button type="button" class="vb-x" onClick={() => shift(1)} aria-label="Mes siguiente">
+          ›
+        </button>
+        {month !== monthKey(today) && (
+          <button type="button" class="vb-x" onClick={() => setMonth(monthKey(today))}>
+            Hoy
+          </button>
+        )}
+        <p class="vb-legend">
+          {stageIds.map((s) => (
+            <span key={s} class={`st-${s}`}>
+              {stageLabels[s]}
+            </span>
+          ))}
+          <span class="is-draft">✎ versión escrita</span>
+        </p>
+      </div>
+
+      <div class="vb-grid" role="grid" aria-label={`Calendario de ${monthName(month)}`}>
+        {weekdays.map((w) => (
+          <div key={w} class="vb-wd" role="columnheader">
+            {w}
+          </div>
+        ))}
+        {cells.map((c, i) => {
+          if (!c) return <div key={`e${i}`} class="vb-day is-out" aria-hidden="true" />;
+          const list = items.get(c) ?? [];
+          return (
+            <div key={c} class={`vb-day${c === today ? ' is-today' : ''}`} role="gridcell">
+              <button
+                type="button"
+                class="vb-dnum"
+                onClick={() => addOn(c)}
+                aria-label={`${shortDate(c)}: agregar proyecto`}
+                title="Agregar un proyecto en esta fecha"
+              >
+                {Number(c.slice(8))}
+              </button>
+              {list.slice(0, 3).map((it, k) => (
+                <Item key={k} it={it} />
+              ))}
+              {list.length > 3 && <span class="vb-more">+{list.length - 3} más</span>}
+            </div>
+          );
+        })}
+      </div>
+
+      <div class="vb-agenda">
+        {agenda.length === 0 && <p class="vb-empty">Nada programado este mes.</p>}
+        {agenda.map((c) => (
+          <section key={c} class={c === today ? 'is-today' : ''}>
+            <h3>{shortDate(c)}</h3>
+            {(items.get(c) ?? []).map((it, k) => (
+              <Item key={k} it={it} />
+            ))}
+          </section>
+        ))}
+      </div>
+
+      {undated > 0 && (
+        <p class="vb-undated">
+          {undated} {undated === 1 ? 'proyecto en curso no tiene' : 'proyectos en curso no tienen'}{' '}
+          fecha: ábrelos y ponles una para verlos aquí.
+        </p>
+      )}
+    </div>
   );
 }
