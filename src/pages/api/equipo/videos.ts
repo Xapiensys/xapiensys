@@ -25,7 +25,7 @@ export const PUT: APIRoute = async ({ request, cookies }) => {
   if (!sameOrigin(request)) return fail('Origen no permitido.', 403);
   let raw;
   try {
-    raw = await readJson(request, 1_500_000);
+    raw = await readJson(request, 4_000_000);
   } catch {
     return fail('Datos demasiado grandes.', 413);
   }
