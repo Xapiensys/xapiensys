@@ -5,7 +5,7 @@
  */
 import { and, eq } from 'drizzle-orm';
 import { getDb, schema } from './db';
-import { boardSchema, fromEngine, type Board } from '@/lib/content/videos';
+import { boardSchema, fromEngine, normalize, type Board } from '@/lib/content/videos';
 import { team } from './contentEngine';
 import bank from '@/lib/content-engine/bank.json';
 
@@ -17,7 +17,11 @@ export async function openBoard(): Promise<{ board: Board; revision: number; con
   if (!db) return { board: fromEngine(bank), revision: 0, connected: false };
   const [row] = await db.select().from(table).where(eq(table.id, ROW)).limit(1);
   if (row)
-    return { board: boardSchema.parse(row.document), revision: row.revision, connected: true };
+    return {
+      board: normalize(boardSchema.parse(row.document)),
+      revision: row.revision,
+      connected: true,
+    };
   const [old] = await db.select().from(table).where(eq(table.id, team)).limit(1);
   let board: Board;
   try {
