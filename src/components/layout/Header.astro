@@ -9,10 +9,18 @@ const current = Astro.url.pathname;
 const isActive = (href: string) => current === href || current.startsWith(`${href}/`);
 /** Solo un sí/no llega al HTML: sin cuentas configuradas, el enlace no existe. */
 const accounts = Boolean(AUTH_SECRET && DATABASE_URL);
+/** Acceso interno al sistema de ventas: solo en el home, junto al logo y en voz baja. */
+const isHome = current === '/';
 ---
 
 <header class="site-header">
   <Logo label="Xapiensys, inicio" />
+  {isHome && (
+    <a class="team-link" href="/equipo" rel="nofollow" data-astro-reload>
+      <span class="team-dot" aria-hidden="true"></span>
+      Equipo
+    </a>
+  )}
   <MobileMenu />
   <nav id="main-nav" aria-label="Navegación principal">
     {mainNav.map((item) =>
@@ -560,5 +568,49 @@ const accounts = Boolean(AUTH_SECRET && DATABASE_URL);
     #main-nav .nav-cta {
       padding-inline: 14px;
     }
+  }
+  /* Acceso del equipo (solo home): etiqueta mínima junto al logo, como una firma. */
+  .team-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+    margin-left: -10px; /* el gap de la cabecera ya separa 24 px */
+    margin-right: auto;
+    padding-left: 14px;
+    border-left: 1px solid var(--color-border-strong);
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-mono);
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    transition: color var(--dur-fast) ease;
+  }
+
+  .team-dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-cyan);
+    opacity: 0.55;
+    transition:
+      opacity var(--dur-fast) ease,
+      box-shadow var(--dur-fast) ease;
+  }
+
+  .team-link:hover,
+  .team-link:focus-visible {
+    color: var(--color-text);
+  }
+
+  .team-link:hover .team-dot,
+  .team-link:focus-visible .team-dot {
+    opacity: 1;
+    box-shadow: 0 0 10px var(--color-cyan);
+  }
+
+  .site-header > :global(.brand:has(+ .team-link)) {
+    margin-right: 0;
   }
 </style>

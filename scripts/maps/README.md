@@ -1,3 +1,5 @@
+> **Ya no hace falta la terminal:** usa el botón «Capturar a Xapiensys» en `/equipo/admin` → «Buscar negocios». Este script queda como alternativa.
+
 # Captura de Google Maps sin API key
 
 El radar (`/equipo/admin`) no usa Google Cloud ni la API de Places, porque activarlas exige

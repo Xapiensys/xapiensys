@@ -38,7 +38,7 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
     const result = await importCapture(parsed.records, rubro.success ? rubro.data : undefined);
     if (!result) return back('error=bd');
     return back(
-      `importados=${result.added}&actualizados=${result.updated}&descartados=${parsed.skipped}`,
+      `importados=${result.added}&actualizados=${result.updated}&sinNombre=${parsed.skipped}`,
     );
   } catch (error) {
     log('equipo.import', error);
