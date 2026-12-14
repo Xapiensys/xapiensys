@@ -4,7 +4,10 @@ import { adminEnabled, isAdmin } from '@/lib/server/adminAuth';
 
 export const prerender = false;
 
-if (isAdmin(Astro.cookies)) return Astro.redirect('/admin/agenda');
+// Solo destinos internos del equipo (evita redirecciones abiertas).
+const nextRaw = Astro.url.searchParams.get('next') ?? '';
+const next = /^\/(equipo|admin)(\/[\w/-]*)?$/.test(nextRaw) ? nextRaw : '';
+if (isAdmin(Astro.cookies)) return Astro.redirect(next || '/admin/agenda');
 const error = Astro.url.searchParams.get('error');
 const messages: Record<string, string> = {
   clave: 'Contraseña incorrecta.',
@@ -17,6 +20,7 @@ Astro.response.headers.set('x-robots-tag', 'noindex');
 
 <AdminLayout title="Ingresar">
   <form class="login" method="post" action="/api/admin/login">
+    {next && <input type="hidden" name="next" value={next} />}
     <p class="mono">PANEL XAPIENSYS</p>
     <h1>Ingresar</h1>
     {adminEnabled() ? (

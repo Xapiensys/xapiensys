@@ -1,0 +1,179 @@
+---
+/**
+ * PITCH · lista de demos listas para presentar (docs/PITCH_PLAN.md §1.4). Primero las de la ruta
+ * de hoy, luego el resto de aprobadas y, al final, negocios ficticios para ensayar el guion.
+ */
+import EquipoLayout from '@/layouts/EquipoLayout.astro';
+import EqNav from '@/components/equipo/EqNav.astro';
+import '@/components/equipo/eq.css';
+import { isAdmin } from '@/lib/server/adminAuth';
+import { limaToday, listDemos } from '@/lib/server/equipo';
+import { log } from '@/lib/server/http';
+import { fixtures } from '@/lib/pitch/fixtures';
+import { rubroLabels, type RubroId } from '@/lib/pitch/contract';
+
+export const prerender = false;
+
+if (!isAdmin(Astro.cookies)) return Astro.redirect('/admin/login?next=/equipo/pitch');
+Astro.response.headers.set('cache-control', 'no-store');
+Astro.response.headers.set('x-robots-tag', 'noindex');
+
+let demos: Awaited<ReturnType<typeof listDemos>> = null;
+let dbError = false;
+try {
+  demos = await listDemos(false);
+} catch (error) {
+  dbError = true;
+  log('equipo.pitch.list', error);
+}
+const today = limaToday();
+const now = Date.now();
+const all = demos ?? [];
+const todayDemos = all
+  .filter((d) => d.routeDate === today)
+  .sort((a, b) => (a.routeOrder ?? 99) - (b.routeOrder ?? 99));
+const rest = all.filter((d) => d.routeDate !== today);
+const linkState = (d: (typeof all)[number]) => {
+  if (d.status !== 'aprobada') return 'Borrador';
+  if (!d.expiresAt) return 'Aprobada · sin enlace';
+  const days = Math.ceil((d.expiresAt.getTime() - now) / 86_400_000);
+  return days > 0
+    ? `Enlace activo · ${days} d · ${d.views} vistas`
+    : `Enlace vencido · ${d.views} vistas`;
+};
+const label = (r: string) => rubroLabels[r as RubroId] ?? r;
+const samples = Object.entries(fixtures).map(([slug, d]) => ({
+  slug,
+  name: d.business.name,
+  rubro: d.business.rubro,
+  district: d.business.district,
+}));
+---
+
+<EquipoLayout title="PITCH · demos">
+  <EqNav current="pitch" />
+  <main class="eq-page">
+    <h1 class="eq-h1">PITCH</h1>
+    <p class="eq-lede">
+      Elige el negocio y presenta en pantalla completa. Teclas: → siguiente, ← anterior, 1–8 saltar,
+      F pantalla completa, N notas, M modo, Esc salir.
+    </p>
+    {dbError && (
+      <p class="eq-notice is-error">
+        No pude leer las demos. Puedes ensayar con las muestras de abajo.
+      </p>
+    )}
+    {demos === null && !dbError && (
+      <p class="eq-notice is-error">Sin base de datos: solo están disponibles las muestras.</p>
+    )}
+
+    <section class="eq-section">
+      <h2 class="eq-h2">Ruta de hoy</h2>
+      {todayDemos.length === 0 ? (
+        <p class="eq-muted">
+          Ningún objetivo de la ruta de hoy tiene demo. Fórjala desde su ficha en{' '}
+          <a href="/equipo/admin#ruta">el radar</a>.
+        </p>
+      ) : (
+        <ul class="pl-list">
+          {todayDemos.map((d) => (
+            <li class="eq-card pl-item">
+              <div>
+                <b>{d.name}</b>
+                <small class="eq-muted">
+                  {label(d.rubro)} · {d.district ?? 'Sin distrito'} · {linkState(d)}
+                </small>
+              </div>
+              <div class="pl-actions">
+                <a class="eq-btn" href={`/equipo/objetivo/${d.prospectId}`}>
+                  Ficha
+                </a>
+                <a class="eq-btn is-primary" href={`/equipo/pitch/${d.id}`}>
+                  Presentar
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+
+    {rest.length > 0 && (
+      <section class="eq-section">
+        <h2 class="eq-h2">Otras demos</h2>
+        <ul class="pl-list">
+          {rest.map((d) => (
+            <li class="eq-card pl-item">
+              <div>
+                <b>{d.name}</b>
+                <small class="eq-muted">
+                  {label(d.rubro)} · {d.district ?? 'Sin distrito'} · {linkState(d)}
+                </small>
+              </div>
+              <div class="pl-actions">
+                <a class="eq-btn" href={`/equipo/objetivo/${d.prospectId}`}>
+                  Ficha
+                </a>
+                <a class="eq-btn is-primary" href={`/equipo/pitch/${d.id}`}>
+                  Presentar
+                </a>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <section class="eq-section">
+      <h2 class="eq-h2">Ensayo</h2>
+      <p class="eq-muted">
+        Negocios ficticios para practicar el guion. No se registran como sesiones de pitch.
+      </p>
+      <ul class="pl-list">
+        {samples.map((s) => (
+          <li class="eq-card pl-item">
+            <div>
+              <b>{s.name}</b>
+              <small class="eq-muted">
+                {label(s.rubro)} · {s.district ?? ''} · Muestra
+              </small>
+            </div>
+            <div class="pl-actions">
+              <a class="eq-btn" href={`/equipo/pitch/muestra/${s.slug}?modo=completo`}>
+                Completo
+              </a>
+              <a class="eq-btn is-primary" href={`/equipo/pitch/muestra/${s.slug}`}>
+                Express
+              </a>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </main>
+</EquipoLayout>
+
+<style>
+  .pl-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+  .pl-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .pl-item b {
+    display: block;
+    font: 500 18px var(--font-heading);
+  }
+  .pl-actions {
+    display: flex;
+    gap: 8px;
+  }
+</style>

@@ -1,0 +1,217 @@
+---
+/**
+ * Celular con la conversación guionada de X-Sales (contrato: `apps.sales`). Los mensajes están
+ * en el HTML y `chatPlayer.ts` los revela en orden con «escribiendo…». Sin red, sin IA en vivo.
+ */
+import type { DemoSiteData } from '@/lib/pitch/contract';
+
+interface Props {
+  data: DemoSiteData;
+  id: string;
+}
+const { data, id } = Astro.props;
+const s = data.apps.sales;
+---
+
+<div class="phone" id={id} data-chat>
+  <div class="ph-notch" aria-hidden="true"></div>
+  <div class="ph-head">
+    <span class="ph-avatar" aria-hidden="true">
+      {data.brand.monogram}
+    </span>
+    <span class="ph-who">
+      <b>{data.business.name}</b>
+      <small data-chat-status>en línea</small>
+    </span>
+    <span class="ph-time">{s.time}</span>
+  </div>
+  <ol class="ph-msgs" aria-live="polite">
+    {s.messages.map((m) => (
+      <li class:list={['ph-msg', m.from === 'bot' ? 'is-out' : 'is-in']} data-from={m.from}>
+        {m.text}
+      </li>
+    ))}
+    <li class="ph-typing" aria-hidden="true">
+      <i></i>
+      <i></i>
+      <i></i>
+    </li>
+    <li class="ph-lead" data-chat-lead>
+      <span>Nuevo prospecto registrado</span>
+      <b>
+        {s.customer} · {s.leadSummary}
+      </b>
+    </li>
+  </ol>
+  <p class="ph-foot">Asistente X-Sales AI · demostración</p>
+</div>
+
+<style>
+  .phone {
+    position: relative;
+    width: min(100%, 340px);
+    aspect-ratio: 9 / 18.5;
+    display: flex;
+    flex-direction: column;
+    background: var(--pitch-wa-bg);
+    border: 10px solid var(--pitch-device);
+    outline: 1px solid var(--pitch-device-edge);
+    border-radius: 44px;
+    overflow: hidden;
+    color: var(--pitch-wa-text);
+    font-family: var(--font-body);
+    box-shadow: 0 40px 90px -30px rgb(0 0 0 / 0.7);
+  }
+  .ph-notch {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 90px;
+    height: 22px;
+    translate: -50% 0;
+    border-radius: 14px;
+    background: var(--pitch-device);
+    z-index: 2;
+  }
+  .ph-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 40px 14px 12px;
+    background: var(--pitch-wa-head);
+  }
+  .ph-avatar {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--color-whatsapp);
+    color: var(--color-on-whatsapp);
+    font: 700 13px var(--font-heading);
+    flex: none;
+  }
+  .ph-who {
+    display: grid;
+    min-width: 0;
+    line-height: 1.2;
+  }
+  .ph-who b {
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ph-who small {
+    color: var(--pitch-wa-muted);
+    font-size: 12px;
+  }
+  .ph-time {
+    margin-left: auto;
+    color: var(--pitch-wa-muted);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ph-msgs {
+    list-style: none;
+    margin: 0;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    overflow: hidden;
+    justify-content: flex-end;
+  }
+  .ph-msg {
+    max-width: 84%;
+    padding: 8px 11px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .is-in {
+    align-self: flex-start;
+    background: var(--pitch-wa-in);
+    border-top-left-radius: 2px;
+  }
+  .is-out {
+    align-self: flex-end;
+    background: var(--pitch-wa-out);
+    border-top-right-radius: 2px;
+  }
+  .ph-typing {
+    align-self: flex-start;
+    display: none;
+    gap: 4px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--pitch-wa-in);
+  }
+  .ph-typing i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--pitch-wa-muted);
+    animation: dot 1s infinite var(--ease-enter);
+  }
+  .ph-typing i:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .ph-typing i:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  @keyframes dot {
+    50% {
+      transform: translateY(-4px);
+      opacity: 0.5;
+    }
+  }
+  .ph-lead {
+    align-self: stretch;
+    display: grid;
+    gap: 2px;
+    margin-top: 6px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--color-whatsapp-a42);
+    background: var(--color-whatsapp-a18);
+    font-size: 12px;
+  }
+  .ph-lead span {
+    color: var(--color-whatsapp);
+    font-weight: 600;
+  }
+  .ph-lead b {
+    font-weight: 500;
+  }
+  .ph-foot {
+    margin: 0;
+    padding: 8px;
+    text-align: center;
+    font-size: 11px;
+    color: var(--pitch-wa-muted);
+    background: var(--pitch-wa-head);
+  }
+  /* Estado animado (lo controla chatPlayer.ts). Sin JS se ve la conversación completa. */
+  :global(html.js) .phone[data-chat] .ph-msg,
+  :global(html.js) .phone[data-chat] .ph-lead {
+    display: none;
+  }
+  :global(html.js) .phone[data-chat] .is-shown {
+    display: block;
+    animation: pop var(--dur-base) var(--ease-enter);
+  }
+  :global(html.js) .phone[data-chat] .ph-lead.is-shown {
+    display: grid;
+  }
+  :global(html.js) .phone[data-chat].is-typing .ph-typing {
+    display: flex;
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: translateY(10px) scale(0.98);
+    }
+  }
+</style>

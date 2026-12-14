@@ -1,0 +1,169 @@
+---
+/**
+ * Ilustración del hero por rubro, dibujada por código (CLAUDE.md: cero imágenes de stock ni
+ * fotos de terceros). Toma los colores de la paleta de la demo vía clases.
+ */
+import type { RubroId } from '@/lib/pitch/contract';
+
+interface Props {
+  rubro: RubroId;
+  monogram: string;
+}
+const { rubro, monogram } = Astro.props;
+const kind =
+  rubro === 'construccion'
+    ? 'obra'
+    : rubro === 'automotriz'
+      ? 'motor'
+      : rubro === 'salud' || rubro === 'belleza'
+        ? 'salud'
+        : rubro === 'comercio' || rubro === 'gastronomia'
+          ? 'tienda'
+          : 'general';
+---
+
+<svg class="art" viewBox="0 0 480 400" role="img" aria-label="Ilustración de la propuesta">
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <path d="M24 0H0V24" class="a-grid" fill="none"></path>
+    </pattern>
+  </defs>
+  <rect width="480" height="400" class="a-bg"></rect>
+  <rect width="480" height="400" fill="url(#grid)"></rect>
+  <circle cx="360" cy="110" r="70" class="a-acc a-soft"></circle>
+  {kind === 'obra' && (
+    <g>
+      <path d="M70 340 L70 150 L250 150" class="a-line-strong" fill="none" />
+      <path d="M70 150 L250 150 L250 166 L70 166Z" class="a-deep" />
+      <path d="M214 166 L214 226" class="a-line-strong" />
+      <path d="M204 226 h20 l-4 18 h-12Z" class="a-acc" />
+      <g>
+        <path d="M150 300 L230 270 L310 300 L230 330Z" class="a-acc" />
+        <path d="M150 300 L230 330 L230 360 L150 330Z" class="a-deep" />
+        <path d="M310 300 L230 330 L230 360 L310 330Z" class="a-mid" />
+        <path d="M190 262 L250 240 L310 262 L250 284Z" class="a-paper" />
+        <path d="M190 262 L250 284 L250 300 L190 278Z" class="a-mid" />
+        <path d="M310 262 L250 284 L250 300 L310 278Z" class="a-deep" />
+      </g>
+      <path d="M330 340 h100" class="a-line" />
+      <path d="M60 360 h360" class="a-line-strong" />
+    </g>
+  )}
+  {kind === 'motor' && (
+    <g>
+      <circle cx="210" cy="230" r="120" class="a-deep" />
+      <circle cx="210" cy="230" r="92" class="a-mid" />
+      <circle cx="210" cy="230" r="34" class="a-acc" />
+      <g class="a-line-strong">
+        <path d="M210 138 V196 M210 264 V322 M118 230 H176 M244 230 H302 M145 165 L186 206 M234 254 L275 295 M275 165 L234 206 M186 254 L145 295" />
+      </g>
+      <circle cx="210" cy="230" r="10" class="a-deep" />
+      <path
+        d="M330 120 l70 -40 a26 26 0 1 1 18 32 l-70 40 a14 14 0 1 1 -18 -32Z"
+        class="a-acc"
+        transform="rotate(14 380 110)"
+      />
+      <path d="M40 360 h400" class="a-line-strong" />
+    </g>
+  )}
+  {kind === 'salud' && (
+    <g>
+      <rect x="140" y="110" width="200" height="200" rx="48" class="a-paper" />
+      <path d="M215 150 h50 v45 h45 v50 h-45 v45 h-50 v-45 h-45 v-50 h45Z" class="a-acc" />
+      <path d="M40 330 h110 l18 -34 l22 64 l20 -46 l14 16 h216" class="a-line-strong" fill="none" />
+      <circle cx="110" cy="120" r="26" class="a-mid" />
+    </g>
+  )}
+  {kind === 'tienda' && (
+    <g>
+      <rect x="90" y="170" width="300" height="180" class="a-paper" />
+      <path d="M80 130 h320 l-12 60 h-296Z" class="a-deep" />
+      <g class="a-acc">
+        <path d="M92 190 a24 24 0 0 0 48 0Z" />
+        <path d="M188 190 a24 24 0 0 0 48 0Z" />
+        <path d="M284 190 a24 24 0 0 0 48 0Z" />
+      </g>
+      <g class="a-mid">
+        <path d="M140 190 a24 24 0 0 0 48 0Z" />
+        <path d="M236 190 a24 24 0 0 0 48 0Z" />
+        <path d="M332 190 a24 24 0 0 0 48 0Z" />
+      </g>
+      <rect x="120" y="250" width="110" height="100" class="a-mid" />
+      <rect x="256" y="250" width="104" height="60" class="a-line-fill" />
+      <path d="M40 350 h400" class="a-line-strong" />
+    </g>
+  )}
+  {kind === 'general' && (
+    <g>
+      <rect x="90" y="120" width="230" height="120" rx="22" class="a-deep" />
+      <path d="M120 240 l-10 40 l40 -40Z" class="a-deep" />
+      <rect x="180" y="210" width="220" height="110" rx="22" class="a-acc" />
+      <path d="M370 320 l12 36 l-44 -36Z" class="a-acc" />
+      <path d="M120 165 h150 M120 195 h100" class="a-line-paper" />
+    </g>
+  )}
+  <g class="mono">
+    <rect x="28" y="28" width="64" height="64" rx="14" class="a-ink"></rect>
+    <text x="60" y="69" text-anchor="middle" class="a-mono-text">
+      {monogram}
+    </text>
+  </g>
+</svg>
+
+<style>
+  .art {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .a-bg {
+    fill: var(--d-surface);
+  }
+  .a-grid {
+    stroke: var(--d-line);
+    stroke-width: 1;
+  }
+  .a-acc {
+    fill: var(--d-accent);
+  }
+  .a-soft {
+    opacity: 0.18;
+  }
+  .a-deep {
+    fill: var(--d-deep);
+  }
+  .a-mid {
+    fill: var(--d-muted);
+    opacity: 0.55;
+  }
+  .a-paper {
+    fill: var(--d-bg);
+    stroke: var(--d-line);
+  }
+  .a-ink {
+    fill: var(--d-ink);
+  }
+  .a-line {
+    stroke: var(--d-muted);
+    stroke-width: 2;
+  }
+  .a-line-strong {
+    stroke: var(--d-ink);
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .a-line-fill {
+    fill: var(--d-line);
+  }
+  .a-line-paper {
+    stroke: var(--d-on-deep);
+    stroke-width: 10;
+    stroke-linecap: round;
+    opacity: 0.8;
+  }
+  .a-mono-text {
+    fill: var(--d-bg);
+    font: 700 24px var(--font-heading);
+  }
+</style>

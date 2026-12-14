@@ -1,0 +1,818 @@
+---
+/**
+ * ADMIN · radar de prospección (docs/PITCH_PLAN.md §1.2, versión sin Google Cloud): importar
+ * capturas de Maps, calificar, armar la ruta del día y ver resultados reales.
+ */
+import EquipoLayout from '@/layouts/EquipoLayout.astro';
+import EqNav from '@/components/equipo/EqNav.astro';
+import '@/components/equipo/eq.css';
+import { isAdmin } from '@/lib/server/adminAuth';
+import { funnel, listProspects, prospectFacets, routeOf } from '@/lib/server/equipo';
+import { log } from '@/lib/server/http';
+import {
+  mapsRouteLinks,
+  prospectStatusLabels,
+  prospectStatuses,
+  targetDistricts,
+  visitOutcomeLabels,
+  type ProspectStatus,
+} from '@/lib/equipo/prospects';
+import { rubroIds, rubroLabels, type RubroId } from '@/lib/pitch/contract';
+import { ofertaNames } from '@/lib/equipo/labels';
+
+export const prerender = false;
+
+if (!isAdmin(Astro.cookies)) return Astro.redirect('/admin/login?next=/equipo/admin');
+Astro.response.headers.set('cache-control', 'no-store');
+Astro.response.headers.set('x-robots-tag', 'noindex');
+
+const params = Astro.url.searchParams;
+const filters = {
+  status: params.get('estado'),
+  priority: params.get('prioridad'),
+  rubro: params.get('rubro'),
+  district: params.get('distrito'),
+  q: params.get('q'),
+};
+
+let rows: Awaited<ReturnType<typeof listProspects>> = null;
+let facets: Awaited<ReturnType<typeof prospectFacets>> = null;
+let route: Awaited<ReturnType<typeof routeOf>> = null;
+let results: Awaited<ReturnType<typeof funnel>> = null;
+let dbError = false;
+try {
+  [rows, facets, route, results] = await Promise.all([
+    listProspects(filters),
+    prospectFacets(),
+    routeOf(),
+    funnel(),
+  ]);
+} catch (error) {
+  log('equipo.admin', error);
+  dbError = true;
+}
+const noDb = !dbError && rows === null;
+const routeLinks = route?.length ? mapsRouteLinks(route) : [];
+const err = params.get('error');
+const errors: Record<string, string> = {
+  datos: 'Revisa los datos del formulario.',
+  bd: 'No se pudo guardar. Revisa la conexión con la base de datos.',
+  vacio: 'Sube un archivo o pega los datos.',
+  formato:
+    'No reconocí el formato. Usa el JSON del script o un CSV con encabezados (nombre, dirección, teléfono…).',
+  pesado: 'El archivo pesa más de 2 MB. Divídelo en partes.',
+  seleccion: 'Marca al menos un objetivo para la ruta.',
+};
+const importados = params.get('importados');
+
+// Búsquedas listas para abrir en Google Maps (rubros × distritos de arranque).
+const searches = [
+  'ferreterías',
+  'talleres mecánicos',
+  'clínicas',
+  'policlínicos',
+  'bodegas y comercios',
+].flatMap((r) =>
+  targetDistricts.map((d) => ({
+    label: `${r} en ${d}`,
+    href: `https://www.google.com/maps/search/${encodeURIComponent(`${r} en ${d}, Lima`)}`,
+  })),
+);
+const total = facets ? Object.values(facets.byStatus).reduce((s, n) => s + n, 0) : 0;
+const funnelSteps: { label: string; n: number }[] = results
+  ? [
+      { label: 'Objetivos', n: total },
+      { label: 'Visitas', n: Object.values(results.visits).reduce((s, n) => s + n, 0) },
+      {
+        label: 'Vieron la demo',
+        n:
+          (results.visits.demo_vista ?? 0) +
+          (results.visits.interesado ?? 0) +
+          (results.visits.ganado ?? 0),
+      },
+      { label: 'Interesados', n: (results.visits.interesado ?? 0) + (results.visits.ganado ?? 0) },
+      { label: 'Compraron', n: results.visits.ganado ?? 0 },
+    ]
+  : [];
+const maxStep = Math.max(1, ...funnelSteps.map((s) => s.n));
+const barClass = (n: number) => `w${Math.round((n / maxStep) * 20) * 5}`;
+---
+
+<EquipoLayout title="ADMIN">
+  <EqNav current="admin" />
+  <main class="eq-page">
+    <h1 class="eq-h1">Radar</h1>
+    <p class="eq-lede">
+      Captura negocios de Google Maps, califícalos y arma la ruta del día. Zonas de arranque:{' '}
+      {targetDistricts.join(' y ')}.
+    </p>
+
+    {noDb && (
+      <p class="eq-notice is-error">
+        Sin base de datos: configura DATABASE_URL en Vercel para usar el radar.
+      </p>
+    )}
+    {dbError && (
+      <p class="eq-notice is-error">
+        No pude leer la base de datos. Intenta de nuevo en un momento.
+      </p>
+    )}
+    {err && (
+      <p class="eq-notice is-error" role="alert">
+        {errors[err] ?? 'Algo falló.'}
+      </p>
+    )}
+    {importados !== null && (
+      <p class="eq-notice" role="status">
+        Importación lista: {importados} nuevos, {params.get('actualizados') ?? 0} actualizados
+        {Number(params.get('descartados')) > 0 &&
+          `, ${params.get('descartados')} filas sin nombre descartadas`}
+        .
+      </p>
+    )}
+    {params.get('ruta') && (
+      <p class="eq-notice" role="status">
+        Ruta actualizada y ordenada por cercanía.
+      </p>
+    )}
+
+    {facets && (
+      <ul class="kpis">
+        <li>
+          <b class="eq-num">{facets.priorityA}</b>
+          <span>Objetivos A abiertos</span>
+        </li>
+        <li>
+          <b class="eq-num">{route?.length ?? 0}</b>
+          <span>Paradas hoy</span>
+        </li>
+        <li>
+          <b class="eq-num">{facets.visitsToday}</b>
+          <span>Visitas hoy</span>
+        </li>
+        <li>
+          <b class="eq-num">
+            {(facets.byStatus.interesado ?? 0) + (facets.byStatus.propuesta ?? 0)}
+          </b>
+          <span>Interesados y propuestas</span>
+        </li>
+        <li>
+          <b class="eq-num">{facets.byStatus.ganado ?? 0}</b>
+          <span>Ganados</span>
+        </li>
+      </ul>
+    )}
+
+    <section class="eq-section" id="ruta">
+      <h2 class="eq-h2">Ruta de hoy</h2>
+      {route && route.length ? (
+        <>
+          <div class="eq-row">
+            {routeLinks.map((href, i) => (
+              <a class="eq-btn is-primary" href={href} target="_blank" rel="noopener">
+                Abrir ruta en Google Maps{routeLinks.length > 1 ? ` (tramo ${i + 1})` : ''}
+              </a>
+            ))}
+            <a class="eq-btn" href="/equipo/pitch">
+              Ver demos de la ruta
+            </a>
+          </div>
+          <ol class="route">
+            {route.map((p) => (
+              <li class:list={{ done: !['nuevo', 'en_ruta'].includes(p.status) }}>
+                <span class="eq-prio" data-p={p.priority}>
+                  {p.priority}
+                </span>
+                <a class="r-name" href={`/equipo/objetivo/${p.id}`}>
+                  <b>{p.name}</b>
+                  <small class="eq-muted">{p.address ?? p.district ?? 'Sin dirección'}</small>
+                </a>
+                <span class="eq-pill">
+                  {prospectStatusLabels[p.status as ProspectStatus] ?? p.status}
+                </span>
+                <form method="post" action="/api/equipo/prospect">
+                  <input type="hidden" name="accion" value="quitar-ruta" />
+                  <input type="hidden" name="id" value={p.id} />
+                  <button class="eq-btn" type="submit" aria-label={`Quitar ${p.name} de la ruta`}>
+                    Quitar
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ol>
+        </>
+      ) : (
+        <p class="eq-muted">
+          Aún no hay paradas. Marca objetivos en la lista de abajo y pulsa «Agregar a la ruta de
+          hoy».
+        </p>
+      )}
+    </section>
+
+    <section class="eq-section" id="objetivos">
+      <h2 class="eq-h2">Objetivos</h2>
+      <form class="filters" method="get" action="/equipo/admin#objetivos">
+        <label class="eq-field">
+          Buscar
+          <input
+            type="search"
+            name="q"
+            value={filters.q ?? ''}
+            placeholder="Nombre, dirección o categoría"
+          />
+        </label>
+        <label class="eq-field">
+          Estado
+          <select name="estado">
+            <option value="">Abiertos</option>
+            {prospectStatuses.map((s) => (
+              <option value={s} selected={filters.status === s}>
+                {prospectStatusLabels[s]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label class="eq-field">
+          Prioridad
+          <select name="prioridad">
+            <option value="">Todas</option>
+            {['A', 'B', 'C'].map((p) => (
+              <option value={p} selected={filters.priority === p}>
+                {p}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label class="eq-field">
+          Rubro
+          <select name="rubro">
+            <option value="">Todos</option>
+            {rubroIds.map((r) => (
+              <option value={r} selected={filters.rubro === r}>
+                {rubroLabels[r]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label class="eq-field">
+          Distrito
+          <select name="distrito">
+            <option value="">Todos</option>
+            {facets?.districts.map((d) => (
+              <option value={d.name} selected={filters.district === d.name}>
+                {d.name} ({d.n})
+              </option>
+            ))}
+          </select>
+        </label>
+        <button class="eq-btn" type="submit">
+          Filtrar
+        </button>
+      </form>
+
+      {rows && rows.length ? (
+        <form method="post" action="/api/equipo/prospect">
+          <input type="hidden" name="accion" value="ruta" />
+          <div class="bar">
+            <span class="eq-muted">{rows.length} objetivos · ordenados por puntaje</span>
+            <button class="eq-btn is-primary" type="submit">
+              Agregar marcados a la ruta de hoy
+            </button>
+          </div>
+          <ul class="list">
+            {rows.map((p) => (
+              <li class="item">
+                <label class="pick">
+                  <input type="checkbox" name="ids" value={p.id} checked={false} />
+                  <span class="sr">Marcar {p.name}</span>
+                </label>
+                <span class="score">
+                  <span class="eq-prio" data-p={p.priority}>
+                    {p.priority}
+                  </span>
+                  <span class="eq-num eq-muted">{p.score}</span>
+                </span>
+                <a class="who" href={`/equipo/objetivo/${p.id}`}>
+                  <b>{p.name}</b>
+                  <small class="eq-muted">
+                    {p.category ?? rubroLabels[p.rubro as RubroId]} · {p.district ?? 'distrito ?'}
+                  </small>
+                </a>
+                <span class="signals">
+                  {!p.website && <span class="eq-pill sig">Sin web</span>}
+                  {p.rating !== null && (
+                    <span class="eq-pill eq-num">
+                      ★ {p.rating.toFixed(1)} · {p.reviews ?? 0}
+                    </span>
+                  )}
+                  {!p.phone && <span class="eq-pill">Sin teléfono</span>}
+                </span>
+                <span class="fit">
+                  {p.productsFit
+                    .slice(0, 3)
+                    .map((f) => ofertaNames[f] ?? f)
+                    .join(' · ')}
+                </span>
+                <span class="eq-pill">
+                  {prospectStatusLabels[p.status as ProspectStatus] ?? p.status}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </form>
+      ) : (
+        rows && (
+          <p class="eq-muted">
+            No hay objetivos con esos filtros. Importa una captura de Maps abajo.
+          </p>
+        )
+      )}
+    </section>
+
+    <section class="eq-section" id="importar">
+      <h2 class="eq-h2">Importar de Google Maps</h2>
+      <div class="eq-grid">
+        <div class="eq-card">
+          <h3 class="h3">1. Captura</h3>
+          <p class="eq-muted">
+            En tu laptop, con el script local (sin API ni tarjeta). Abre Chrome, busca en Maps con
+            pausas entre negocios y guarda un JSON:
+          </p>
+          <pre><code>npm run maps -- "ferreterías en Villa El Salvador" --max 40</code></pre>
+          <p class="eq-muted small">
+            Guía completa en <code>scripts/maps/README.md</code>. También sirve cualquier CSV con
+            columnas como nombre, categoría, dirección, teléfono, web, rating y reseñas.
+          </p>
+          <details>
+            <summary>Búsquedas de arranque para abrir en Maps</summary>
+            <ul class="searches">
+              {searches.map((s) => (
+                <li>
+                  <a href={s.href} target="_blank" rel="noopener">
+                    {s.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </div>
+        <form
+          class="eq-card imp"
+          method="post"
+          action="/api/equipo/import"
+          enctype="multipart/form-data"
+        >
+          <h3 class="h3">2. Sube el archivo</h3>
+          <label class="eq-field">
+            Archivo JSON o CSV (máx. 2 MB)
+            <input type="file" name="archivo" accept=".json,.csv,application/json,text/csv" />
+          </label>
+          <label class="eq-field">
+            o pega los datos
+            <textarea name="datos" placeholder="nombre,categoría,dirección,teléfono…"></textarea>
+          </label>
+          <label class="eq-field">
+            Rubro (si la categoría de Maps no basta)
+            <select name="rubro">
+              <option value="">Detectar automáticamente</option>
+              {rubroIds.map((r) => (
+                <option value={r}>{rubroLabels[r]}</option>
+              ))}
+            </select>
+          </label>
+          <button class="eq-btn is-primary" type="submit">
+            Importar y calificar
+          </button>
+        </form>
+        <form class="eq-card imp" method="post" action="/api/equipo/prospect">
+          <h3 class="h3">¿Lo encontraste en la calle?</h3>
+          <input type="hidden" name="accion" value="crear" />
+          <label class="eq-field">
+            Nombre del negocio
+            <input name="name" required minlength="2" maxlength="80" />
+          </label>
+          <label class="eq-field">
+            Rubro
+            <select name="rubro" required>
+              {rubroIds.map((r) => (
+                <option value={r}>{rubroLabels[r]}</option>
+              ))}
+            </select>
+          </label>
+          <label class="eq-field">
+            Dirección o referencia
+            <input name="address" maxlength="160" />
+          </label>
+          <label class="eq-field">
+            Distrito
+            <select name="district">
+              {targetDistricts.map((d) => (
+                <option value={d}>{d}</option>
+              ))}
+              <option value="">Otro</option>
+            </select>
+          </label>
+          <label class="eq-field">
+            Teléfono o WhatsApp
+            <input name="phone" inputmode="tel" maxlength="32" />
+          </label>
+          <input type="hidden" name="notes" value="" />
+          <button class="eq-btn" type="submit">
+            Agregar objetivo
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <section class="eq-section" id="resultados">
+      <h2 class="eq-h2">Resultados</h2>
+      {results ? (
+        <>
+          <ol class="funnel">
+            {funnelSteps.map((s) => (
+              <li>
+                <span>{s.label}</span>
+                <i class={barClass(s.n)} />
+                <b class="eq-num">{s.n}</b>
+              </li>
+            ))}
+          </ol>
+          <div class="eq-grid res">
+            <div class="eq-card">
+              <h3 class="h3">Por rubro</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Rubro</th>
+                    <th>Objetivos</th>
+                    <th>Demo o más</th>
+                    <th>Ganados</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {results.byRubro.map((r) => (
+                    <tr>
+                      <td>{rubroLabels[r.rubro as RubroId] ?? r.rubro}</td>
+                      <td class="eq-num">{r.total}</td>
+                      <td class="eq-num">{r.demo}</td>
+                      <td class="eq-num">{r.ganado}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div class="eq-card">
+              <h3 class="h3">Visitas por resultado</h3>
+              <ul class="outcomes">
+                {Object.entries(visitOutcomeLabels).map(([k, label]) => (
+                  <li>
+                    <span>{label}</span>
+                    <b class="eq-num">{results!.visits[k] ?? 0}</b>
+                  </li>
+                ))}
+              </ul>
+              <p class="eq-muted small">
+                Pitches presentados: <b class="eq-num">{results.pitches.n}</b>
+                {results.pitches.n > 0 &&
+                  ` · duración media ${Math.round(results.pitches.ms / 1000)} s`}
+              </p>
+            </div>
+          </div>
+        </>
+      ) : (
+        <p class="eq-muted">Los resultados aparecen cuando registres visitas.</p>
+      )}
+    </section>
+  </main>
+</EquipoLayout>
+
+<style>
+  .kpis {
+    list-style: none;
+    margin: 28px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1px;
+    background: var(--color-border);
+    border: 1px solid var(--color-border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .kpis li {
+    background: var(--color-surface);
+    padding: 18px 20px;
+    display: grid;
+    gap: 4px;
+  }
+  .kpis b {
+    font: 300 36px/1 var(--font-heading);
+    color: var(--color-cyan);
+  }
+  .kpis span {
+    color: var(--color-text-dim);
+    font-size: 13px;
+  }
+  .route {
+    list-style: none;
+    counter-reset: r;
+    margin: 18px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .route li {
+    counter-increment: r;
+    display: grid;
+    grid-template-columns: 28px auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+  }
+  .route li::before {
+    content: counter(r);
+    font: 300 22px var(--font-heading);
+    color: var(--color-text-dim);
+  }
+  .route li.done {
+    opacity: 0.6;
+  }
+  .r-name,
+  .who {
+    display: grid;
+    min-width: 0;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .r-name b,
+  .who b {
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .r-name small,
+  .who small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (max-width: 640px) {
+    .route li {
+      grid-template-columns: 24px auto minmax(0, 1fr);
+    }
+    .route li > :nth-child(3),
+    .route li form {
+      grid-column: 3;
+    }
+  }
+  .filters {
+    display: grid;
+    grid-template-columns: 2fr repeat(4, minmax(0, 1fr)) auto;
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 980px) {
+    .filters {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    position: sticky;
+    top: 69px;
+    z-index: 2;
+    padding: 10px 0;
+    background: var(--color-bg-a96);
+  }
+  .list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .item {
+    display: grid;
+    grid-template-columns: 44px 70px minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 1.2fr) auto;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 14px 10px 4px;
+    border-radius: 14px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+  .item:has(input:checked) {
+    border-color: var(--color-cyan-a42);
+    background: var(--color-cyan-a06);
+  }
+  .pick {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+  }
+  .pick input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--color-cyan);
+  }
+  .score {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .signals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sig {
+    border-color: var(--color-cyan-a42);
+    color: var(--color-cyan);
+  }
+  .fit {
+    color: var(--color-text-soft);
+    font-size: 13px;
+  }
+  @media (max-width: 900px) {
+    .item {
+      grid-template-columns: 44px 64px minmax(0, 1fr);
+    }
+    .signals,
+    .fit,
+    .item > .eq-pill {
+      grid-column: 3;
+    }
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .h3 {
+    font: 500 18px var(--font-heading);
+    margin: 0 0 10px;
+  }
+  .imp {
+    display: grid;
+    gap: 14px;
+    align-content: start;
+  }
+  pre {
+    overflow-x: auto;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    font-size: 13px;
+  }
+  .small {
+    font-size: 13px;
+  }
+  .searches {
+    margin: 10px 0 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 6px;
+  }
+  .searches a {
+    color: var(--color-cyan);
+  }
+  details summary {
+    cursor: pointer;
+    color: var(--color-text-soft);
+    min-height: 32px;
+  }
+  .funnel {
+    list-style: none;
+    margin: 0 0 20px;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .funnel li {
+    display: grid;
+    grid-template-columns: 150px minmax(0, 1fr) 60px;
+    gap: 12px;
+    align-items: center;
+  }
+  .funnel span {
+    color: var(--color-text-dim);
+    font-size: 14px;
+  }
+  .funnel i {
+    height: 12px;
+    border-radius: 6px;
+    background: var(--color-cyan);
+    min-width: 4px;
+  }
+  .funnel b {
+    text-align: right;
+    font: 500 18px var(--font-heading);
+  }
+  .w0 {
+    width: 0;
+  }
+  .w5 {
+    width: 5%;
+  }
+  .w10 {
+    width: 10%;
+  }
+  .w15 {
+    width: 15%;
+  }
+  .w20 {
+    width: 20%;
+  }
+  .w25 {
+    width: 25%;
+  }
+  .w30 {
+    width: 30%;
+  }
+  .w35 {
+    width: 35%;
+  }
+  .w40 {
+    width: 40%;
+  }
+  .w45 {
+    width: 45%;
+  }
+  .w50 {
+    width: 50%;
+  }
+  .w55 {
+    width: 55%;
+  }
+  .w60 {
+    width: 60%;
+  }
+  .w65 {
+    width: 65%;
+  }
+  .w70 {
+    width: 70%;
+  }
+  .w75 {
+    width: 75%;
+  }
+  .w80 {
+    width: 80%;
+  }
+  .w85 {
+    width: 85%;
+  }
+  .w90 {
+    width: 90%;
+  }
+  .w95 {
+    width: 95%;
+  }
+  .w100 {
+    width: 100%;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  th,
+  td {
+    text-align: left;
+    padding: 8px 6px;
+    border-bottom: 1px solid var(--color-border);
+  }
+  th {
+    color: var(--color-text-dim);
+    font-weight: 500;
+    font-size: 12px;
+  }
+  .outcomes {
+    list-style: none;
+    margin: 0 0 12px;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .outcomes li {
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 6px;
+  }
+</style>

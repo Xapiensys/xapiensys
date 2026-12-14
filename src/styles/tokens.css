@@ -67,6 +67,71 @@
   --sim-acc-rojo: #e5484d;
   --sim-acc-dorado: #d4a017;
 
+  /* Demos de FORJA (/p/[token] y PITCH): paletas por rubro, ids en src/lib/pitch/contract.ts.
+     Son colores de las webs de propuesta para clientes, no de la marca. */
+  --demo-acero-bg: #f3f1ec;
+  --demo-acero-surface: #ffffff;
+  --demo-acero-ink: #1b1d21;
+  --demo-acero-muted: #5d6169;
+  --demo-acero-deep: #1d232b;
+  --demo-acero-on-deep: #f3f1ec;
+  --demo-acero-accent: #f26b1d;
+  --demo-acero-on-accent: #160800;
+  --demo-acero-line: rgb(27 29 33 / 0.12);
+  --demo-motor-bg: #101114;
+  --demo-motor-surface: #1a1c21;
+  --demo-motor-ink: #f2f2f0;
+  --demo-motor-muted: #a3a6ad;
+  --demo-motor-deep: #07080a;
+  --demo-motor-on-deep: #f2f2f0;
+  --demo-motor-accent: #e63022;
+  --demo-motor-on-accent: #ffffff;
+  --demo-motor-line: rgb(255 255 255 / 0.1);
+  --demo-clinico-bg: #f6fafb;
+  --demo-clinico-surface: #ffffff;
+  --demo-clinico-ink: #0f2a33;
+  --demo-clinico-muted: #4f6870;
+  --demo-clinico-deep: #0c4a55;
+  --demo-clinico-on-deep: #eefbfc;
+  --demo-clinico-accent: #0e9f9a;
+  --demo-clinico-on-accent: #ffffff;
+  --demo-clinico-line: rgb(15 42 51 / 0.1);
+  --demo-mercado-bg: #fbf6ee;
+  --demo-mercado-surface: #ffffff;
+  --demo-mercado-ink: #2a1d12;
+  --demo-mercado-muted: #6e5d4d;
+  --demo-mercado-deep: #24452f;
+  --demo-mercado-on-deep: #fbf6ee;
+  --demo-mercado-accent: #e3a019;
+  --demo-mercado-on-accent: #2a1d12;
+  --demo-mercado-line: rgb(42 29 18 / 0.12);
+  --demo-noche-bg: #0b0e17;
+  --demo-noche-surface: #151a28;
+  --demo-noche-ink: #eef2f8;
+  --demo-noche-muted: #9aa5b8;
+  --demo-noche-deep: #05070c;
+  --demo-noche-on-deep: #eef2f8;
+  --demo-noche-accent: #00d4ff;
+  --demo-noche-on-accent: #04121a;
+  --demo-noche-line: rgb(255 255 255 / 0.1);
+  /* Escena de WhatsApp en PITCH (colores reconocibles del canal). */
+  --pitch-wa-bg: #0b141a;
+  --pitch-wa-head: #202c33;
+  --pitch-wa-in: #202c33;
+  --pitch-wa-out: #005c4b;
+  --pitch-wa-text: #e9edef;
+  --pitch-wa-muted: #8696a0;
+  --pitch-device: #0d0e12;
+  --pitch-device-edge: #2a2c33;
+
+  /* Movimiento de /equipo (docs/PITCH_PLAN.md §2): tres curvas y tres duraciones. */
+  --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-fast: 120ms;
+  --dur-base: 420ms;
+  --dur-reveal: 900ms;
+
   /* Transparencias derivadas */
   --color-border: rgb(255 255 255 / 0.08);
   --color-border-strong: rgb(255 255 255 / 0.14);

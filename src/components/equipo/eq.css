@@ -1,0 +1,145 @@
+/* Piezas compartidas de las pantallas de /equipo (radar, ficha, pitch). */
+.eq-page {
+  width: min(1280px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 28px 0 96px;
+}
+.eq-h1 {
+  font: 300 clamp(30px, 4vw, 46px) / 1.05 var(--font-heading);
+  margin: 0;
+}
+.eq-h2 {
+  font: 500 clamp(21px, 2.2vw, 26px) / 1.15 var(--font-heading);
+  margin: 0 0 14px;
+}
+.eq-lede {
+  color: var(--color-text-dim);
+  margin: 10px 0 0;
+  max-width: 70ch;
+}
+.eq-section {
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--color-border);
+  scroll-margin-top: 80px;
+}
+.eq-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  padding: 20px;
+}
+.eq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+}
+.eq-notice {
+  margin: 18px 0 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--color-cyan-a25);
+  background: var(--color-cyan-a06);
+  color: var(--color-text-soft);
+}
+.eq-notice.is-error {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+  background: transparent;
+}
+.eq-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font: 500 14px var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.eq-btn:hover {
+  border-color: var(--color-cyan-a42);
+}
+.eq-btn.is-primary {
+  background: var(--color-cyan);
+  border-color: var(--color-cyan);
+  color: var(--color-on-cyan);
+  font-weight: 600;
+}
+.eq-btn.is-wa {
+  background: var(--color-whatsapp);
+  border-color: var(--color-whatsapp);
+  color: var(--color-on-whatsapp);
+  font-weight: 600;
+}
+.eq-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.eq-field {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--color-text-dim);
+}
+.eq-field input,
+.eq-field select,
+.eq-field textarea {
+  min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: 16px var(--font-body);
+}
+.eq-field textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+.eq-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-strong);
+  font-size: 12px;
+  color: var(--color-text-soft);
+  white-space: nowrap;
+}
+.eq-prio {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  font: 700 14px var(--font-heading);
+  flex: none;
+}
+.eq-prio[data-p='A'] {
+  background: var(--color-cyan);
+  color: var(--color-on-cyan);
+}
+.eq-prio[data-p='B'] {
+  background: var(--color-violet-a25);
+  color: var(--color-violet-ghost);
+}
+.eq-prio[data-p='C'] {
+  background: var(--color-fill-faint);
+  color: var(--color-text-dim);
+  border: 1px solid var(--color-border);
+}
+.eq-muted {
+  color: var(--color-text-dim);
+}
+.eq-num {
+  font-variant-numeric: tabular-nums;
+}

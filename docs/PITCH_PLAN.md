@@ -1,6 +1,6 @@
 # F11 — Xapiensys Command: PITCH + ADMIN
 
-Plan maestro del sistema interno de venta en campo. Estado: **plan, sin implementar** (2026-12-14).
+Plan maestro del sistema interno de venta en campo. Estado: **núcleo implementado** (2026-12-14): ver §0.1 (decisiones vigentes) y §9 (qué está hecho y qué falta).
 Responsables: Claude Code (núcleo) y Codex · ASTRA 6.3 (temas, guiones y revisión). Dirige y aprueba: Jefferson.
 
 > Una línea: el vendedor entra a `/equipo`, ve dos mundos (ADMIN y PITCH) como en el menú de una consola; en ADMIN encuentra negocios en Google Maps, los califica y arma su ruta; en PITCH abre la demo que el sistema ya preparó para ese negocio (su web, con sus fotos y sus colores) y la presenta en pantalla completa con X-Sales, X-Quote y X-Studio funcionando encima. El resultado de cada visita vuelve a ADMIN y alimenta lo que funciona.
@@ -17,6 +17,15 @@ Antes de construir, seis correcciones. Cada una protege la venta, no el ego del 
 4. **Fotos de Google Maps: sí, pero en privado y con atribución.** La API de Places permite mostrar las fotos de un lugar con su atribución; no permite guardarlas de forma permanente ni publicar una web con la marca de un tercero. Por eso la demo es **privada** (enlace con token, `noindex`, caduca a los 30 días), lleva la franja «Propuesta de Xapiensys · no es el sitio oficial de {Negocio}» y las fotos se sirven a través de nuestro servidor sin guardarlas. Scrapear Maps queda descartado: viola los términos y se rompe.
 5. **Primero que funcione la venta, luego el espectáculo.** El menú tipo PS5 se construye en dos pasos: una versión sobria y funcional en la primera semana, y el pulido audiovisual (sonido, transiciones, fondo 3D) cuando ADMIN y PITCH ya se usaron en visitas reales. Pulir algo que nadie ha usado en campo es la forma más cara de equivocarse.
 6. **PS5 en el lenguaje de interacción, no en la estética gamer.** Tomamos de la consola lo que la hace sentir de calidad: mosaicos grandes con foco que respira, fondo que cambia con la selección, sonido corto en cada movimiento, transiciones continuas, navegación total con teclado y control. La paleta, la tipografía y la sobriedad siguen siendo las de Xapiensys (SpaceX/Tesla). Nada de neón saturado, glitch, fuentes «gaming» ni partículas por todas partes: el cliente es un empresario, no un jugador.
+
+## 0.1 Decisiones de Jefferson (2026-12-14) — reemplazan lo que contradigan más abajo
+
+1. **Sin Google Cloud ni API de Places.** Verificar la cuenta retiene S/ 95 en la tarjeta. Los datos de Maps entran por **importación** (JSON/CSV): el script local `npm run maps` (Playwright, ventana visible, pausas de 2.5–6 s, tope de 60 por corrida, se detiene ante captcha) o un CSV de cualquier herramienta. Guía y avisos: `scripts/maps/README.md`. Se descarta todo lo que en este plan dice `GOOGLE_MAPS_API_KEY`, Place Details, mapa JS o costo de Places. Aviso honesto: automatizar la web de Maps va contra sus términos; se usa a ritmo humano, para prospección propia y en volúmenes bajos.
+2. **`/equipo` lo usa solo Jefferson** (la sesión de `/admin`). Usuarios y roles, más adelante.
+3. **Campo: laptop** para el pitch y **celular** para registrar la visita y mandar el enlace por WhatsApp.
+4. **Arranque: Villa El Salvador y San Juan de Miraflores**; ferreterías, talleres mecánicos y clínicas/comercios locales.
+5. **Enlace privado de la demo: 5 días** desde que se activa (urgencia). Se puede renovar desde la ficha.
+6. **Sin fotos de Google.** El arte de cada demo se **dibuja por código** según el rubro (`RubroArt.astro`), con el monograma del negocio: cero stock, cero derechos de terceros, y la regla de `CLAUDE.md` se cumple.
 
 > Discrepancia registrada: `CLAUDE.md` dice «nunca gamer». Se sigue el pedido de Jefferson (calidad audiovisual de consola) dentro de los tokens y la sobriedad de `CLAUDE.md`.
 
@@ -232,7 +241,7 @@ Orden sugerido para no frenar la venta: F11.0 ya; F11.1 y F11.2 en paralelo con 
 
 ---
 
-## 7. Decisiones que necesita Jefferson
+## 7. Decisiones que necesitaba Jefferson (resueltas en §0.1)
 
 1. **Google Cloud**: crear el proyecto, activar Places API (New) y Maps JavaScript API, y aprobar un tope de gasto mensual.
 2. **Quién usa `/equipo`**: solo tú o más vendedores. Si hay más, se agregan usuarios y roles en F11.1.
@@ -251,3 +260,26 @@ Orden sugerido para no frenar la venta: F11.0 ya; F11.1 y F11.2 en paralelo con 
 | El cliente cree que ya tiene su web | Franja de propuesta, caducidad y explicación en el cierre. |
 | Dos agentes pisándose | Propiedad por carpeta, contrato y handoff (§5). |
 | Construir de más antes de vender | F11.0 primero; pulido al final; medir desde la visita 1. |
+
+## 9. Estado de implementación (2026-12-14)
+
+**Hecho (Claude Code):**
+
+- Contrato `src/lib/pitch/contract.ts`, fixtures (3 negocios ficticios), notas del vendedor `src/lib/pitch/notes.ts`.
+- Migración `drizzle/0006_equipo.sql` (solo agrega `prospects`, `prospect_visits`, `demo_sites`, `pitch_sessions`). Corre sola en el deploy de Vercel.
+- Captura e importación: `scripts/maps/capturar.mjs`, `src/lib/equipo/capture.ts` (CSV/JSON flexible, dedupe por id de lugar de Maps), `/api/equipo/import`.
+- Reglas del radar `src/lib/equipo/prospects.ts`: rubro por categoría, puntaje A/B/C (encaje 35, capacidad 25, contacto 20, zona 10, ajuste ±10), productos que encajan, ruta por cercanía y enlaces de Google Maps con paradas (gratis).
+- `/equipo` (hub con dos mosaicos, teclado y sonido opcional), `/equipo/admin` (radar, ruta, importación, alta manual, embudo), `/equipo/objetivo/[id]` (ficha para celular: llamar, WhatsApp, visita, demo, puntaje, edición).
+- FORJA `src/lib/server/forja.ts`: plantilla por rubro con textos honestos + reescritura opcional con IA (Gemini, 60/día) con respaldo a plantilla.
+- Tema base `src/components/demo-themes/Base.astro` + 5 paletas en tokens + arte por rubro. Registro por rubro en `registry.ts`.
+- Demo privada `/p/[token]`: franja de propuesta, días restantes, «Quiero esta web» por WhatsApp, asistente de chat de demostración; vencida → 404 con CTA.
+- PITCH: `/equipo/pitch` (ruta de hoy primero, otras demos, **ensayo con negocios ficticios** sin base de datos) y reproductor `PitchPlayer.astro` con 8 escenas, modos Express/Completo/Libre, notas (N), pantalla completa, Wake Lock y registro de la sesión.
+- Visitas «Interesado»/«Compró» crean lead `XP-####` con fuente «Visita en campo» en `/admin`.
+
+**Pendiente:**
+
+- Codex: temas dirigidos por rubro (empezar por Construcción y Automotriz) registrados en `registry.ts`; reescribir `notes.ts` y los kits de `src/lib/equipo/templates.ts` con el guion de campo; revisar pesos del puntaje.
+- Service Worker para el pitch sin conexión (hoy funciona offline una vez cargada la página, pero no tras recargar).
+- Fase 0 (§3): demo propia de X-Quote, muestras de X-Studio, pruebas de humo de las apps.
+- Primera corrida real de `npm run maps` en la laptop (no se pudo probar contra Maps en vivo desde el entorno de desarrollo).
+- Pulido F11.5 (fondo 3D, transiciones compartidas, presentador/Gamepad).

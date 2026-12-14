@@ -1,0 +1,210 @@
+---
+/**
+ * Demo privada que se le deja al cliente (FORJA). Solo demos aprobadas; vive 5 días desde que
+ * se comparte (DEMO_LINK_DAYS). noindex y fuera del sitemap. La franja dice siempre que es una
+ * propuesta de Xapiensys y no el sitio oficial del negocio.
+ */
+import DemoLayout from '@/layouts/DemoLayout.astro';
+import PhoneChat from '@/components/equipo/PhoneChat.astro';
+import { themeFor } from '@/components/demo-themes/registry';
+import { demoByToken } from '@/lib/server/equipo';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
+import { log } from '@/lib/server/http';
+
+export const prerender = false;
+
+Astro.response.headers.set('x-robots-tag', 'noindex, nofollow, noarchive');
+Astro.response.headers.set('cache-control', 'no-store');
+
+let result: Awaited<ReturnType<typeof demoByToken>> = null;
+try {
+  result = await demoByToken(Astro.params.token ?? '');
+} catch (error) {
+  log('p.token', error);
+}
+if (!result) {
+  Astro.response.status = 404;
+}
+const name = result ? (result.expired ? null : result.data.business.name) : null;
+const wa = buildWhatsAppUrl({
+  intent: 'general',
+  topic: name
+    ? `Vi la propuesta de página web para ${name} y quiero avanzar`
+    : 'Quiero mi propuesta de página web',
+});
+const msLeft =
+  result && !result.expired && result.row.expiresAt
+    ? result.row.expiresAt.getTime() - Date.now()
+    : null;
+const daysLeft = msLeft !== null ? Math.max(1, Math.ceil(msLeft / 86_400_000)) : null;
+const Theme = result && !result.expired ? themeFor(result.data.business.rubro) : null;
+---
+
+<DemoLayout title={name ? `${name} · Propuesta` : 'Propuesta · Xapiensys'}>
+  {result && !result.expired && Theme ? (
+    <>
+      <aside class="ribbon" aria-label="Aviso de propuesta">
+        <p>
+          <b>Propuesta de Xapiensys</b> para {name}. No es el sitio oficial del negocio.
+          {daysLeft !== null && (
+            <span class="left">
+              {' '}
+              · Disponible {daysLeft === 1 ? 'hasta mañana' : `${daysLeft} días más`}
+            </span>
+          )}
+        </p>
+        <a class="ribbon-cta" href={wa} target="_blank" rel="noopener">
+          Quiero esta web
+        </a>
+      </aside>
+      <Theme data={result.data} mode="pagina" ctaHref="#chat" />
+      <div class="chat" id="chat">
+        <button
+          class="chat-btn"
+          type="button"
+          aria-expanded="false"
+          aria-controls="chat-panel"
+          data-chat-toggle
+        >
+          Probar el asistente de WhatsApp
+        </button>
+        <div class="chat-panel" id="chat-panel" hidden>
+          <PhoneChat data={result.data} id="demo-chat" />
+          <p class="chat-note">Conversación de ejemplo de X-Sales AI con los datos de {name}.</p>
+        </div>
+      </div>
+    </>
+  ) : (
+    <main class="gone">
+      <p class="gone-brand">Xapiensys</p>
+      <h1>{result?.expired ? 'Esta propuesta ya caducó' : 'No encontramos esta propuesta'}</h1>
+      <p>
+        {result?.expired
+          ? 'Las propuestas se guardan 5 días. Escríbenos y te la reactivamos con los últimos cambios.'
+          : 'Revisa el enlace o escríbenos y te enviamos uno nuevo.'}
+      </p>
+      <a class="ribbon-cta" href={wa} target="_blank" rel="noopener">
+        Escribir por WhatsApp
+      </a>
+    </main>
+  )}
+</DemoLayout>
+
+<script>
+  import { playChat } from '@/components/equipo/chatPlayer';
+  const toggle = document.querySelector<HTMLButtonElement>('[data-chat-toggle]');
+  const panel = document.getElementById('chat-panel');
+  const phone = document.getElementById('demo-chat');
+  let stop: (() => void) | null = null;
+  toggle?.addEventListener('click', () => {
+    if (!panel || !phone) return;
+    const open = panel.hidden;
+    panel.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.textContent = open ? 'Cerrar' : 'Probar el asistente de WhatsApp';
+    stop?.();
+    stop = open ? playChat(phone) : null;
+  });
+  // Los botones de la web («Cotizar», «Reservar») abren el asistente: es lo que verá su cliente.
+  document.querySelectorAll<HTMLAnchorElement>('a[href="#chat"]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (panel?.hidden) toggle?.click();
+    }),
+  );
+</script>
+
+<style>
+  .ribbon {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 18px;
+    padding: 10px 16px;
+    background: var(--color-bg);
+    color: var(--color-text-soft);
+    font: 14px/1.4 var(--font-body);
+    border-bottom: 1px solid var(--color-cyan-a25);
+  }
+  .ribbon p {
+    margin: 0;
+    text-align: center;
+  }
+  .ribbon b {
+    color: var(--color-text);
+  }
+  .left {
+    color: var(--color-cyan);
+  }
+  .ribbon-cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 18px;
+    border-radius: 999px;
+    background: var(--color-whatsapp);
+    color: var(--color-on-whatsapp);
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .chat {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 20;
+    display: grid;
+    justify-items: end;
+    gap: 12px;
+  }
+  .chat-btn {
+    min-height: 52px;
+    padding: 0 22px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-whatsapp);
+    color: var(--color-on-whatsapp);
+    font: 600 15px var(--font-body);
+    cursor: pointer;
+    box-shadow: var(--glow-whatsapp);
+  }
+  .chat-panel {
+    width: min(340px, calc(100vw - 32px));
+  }
+  .chat-panel :global(.phone) {
+    width: 100%;
+    max-height: calc(100dvh - 150px);
+  }
+  .chat-note {
+    margin: 8px 4px 0;
+    color: var(--color-text-soft);
+    background: var(--color-bg-a78);
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .gone {
+    min-height: 100dvh;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 14px;
+    padding: 24px;
+    text-align: center;
+    color: var(--color-text);
+  }
+  .gone-brand {
+    margin: 0;
+    color: var(--color-cyan);
+    font: 600 16px var(--font-heading);
+  }
+  .gone h1 {
+    margin: 0;
+    font: 300 clamp(32px, 5vw, 48px) / 1.05 var(--font-heading);
+  }
+  .gone p {
+    margin: 0;
+    max-width: 44ch;
+    color: var(--color-text-soft);
+  }
+</style>

@@ -1,0 +1,83 @@
+---
+/** Barra de /equipo: volver al hub y secciones. */
+interface Props {
+  current: 'admin' | 'pitch' | 'objetivo';
+}
+const { current } = Astro.props;
+---
+
+<header class="eqnav">
+  <a class="home" href="/equipo" aria-label="Volver al inicio de Command">
+    <span>
+      XAPIENSYS <i>//</i>
+    </span>{' '}
+    COMMAND
+  </a>
+  <nav aria-label="Módulos">
+    <a href="/equipo/admin" aria-current={current !== 'pitch' ? 'page' : undefined}>
+      ADMIN
+    </a>
+    <a href="/equipo/pitch" aria-current={current === 'pitch' ? 'page' : undefined}>
+      PITCH
+    </a>
+  </nav>
+  <a class="out" href="/admin">
+    Panel clásico
+  </a>
+</header>
+
+<style>
+  .eqnav {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 14px clamp(16px, 4vw, 40px);
+    background: var(--color-bg-a96);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .home {
+    color: var(--color-text);
+    text-decoration: none;
+    font: 600 13px var(--font-heading);
+    letter-spacing: 0.08em;
+  }
+  .home span {
+    color: var(--color-text-dim);
+  }
+  .home i {
+    font-style: normal;
+    color: var(--color-cyan);
+  }
+  nav {
+    display: flex;
+    gap: 4px;
+  }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 10px;
+    color: var(--color-text-dim);
+    text-decoration: none;
+    font: 600 13px var(--font-heading);
+    letter-spacing: 0.06em;
+  }
+  nav a[aria-current='page'] {
+    color: var(--color-text);
+    background: var(--color-cyan-a12);
+  }
+  .out {
+    margin-left: auto;
+    color: var(--color-text-dim);
+    font-size: 13px;
+  }
+  @media (max-width: 520px) {
+    .out {
+      display: none;
+    }
+  }
+</style>

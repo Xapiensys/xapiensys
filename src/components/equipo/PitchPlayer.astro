@@ -1,0 +1,1311 @@
+---
+/**
+ * PITCH · reproductor (docs/PITCH_PLAN.md §1.4). Ocho escenas guionadas con los datos del negocio;
+ * una vez cargada, la página no necesita red (todo está en el HTML). Teclado o presentador:
+ * → / Espacio / AvPág siguiente · ← / RePág anterior · 1–8 saltar · F pantalla completa ·
+ * P pausa · N notas · M modo · Esc salir. Lo usan /equipo/pitch/[id] y las muestras.
+ */
+import PhoneChat from './PhoneChat.astro';
+import RubroArt from '@/components/demo-themes/RubroArt.astro';
+import '@/components/demo-themes/palettes.css';
+import { themeFor } from '@/components/demo-themes/registry';
+import { combo, formatSoles, isComboActive, xmasOfferPrice } from '@/lib/promo';
+import { fromAmount } from '@/lib/catalogPricing';
+import { ofertaNames } from '@/lib/equipo/labels';
+import { productFit } from '@/lib/equipo/prospects';
+import { sceneNotes } from '@/lib/pitch/notes';
+import {
+  pitchModes,
+  rubroLabels,
+  sceneDurations,
+  sceneIds,
+  type DemoSiteData,
+  type SceneId,
+} from '@/lib/pitch/contract';
+import { waDigits } from '@/lib/phone';
+import type { OfferId } from '@/lib/quoteOptions';
+
+interface Props {
+  data: DemoSiteData;
+  /** `null` en las muestras: no se registra la sesión. */
+  demoId: number | null;
+  draft: boolean;
+  /** Enlace privado vigente, si ya se compartió. */
+  link: string | null;
+  backHref: string;
+  /** Ficha del objetivo para activar el enlace (no existe en las muestras). */
+  fichaHref: string | null;
+}
+const { data, demoId, draft, link, backHref, fichaHref } = Astro.props;
+const b = data.business;
+const Theme = themeFor(b.rubro);
+const sceneParam = Astro.url.searchParams.get('escena');
+const modeParam = Astro.url.searchParams.get('modo');
+const startScene = (sceneIds as readonly string[]).includes(sceneParam ?? '')
+  ? (sceneParam as SceneId)
+  : 'apertura';
+const startMode = (pitchModes as readonly string[]).includes(modeParam ?? '')
+  ? modeParam!
+  : sceneParam
+    ? 'libre'
+    : 'express';
+
+const quoteTotal = data.apps.quote.lines.reduce((s, l) => s + l.qty * l.unitPrice, 0);
+const money = (n: number) =>
+  `S/ ${n.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const comboOn = isComboActive();
+const fits = productFit({ rubro: b.rubro, website: b.website ?? null, reviews: b.reviews ?? null })
+  .filter((f): f is OfferId => f in ofertaNames)
+  .slice(0, 3);
+const priceOf = (o: OfferId) => xmasOfferPrice(o) ?? fromAmount(o);
+const waTo = b.phone ? waDigits(b.phone) : null;
+const shareText = link
+  ? `Hola, te escribe el equipo de Xapiensys. Esta es la propuesta para ${b.name}: ${link} . Queda disponible 5 días.`
+  : '';
+const facts: { big: string; label: string }[] = [];
+if (b.rating !== undefined && (b.reviews ?? 0) > 0)
+  facts.push({ big: b.rating.toFixed(1), label: `en Google con ${b.reviews} reseñas` });
+facts.push(
+  b.website
+    ? { big: 'Web', label: 'ya tiene una página propia' }
+    : { big: 'Sin web', label: 'hoy no aparece con página propia' },
+);
+if (b.category)
+  facts.push({
+    big: rubroLabels[b.rubro].split(' ')[0] ?? '',
+    label: `aparece como «${b.category}»`,
+  });
+// Letras agrupadas por palabra: el nombre solo se corta entre palabras, nunca a media palabra.
+const words = b.name
+  .split(/\s+/)
+  .filter(Boolean)
+  .map((w) => [...w]);
+const domain = `${b.name
+  .toLowerCase()
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^a-z0-9]+/g, '')
+  .slice(0, 28)}.pe`;
+const today = new Intl.DateTimeFormat('es-PE', {
+  timeZone: 'America/Lima',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+}).format(new Date());
+const config = JSON.stringify({
+  demoId,
+  start: startScene,
+  mode: startMode,
+  durations: sceneDurations,
+  scenes: sceneIds,
+  back: backHref,
+}).replace(/</g, '\\u003c');
+---
+
+<div class="player" data-player data-palette={data.brand.palette}>
+  <h1 class="sr">Presentación para {b.name}</h1>
+  <script type="application/json" id="pitch-config" set:html={config} />
+  <div class="stage">
+    <!-- 1. Apertura -->
+    <section class="scene s-apertura" data-scene="apertura" aria-label="Apertura">
+      <div class="ap-art" aria-hidden="true">
+        <RubroArt rubro={b.rubro} monogram={data.brand.monogram} />
+      </div>
+      <div class="ap-text">
+        <p class="kicker">Preparado para</p>
+        <p class="ap-name" aria-label={b.name}>
+          {words.map((w) => (
+            <span class="wd" aria-hidden="true">
+              {w.map((ch) => (
+                <span class="ch">{ch}</span>
+              ))}
+            </span>
+          ))}
+        </p>
+        <p class="ap-meta">
+          {rubroLabels[b.rubro]}
+          {b.district ? ` · ${b.district}` : ''} · {today}
+        </p>
+      </div>
+    </section>
+
+    <!-- 2. Hoy -->
+    <section class="scene s-hoy" data-scene="hoy" aria-label="Situación actual">
+      <p class="kicker">Hoy, en Google Maps</p>
+      <h2 class="s-title">Lo que ve un cliente que te busca</h2>
+      <ul class="facts">
+        {facts.map((f) => (
+          <li class="fx">
+            <b>{f.big}</b>
+            <span>{f.label}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="s-foot">Datos públicos de Google Maps al {today}.</p>
+    </section>
+
+    <!-- 3. La web -->
+    <section class="scene s-web" data-scene="web" aria-label="Página web propuesta">
+      <div class="laptop">
+        <div class="lp-screen">
+          <div class="lp-bar" aria-hidden="true">
+            <i></i>
+            <i></i>
+            <i></i>
+            <span>{domain}</span>
+          </div>
+          <div class="lp-view" data-web-view>
+            <div class="lp-page" data-web-page>
+              <Theme data={data} mode="pitch" ctaHref="#" />
+            </div>
+          </div>
+        </div>
+        <div class="lp-base" aria-hidden="true"></div>
+      </div>
+      <p class="caption">
+        Tu web: tu nombre, tu dirección, tu horario. Lista en días, no en meses.
+      </p>
+    </section>
+
+    <!-- 4. X-Sales -->
+    <section class="scene s-sales" data-scene="x-sales" aria-label="Asistente X-Sales AI">
+      <div class="split">
+        <div class="copy">
+          <p class="kicker">X-Sales AI · {data.apps.sales.time}</p>
+          <h2 class="s-title">Tu local está cerrado. Tu WhatsApp, no.</h2>
+          <p class="s-lede">
+            El asistente responde con tus datos, resuelve la duda y te deja el cliente anotado para
+            mañana.
+          </p>
+        </div>
+        <PhoneChat data={data} id="pitch-chat" />
+      </div>
+    </section>
+
+    <!-- 5. X-Quote -->
+    <section class="scene s-quote" data-scene="x-quote" aria-label="Cotización X-Quote">
+      <div class="split">
+        <div class="copy">
+          <p class="kicker">X-Quote</p>
+          <h2 class="s-title">La cotización sale en segundos, con tu marca.</h2>
+          <p class="s-lede">
+            Sin calculadora ni papel: el cliente la recibe en PDF por WhatsApp y decide más rápido.
+          </p>
+        </div>
+        <article class="doc" data-quote>
+          <header class="doc-head">
+            <span class="doc-mono">{data.brand.monogram}</span>
+            <div>
+              <b>{b.name}</b>
+              <small>{b.address ?? b.district ?? ''}</small>
+            </div>
+            <span class="doc-code">COT-0001</span>
+          </header>
+          <p class="doc-client">Para: {data.apps.quote.client}</p>
+          <table class="doc-table">
+            <thead>
+              <tr>
+                <th>Detalle</th>
+                <th>Cant.</th>
+                <th>P. unit.</th>
+                <th>Subtotal</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.apps.quote.lines.map((l) => (
+                <tr class="q-line">
+                  <td>{l.item}</td>
+                  <td class="num">{l.qty}</td>
+                  <td class="num">{money(l.unitPrice)}</td>
+                  <td class="num">{money(l.qty * l.unitPrice)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p class="doc-total">
+            <span>Total</span>
+            <b class="num" data-total={quoteTotal}>
+              {money(quoteTotal)}
+            </b>
+          </p>
+          <p class="doc-note">{data.apps.quote.note}</p>
+          <span class="doc-stamp" aria-hidden="true">
+            PDF
+          </span>
+        </article>
+      </div>
+    </section>
+
+    <!-- 6. X-Studio -->
+    <section class="scene s-studio" data-scene="x-studio" aria-label="Piezas X-Studio">
+      <p class="kicker">X-Studio</p>
+      <h2 class="s-title">Contenido con tus colores, listo para publicar.</h2>
+      <div class="pieces">
+        {data.apps.studio.pieces.map((p) => (
+          <article class:list={['piece', `f-${p.format}`]}>
+            <div class="pc-art" aria-hidden="true">
+              <RubroArt rubro={b.rubro} monogram={data.brand.monogram} />
+            </div>
+            <div class="pc-text">
+              <span class="pc-kicker">{p.kicker}</span>
+              <b>{p.headline}</b>
+              <small>{p.caption}</small>
+            </div>
+            <span class="pc-format">
+              {p.format === 'post' ? 'Post' : p.format === 'historia' ? 'Historia' : 'Reel'}
+            </span>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- 7. Sistema -->
+    <section class="scene s-sistema" data-scene="sistema" aria-label="El sistema completo">
+      <p class="kicker">Todo conectado</p>
+      <h2 class="s-title">Del primer mensaje a la venta, sin perder a nadie.</h2>
+      <ol class="flow">
+        <li class="node">
+          <b>Web</b>
+          <span>Te encuentran</span>
+        </li>
+        <li class="node">
+          <b>X-Sales AI</b>
+          <span>Responde al instante</span>
+        </li>
+        <li class="node">
+          <b>X-Quote</b>
+          <span>Precio en segundos</span>
+        </li>
+        <li class="node">
+          <b>Lista de clientes</b>
+          <span>Nadie se pierde</span>
+        </li>
+        <li class="node">
+          <b>Venta</b>
+          <span>Tú cierras</span>
+        </li>
+      </ol>
+    </section>
+
+    <!-- 8. Cierre -->
+    <section class="scene s-cierre" data-scene="cierre" aria-label="Propuesta">
+      <div class="split">
+        <div class="copy">
+          <p class="kicker">Propuesta para {b.name}</p>
+          {comboOn ? (
+            <>
+              <h2 class="s-title">
+                Web + asistente de WhatsApp por{' '}
+                <span class="price">{formatSoles(combo.price)}</span>
+              </h2>
+              <p class="s-lede">
+                Pago único, sin adelanto: primero lo ves funcionando. Precio de campaña hasta el{' '}
+                {combo.endLabel}.
+              </p>
+            </>
+          ) : (
+            <h2 class="s-title">Empieza por lo que más te hace falta.</h2>
+          )}
+          <ul class="offers">
+            {fits.map((o) => (
+              <li>
+                <span>{ofertaNames[o]}</span>
+                <b>desde {formatSoles(priceOf(o))}</b>
+              </li>
+            ))}
+          </ul>
+          <p class="s-foot">
+            Consumo de IA y WhatsApp según uso, aprobado antes de contratar. Alcance final por
+            escrito.
+          </p>
+        </div>
+        <div class="close-card">
+          {link ? (
+            <>
+              <p class="cc-label">Te dejo tu propuesta por 5 días</p>
+              <p class="cc-link">{link.replace(/^https?:\/\//, '')}</p>
+              <div class="cc-actions">
+                {waTo && (
+                  <a
+                    class="cc-btn is-wa"
+                    href={`https://wa.me/${waTo}?text=${encodeURIComponent(shareText)}`}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    Enviar al WhatsApp del negocio
+                  </a>
+                )}
+                <a
+                  class="cc-btn"
+                  href={`https://wa.me/?text=${encodeURIComponent(shareText)}`}
+                  target="_blank"
+                  rel="noopener"
+                >
+                  Enviar a otro número
+                </a>
+              </div>
+            </>
+          ) : (
+            <>
+              <p class="cc-label">Enlace privado</p>
+              <p class="cc-muted">
+                {fichaHref
+                  ? 'Actívalo en la ficha del objetivo para dejarle la demo por 5 días.'
+                  : 'En una demo real, aquí aparece su enlace privado de 5 días.'}
+              </p>
+              {fichaHref && (
+                <a class="cc-btn" href={fichaHref}>
+                  Ir a la ficha
+                </a>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <aside class="notes" data-notes hidden aria-label="Notas del vendedor">
+    {sceneIds.map((s) => (
+      <ul data-notes-for={s}>
+        {sceneNotes[s].map((n) => (
+          <li>{n}</li>
+        ))}
+      </ul>
+    ))}
+  </aside>
+
+  <footer class="hud" data-hud>
+    <a class="hud-exit" href={backHref} data-exit>
+      Salir
+    </a>
+    <ol class="hud-steps">
+      {sceneIds.map((s, i) => (
+        <li>
+          <button type="button" data-goto={s} aria-label={`Escena ${i + 1}`}>
+            <i></i>
+          </button>
+        </li>
+      ))}
+    </ol>
+    <button type="button" class="hud-btn" data-mode-btn>
+      Express
+    </button>
+    <button type="button" class="hud-btn" data-fs>
+      Pantalla completa
+    </button>
+    {draft && <span class="hud-draft">Borrador</span>}
+  </footer>
+</div>
+
+<script>
+  import { playChat } from '@/components/equipo/chatPlayer';
+  import { blip } from '@/components/equipo/sfx';
+
+  type Scene =
+    'apertura' | 'hoy' | 'web' | 'x-sales' | 'x-quote' | 'x-studio' | 'sistema' | 'cierre';
+  type Mode = 'express' | 'completo' | 'libre';
+  interface Config {
+    demoId: number | null;
+    start: Scene;
+    mode: Mode;
+    scenes: Scene[];
+    durations: Record<'express' | 'completo', Record<Scene, number>>;
+    back: string;
+  }
+
+  const cfgEl = document.getElementById('pitch-config');
+  const cfg = JSON.parse(cfgEl?.textContent ?? '{}') as Config;
+  const player = document.querySelector<HTMLElement>('[data-player]')!;
+  const scenes = new Map(
+    [...player.querySelectorAll<HTMLElement>('[data-scene]')].map((el) => [
+      el.dataset.scene as Scene,
+      el,
+    ]),
+  );
+  const steps = [...player.querySelectorAll<HTMLButtonElement>('[data-goto]')];
+  const modeBtn = player.querySelector<HTMLButtonElement>('[data-mode-btn]')!;
+  const notes = player.querySelector<HTMLElement>('[data-notes]')!;
+  const modeLabels: Record<Mode, string> = {
+    express: 'Express · 90 s',
+    completo: 'Completo · 5 min',
+    libre: 'Libre',
+  };
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let mode: Mode = cfg.mode;
+  let current: Scene = cfg.start;
+  let enteredAt = performance.now();
+  let timer = 0;
+  let cleanup: (() => void) | null = null;
+  let started = false;
+  const seen: { id: Scene; ms: number }[] = [];
+
+  const order = (): Scene[] => {
+    const m = mode;
+    if (m === 'libre') return cfg.scenes;
+    return cfg.scenes.filter((s) => cfg.durations[m][s] > 0);
+  };
+
+  function record() {
+    const ms = Math.round(performance.now() - enteredAt);
+    seen.push({ id: current, ms });
+  }
+
+  // ---- Efectos por escena (cada uno devuelve cómo detenerse) ----
+  const effects: Partial<Record<Scene, (el: HTMLElement, secs: number) => () => void>> = {
+    apertura(el) {
+      el.querySelectorAll<HTMLElement>('.ch').forEach((c, i) => {
+        c.style.animationDelay = `${300 + i * 45}ms`;
+      });
+      return () => {};
+    },
+    web(el, secs) {
+      const view = el.querySelector<HTMLElement>('[data-web-view]')!;
+      const page = el.querySelector<HTMLElement>('[data-web-page]')!;
+      const scale = view.clientWidth / 1280;
+      page.style.transform = `scale(${scale})`;
+      const distance = Math.max(0, page.scrollHeight * scale - view.clientHeight);
+      const anim = reduced
+        ? null
+        : page.animate(
+            [
+              { translate: '0 0' },
+              { translate: '0 0', offset: 0.12 },
+              { translate: `0 -${distance}px` },
+            ],
+            {
+              duration: Math.max(8000, secs * 1000 - 1500),
+              easing: 'cubic-bezier(.45,0,.25,1)',
+              fill: 'forwards',
+            },
+          );
+      return () => anim?.cancel();
+    },
+    'x-sales'(el, secs) {
+      const phone = el.querySelector<HTMLElement>('[data-chat]')!;
+      return playChat(phone, mode === 'express' ? Math.max(1, 18 / Math.max(10, secs)) * 1.3 : 1);
+    },
+    'x-quote'(el) {
+      const lines = [...el.querySelectorAll<HTMLElement>('.q-line')];
+      const total = el.querySelector<HTMLElement>('[data-total]')!;
+      const doc = el.querySelector<HTMLElement>('[data-quote]')!;
+      const ids: number[] = [];
+      doc.classList.remove('is-done');
+      lines.forEach((l) => l.classList.remove('is-in'));
+      lines.forEach((l, i) =>
+        ids.push(window.setTimeout(() => l.classList.add('is-in'), 700 + i * 900)),
+      );
+      const end = 700 + lines.length * 900;
+      const target = Number(total.dataset.total ?? 0);
+      const fmt = (n: number) =>
+        `S/ ${n.toLocaleString('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      total.textContent = fmt(0);
+      ids.push(
+        window.setTimeout(() => {
+          const t0 = performance.now();
+          const tick = () => {
+            const k = Math.min(1, (performance.now() - t0) / 900);
+            total.textContent = fmt(target * (1 - (1 - k) ** 3));
+            if (k < 1) ids.push(requestAnimationFrame(tick));
+            else doc.classList.add('is-done');
+          };
+          tick();
+        }, end),
+      );
+      return () => ids.forEach((x) => (clearTimeout(x), cancelAnimationFrame(x)));
+    },
+    sistema(el) {
+      const nodes = [...el.querySelectorAll<HTMLElement>('.node')];
+      const ids = nodes.map((n, i) =>
+        window.setTimeout(() => n.classList.add('is-on'), 500 + i * 700),
+      );
+      nodes.forEach((n) => n.classList.remove('is-on'));
+      return () => ids.forEach((x) => clearTimeout(x));
+    },
+  };
+
+  function show(next: Scene, dir = 1) {
+    if (!scenes.has(next)) return;
+    if (started) record();
+    started = true;
+    cleanup?.();
+    clearTimeout(timer);
+    const prev = scenes.get(current);
+    prev?.classList.remove('is-active');
+    prev?.classList.toggle('is-leaving-back', dir < 0);
+    current = next;
+    enteredAt = performance.now();
+    const el = scenes.get(next)!;
+    el.classList.remove('is-leaving-back');
+    el.classList.add('is-active');
+    steps.forEach((s) => s.setAttribute('aria-current', String(s.dataset.goto === next)));
+    notes
+      .querySelectorAll<HTMLElement>('[data-notes-for]')
+      .forEach((n) => (n.hidden = n.dataset.notesFor !== next));
+    const secs = mode === 'libre' ? 60 : cfg.durations[mode][next];
+    cleanup = effects[next]?.(el, secs) ?? null;
+    if (mode !== 'libre' && secs > 0) timer = window.setTimeout(() => step(1), secs * 1000);
+    blip('focus');
+    history.replaceState(null, '', `?escena=${next}&modo=${mode}`);
+  }
+
+  function step(dir: 1 | -1) {
+    const list = order();
+    const i = list.indexOf(current);
+    const next = list[Math.min(list.length - 1, Math.max(0, (i < 0 ? 0 : i) + dir))];
+    if (next && next !== current) show(next, dir);
+    else if (dir > 0) clearTimeout(timer);
+  }
+
+  function setMode(m: Mode) {
+    mode = m;
+    modeBtn.textContent = modeLabels[m];
+    player.dataset.mode = m;
+    show(current);
+  }
+
+  async function fullscreen() {
+    try {
+      if (!document.fullscreenElement) await player.requestFullscreen({ navigationUI: 'hide' });
+      else await document.exitFullscreen();
+    } catch {
+      // el navegador no lo permite: se sigue en ventana
+    }
+  }
+
+  // Pantalla siempre encendida mientras se presenta.
+  let lock: WakeLockSentinel | null = null;
+  const keepAwake = async () => {
+    try {
+      lock = await navigator.wakeLock?.request('screen');
+    } catch {
+      lock = null;
+    }
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && !lock) void keepAwake();
+  });
+  void keepAwake();
+
+  // Cursor y controles se ocultan tras 2,5 s sin movimiento.
+  let idle = 0;
+  const wake = () => {
+    player.classList.remove('is-idle');
+    clearTimeout(idle);
+    idle = window.setTimeout(() => player.classList.add('is-idle'), 2500);
+  };
+  document.addEventListener('pointermove', wake);
+
+  // La sesión se registra una sola vez: al salir con Esc/«Salir» o al cerrar la pestaña.
+  let logged = false;
+  function flush() {
+    if (logged || cfg.demoId === null) return;
+    logged = true;
+    record();
+    const body = JSON.stringify({ demoId: cfg.demoId, mode, scenes: seen.slice(0, 80) });
+    const blob = new Blob([body], { type: 'application/json' });
+    if (!navigator.sendBeacon?.('/api/equipo/pitch-log', blob)) {
+      void fetch('/api/equipo/pitch-log', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body,
+        keepalive: true,
+      }).catch(() => {});
+    }
+  }
+
+  function logAndLeave(href: string) {
+    flush();
+    lock?.release().catch(() => {});
+    window.location.href = href;
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    wake();
+    const k = e.key;
+    if (k === 'ArrowRight' || k === ' ' || k === 'PageDown' || k === 'Enter') {
+      e.preventDefault();
+      step(1);
+    } else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') {
+      e.preventDefault();
+      step(-1);
+    } else if (/^[1-8]$/.test(k)) {
+      show(cfg.scenes[Number(k) - 1]!);
+    } else if (k.toLowerCase() === 'f') {
+      void fullscreen();
+    } else if (k.toLowerCase() === 'n') {
+      notes.hidden = !notes.hidden;
+    } else if (k.toLowerCase() === 'm') {
+      const all: Mode[] = ['express', 'completo', 'libre'];
+      setMode(all[(all.indexOf(mode) + 1) % all.length]!);
+    } else if (k.toLowerCase() === 'p') {
+      if (mode !== 'libre') setMode('libre');
+    } else if (k === 'Escape' && !document.fullscreenElement) {
+      logAndLeave(cfg.back);
+    }
+  });
+  steps.forEach((s) => s.addEventListener('click', () => show(s.dataset.goto as Scene)));
+  modeBtn.addEventListener('click', () => {
+    const all: Mode[] = ['express', 'completo', 'libre'];
+    setMode(all[(all.indexOf(mode) + 1) % all.length]!);
+  });
+  player.querySelector('[data-fs]')?.addEventListener('click', () => void fullscreen());
+  player.querySelector<HTMLAnchorElement>('[data-exit]')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    logAndLeave(cfg.back);
+  });
+  // Clic en la mitad derecha avanza; en la izquierda, retrocede (como un presentador).
+  player.querySelector('.stage')?.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('a,button,summary,details')) return;
+    step((e as MouseEvent).clientX > window.innerWidth / 2 ? 1 : -1);
+  });
+  window.addEventListener('pagehide', flush);
+
+  modeBtn.textContent = modeLabels[mode];
+  player.dataset.mode = mode;
+  wake();
+  requestAnimationFrame(() => show(current));
+</script>
+
+<style>
+  .player {
+    position: fixed;
+    inset: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    overflow: hidden;
+  }
+  .player.is-idle {
+    cursor: none;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .stage {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(70rem 40rem at 85% 10%, var(--color-cyan-a06), transparent 60%),
+      radial-gradient(60rem 40rem at 0% 100%, var(--color-violet-a12), transparent 60%);
+  }
+  .scene {
+    position: absolute;
+    inset: 0;
+    padding: clamp(28px, 5vh, 64px) clamp(24px, 5vw, 88px) 96px;
+    display: grid;
+    align-content: center;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(4%) scale(0.985);
+    transition:
+      opacity var(--dur-base) var(--ease-enter),
+      transform var(--dur-reveal) var(--ease-enter),
+      visibility 0s linear var(--dur-base);
+  }
+  .scene.is-leaving-back {
+    transform: translateX(-4%) scale(0.985);
+  }
+  .scene.is-active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition:
+      opacity var(--dur-base) var(--ease-enter),
+      transform var(--dur-reveal) var(--ease-enter),
+      visibility 0s;
+  }
+  .kicker {
+    margin: 0 0 12px;
+    color: var(--color-cyan);
+    font: 600 15px var(--font-heading);
+    letter-spacing: 0.04em;
+  }
+  .s-title {
+    margin: 0;
+    font: 300 clamp(34px, 4.6vw, 68px) / 1.04 var(--font-heading);
+    letter-spacing: -0.015em;
+    max-width: 18ch;
+    text-wrap: balance;
+  }
+  .s-lede {
+    margin: 18px 0 0;
+    color: var(--color-text-soft);
+    font-size: clamp(17px, 1.5vw, 21px);
+    max-width: 44ch;
+  }
+  .s-foot {
+    margin: 24px 0 0;
+    color: var(--color-muted);
+    font-size: 13px;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: clamp(24px, 5vw, 80px);
+    align-items: center;
+  }
+  @media (max-width: 860px) {
+    .split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* 1 · Apertura */
+  .s-apertura {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    gap: 48px;
+    align-items: center;
+  }
+  .ap-art {
+    order: 2;
+    border-radius: 28px;
+    overflow: hidden;
+    border: 1px solid var(--color-border-strong);
+    transform: perspective(1200px) rotateY(-10deg);
+    box-shadow: 0 50px 120px -40px var(--color-cyan-a42);
+  }
+  .ap-name {
+    margin: 0;
+    font: 600 clamp(44px, 7vw, 112px) / 0.98 var(--font-heading);
+    letter-spacing: -0.03em;
+  }
+  .wd {
+    display: inline-block;
+    white-space: nowrap;
+    margin-right: 0.24em;
+  }
+  .ch {
+    display: inline-block;
+    opacity: 0;
+  }
+  .s-apertura.is-active .ch {
+    animation: rise var(--dur-reveal) var(--ease-enter) forwards;
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(0.4em);
+      filter: blur(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+      filter: none;
+    }
+  }
+  .ap-meta {
+    margin: 22px 0 0;
+    color: var(--color-text-dim);
+    font-size: 18px;
+  }
+  @media (max-width: 860px) {
+    .s-apertura {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ap-art {
+      display: none;
+    }
+  }
+
+  /* 2 · Hoy */
+  .facts {
+    list-style: none;
+    margin: 40px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1px;
+    background: var(--color-border);
+    border: 1px solid var(--color-border);
+    border-radius: 20px;
+    overflow: hidden;
+    max-width: 1100px;
+  }
+  .fx {
+    background: var(--color-surface);
+    padding: 28px;
+    display: grid;
+    gap: 8px;
+  }
+  .fx b {
+    font: 300 clamp(44px, 5vw, 72px) / 1 var(--font-heading);
+    color: var(--color-cyan);
+    font-variant-numeric: tabular-nums;
+  }
+  .fx span {
+    color: var(--color-text-soft);
+  }
+
+  /* 3 · Web */
+  .s-web {
+    justify-items: center;
+    gap: 22px;
+  }
+  .laptop {
+    width: min(100%, 1180px, calc((100dvh - 230px) * 1.6));
+    transform: perspective(1600px) rotateX(4deg);
+    transform-origin: 50% 100%;
+  }
+  .lp-screen {
+    background: var(--pitch-device);
+    border: 1px solid var(--pitch-device-edge);
+    border-radius: 18px 18px 6px 6px;
+    padding: 12px 12px 14px;
+    box-shadow: 0 60px 140px -50px var(--color-cyan-a42);
+  }
+  .lp-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 6px 10px;
+    color: var(--color-text-dim);
+    font-size: 12px;
+  }
+  .lp-bar i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-border-strong);
+  }
+  .lp-bar span {
+    margin-left: 12px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: var(--color-fill-faint);
+  }
+  .lp-view {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--d-bg);
+  }
+  .lp-page {
+    width: 1280px;
+    transform-origin: 0 0;
+  }
+  .lp-base {
+    height: 18px;
+    margin: 0 -5%;
+    border-radius: 0 0 22px 22px;
+    background: linear-gradient(var(--color-surface-strong), var(--color-surface-raised));
+  }
+  .caption {
+    margin: 0;
+    color: var(--color-text-soft);
+    font-size: 17px;
+  }
+
+  /* 5 · Quote */
+  .doc {
+    position: relative;
+    width: min(560px, 46vw);
+    background: var(--d-surface);
+    color: var(--d-ink);
+    border-radius: 16px;
+    padding: 28px;
+    box-shadow: 0 50px 120px -40px rgb(0 0 0 / 0.8);
+    transform: rotate(1.2deg);
+  }
+  @media (max-width: 860px) {
+    .doc {
+      width: 100%;
+    }
+  }
+  .doc-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 3px solid var(--d-accent);
+  }
+  .doc-head div {
+    display: grid;
+  }
+  .doc-head small {
+    color: var(--d-muted);
+  }
+  .doc-mono {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: var(--d-ink);
+    color: var(--d-bg);
+    font: 700 15px var(--font-heading);
+  }
+  .doc-code {
+    margin-left: auto;
+    color: var(--d-muted);
+    font: 600 13px var(--font-heading);
+  }
+  .doc-client {
+    margin: 14px 0;
+    color: var(--d-muted);
+    font-size: 14px;
+  }
+  .doc-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+  .doc-table th {
+    text-align: left;
+    color: var(--d-muted);
+    font-weight: 500;
+    font-size: 12px;
+    padding: 6px 4px;
+    border-bottom: 1px solid var(--d-line);
+  }
+  .doc-table td {
+    padding: 9px 4px;
+    border-bottom: 1px solid var(--d-line);
+  }
+  .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .q-line {
+    opacity: 0;
+    transform: translateY(8px);
+    transition:
+      opacity var(--dur-base) var(--ease-enter),
+      transform var(--dur-base) var(--ease-enter);
+  }
+  .q-line.is-in {
+    opacity: 1;
+    transform: none;
+  }
+  .doc-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 16px 0 0;
+    font: 600 16px var(--font-heading);
+  }
+  .doc-total b {
+    font-size: 30px;
+    color: var(--d-accent);
+  }
+  .doc-note {
+    margin: 12px 0 0;
+    color: var(--d-muted);
+    font-size: 12px;
+  }
+  .doc-stamp {
+    position: absolute;
+    right: -14px;
+    top: -14px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: var(--color-whatsapp);
+    color: var(--color-on-whatsapp);
+    font: 700 14px var(--font-heading);
+    opacity: 0;
+    transform: scale(0.6) rotate(-8deg);
+    transition:
+      opacity var(--dur-base) var(--ease-spring),
+      transform var(--dur-base) var(--ease-spring);
+  }
+  .doc.is-done .doc-stamp {
+    opacity: 1;
+    transform: rotate(-8deg);
+  }
+
+  /* 6 · Studio */
+  .pieces {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 22px;
+    margin-top: 36px;
+  }
+  .piece {
+    position: relative;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    width: 260px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: var(--d-deep);
+    color: var(--d-on-deep);
+    border: 1px solid var(--color-border-strong);
+    opacity: 0;
+    transform: translateY(30px);
+    transition:
+      opacity var(--dur-reveal) var(--ease-enter),
+      transform var(--dur-reveal) var(--ease-enter);
+  }
+  .s-studio.is-active .piece {
+    opacity: 1;
+    transform: none;
+  }
+  .s-studio.is-active .piece:nth-child(2) {
+    transition-delay: 150ms;
+  }
+  .s-studio.is-active .piece:nth-child(3) {
+    transition-delay: 300ms;
+  }
+  .f-post {
+    aspect-ratio: 1;
+  }
+  .f-historia,
+  .f-reel {
+    aspect-ratio: 9 / 16;
+    width: 220px;
+  }
+  .pc-art {
+    overflow: hidden;
+    opacity: 0.9;
+  }
+  .pc-text {
+    display: grid;
+    gap: 4px;
+    padding: 16px;
+    background: var(--d-deep);
+  }
+  .pc-kicker {
+    color: var(--d-accent);
+    font: 600 12px var(--font-heading);
+  }
+  .pc-text b {
+    font: 600 20px/1.15 var(--font-heading);
+  }
+  .pc-text small {
+    opacity: 0.8;
+    font-size: 13px;
+  }
+  .pc-format {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--color-bg-a78);
+    color: var(--color-text);
+    font-size: 12px;
+  }
+
+  /* 7 · Sistema */
+  .flow {
+    list-style: none;
+    margin: 48px 0 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    counter-reset: n;
+  }
+  @media (max-width: 860px) {
+    .flow {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .node {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    padding: 22px;
+    border-radius: 16px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    opacity: 0.35;
+    transition:
+      opacity var(--dur-base) var(--ease-enter),
+      border-color var(--dur-base) var(--ease-enter),
+      box-shadow var(--dur-base) var(--ease-enter);
+  }
+  .node:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -14px;
+    width: 14px;
+    height: 2px;
+    background: var(--color-cyan);
+    opacity: 0.5;
+  }
+  .node.is-on {
+    opacity: 1;
+    border-color: var(--color-cyan);
+    box-shadow: 0 0 40px -12px var(--color-cyan-a42);
+  }
+  .node b {
+    font: 500 20px var(--font-heading);
+  }
+  .node span {
+    color: var(--color-text-dim);
+    font-size: 14px;
+  }
+
+  /* 8 · Cierre */
+  .price {
+    color: var(--color-cyan);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .offers {
+    list-style: none;
+    margin: 28px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+    max-width: 520px;
+  }
+  .offers li {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--color-border);
+    font-size: 17px;
+  }
+  .offers b {
+    font-variant-numeric: tabular-nums;
+  }
+  .close-card {
+    width: min(420px, 100%);
+    display: grid;
+    gap: 14px;
+    padding: 28px;
+    border-radius: 22px;
+    background: var(--color-surface-a90);
+    border: 1px solid var(--color-cyan-a25);
+    box-shadow: var(--glow-cyan);
+  }
+  .cc-label {
+    margin: 0;
+    font: 500 20px var(--font-heading);
+  }
+  .cc-link {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--color-bg);
+    color: var(--color-cyan);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+  .cc-muted {
+    margin: 0;
+    color: var(--color-text-dim);
+  }
+  .cc-actions {
+    display: grid;
+    gap: 10px;
+  }
+  .cc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    padding: 0 18px;
+    border-radius: 14px;
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .cc-btn.is-wa {
+    background: var(--color-whatsapp);
+    border-color: var(--color-whatsapp);
+    color: var(--color-on-whatsapp);
+  }
+
+  /* Notas y HUD */
+  .notes {
+    position: absolute;
+    left: 24px;
+    bottom: 84px;
+    width: min(420px, calc(100% - 48px));
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: var(--color-bg-a96);
+    border: 1px solid var(--color-violet-a25);
+    font-size: 15px;
+    z-index: 4;
+  }
+  .notes ul {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 6px;
+  }
+  .hud {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px clamp(16px, 3vw, 40px);
+    background: linear-gradient(to top, var(--color-bg-a96), transparent);
+    transition: opacity var(--dur-base) var(--ease-enter);
+    z-index: 5;
+  }
+  .player.is-idle .hud {
+    opacity: 0;
+  }
+  .hud-exit {
+    color: var(--color-text-dim);
+    font-size: 13px;
+  }
+  .hud-steps {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    display: flex;
+    gap: 6px;
+  }
+  .hud-steps button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .hud-steps i {
+    display: block;
+    width: 28px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--color-border-strong);
+    transition: background var(--dur-fast) var(--ease-enter);
+  }
+  .hud-steps button[aria-current='true'] i {
+    background: var(--color-cyan);
+  }
+  .player[data-mode='express'] .hud-steps li:nth-child(2) i,
+  .player[data-mode='express'] .hud-steps li:nth-child(7) i {
+    opacity: 0.3;
+  }
+  .hud-btn {
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--color-border-strong);
+    background: transparent;
+    color: var(--color-text-soft);
+    font: 500 13px var(--font-body);
+    cursor: pointer;
+  }
+  .hud-draft {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--color-danger);
+    color: var(--color-danger);
+    font-size: 12px;
+  }
+</style>

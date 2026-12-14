@@ -5,7 +5,7 @@ import { leadStatus } from './schema';
 
 export type LeadStatus = (typeof leadStatus)[number];
 export const leadStatuses = leadStatus;
-export const leadSources = ['solicitud', 'form', 'quote', 'chat', 'diagnostico'] as const;
+export const leadSources = ['solicitud', 'form', 'quote', 'chat', 'diagnostico', 'campo'] as const;
 
 export const statusLabels: Record<LeadStatus, string> = {
   nuevo: 'Nuevo',
@@ -21,6 +21,7 @@ export const sourceLabels: Record<string, string> = {
   quote: 'Cotizador',
   chat: 'Chat IA',
   diagnostico: 'Diagnóstico',
+  campo: 'Visita en campo',
 };
 
 export interface LeadFilters {

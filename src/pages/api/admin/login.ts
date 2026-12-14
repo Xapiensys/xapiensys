@@ -18,5 +18,10 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
     return redirect('/admin/login?error=clave', 303);
   }
   startSession(cookies);
-  return redirect('/admin/agenda', 303);
+  const next = form.get('next');
+  const safe =
+    typeof next === 'string' && /^\/(equipo|admin)(\/[\w/-]*)?$/.test(next)
+      ? next
+      : '/admin/agenda';
+  return redirect(safe, 303);
 };
