@@ -1,12 +1,12 @@
 ---
 /**
- * CONTENIDO · proyectos audiovisuales: tablero por etapas, registro de guiones con versiones y
- * puntaje, y calendario. Guardado automático. El estudio V4 completo sigue en /equipo/contenido/avanzado.
+ * CONTENIDO · registro de guiones: cada video es un proyecto con fecha y sus guiones (cada uno con
+ * su fecha). Guardado automático. El estudio V4 sigue en /equipo/contenido/avanzado, sin enlace.
  */
 import EquipoLayout from '@/layouts/EquipoLayout.astro';
 import EqNav from '@/components/equipo/EqNav.astro';
 import '@/components/equipo/eq.css';
-import Board from '@/components/equipo/videos/Board';
+import Guiones from '@/components/equipo/videos/Guiones';
 import { isAdmin } from '@/lib/server/adminAuth';
 
 export const prerender = false;
@@ -15,34 +15,10 @@ Astro.response.headers.set('cache-control', 'private, no-store');
 Astro.response.headers.set('x-robots-tag', 'noindex');
 ---
 
-<EquipoLayout title="Contenido">
+<EquipoLayout title="Guiones">
   <EqNav current="contenido" />
   <main class="eq-page">
-    <h1 class="eq-h1">Contenido</h1>
-    <p class="eq-lede">
-      Tus proyectos audiovisuales: guiones por versión con puntaje, y un calendario para ver cómo
-      avanzan. Todo se guarda solo.
-    </p>
-    <Board client:load />
-    <p class="adv">
-      <a href="/equipo/contenido/avanzado">Estudio avanzado</a> · investigación, versiones A/B,
-      producción y finanzas
-    </p>
+    <h1 class="eq-h1">Guiones</h1>
+    <Guiones client:load />
   </main>
 </EquipoLayout>
-
-<style>
-  .adv {
-    margin: 40px 0 0;
-    color: var(--color-muted);
-    font-size: 13px;
-  }
-  .adv a {
-    color: var(--color-text-dim);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-  .adv a:hover {
-    color: var(--color-text);
-  }
-</style>

@@ -39,6 +39,8 @@ Aplicar `docs/COMMERCIAL_UPDATE_2.0.md` como la instrucción más reciente sobre
 
 **Resultado:** Claude Code revisó Git y auditó menú, portada, catálogo, simulador, demos, apps y precios. ChatGPT/Codex revisó y resumió los hallazgos abajo. No se modificó código del sitio. Próxima fase por definir: priorizar mejoras de conversión, luego definir alcance y costos de los planes antes de publicar precios.
 
+- 2026-12-14 — CONTENIDO simplificado a un registro de guiones (proyecto = video con fecha; guiones con fecha). Se borraron `Board.tsx`, `board.css` y `scriptScore.ts`; el esquema `src/lib/content/videos.ts` y la API no cambian. `/equipo/contenido/avanzado` queda sin enlace.
+
 ## Decisiones confirmadas
 
 - Mercado inicial: Perú; expansión internacional gradual.
