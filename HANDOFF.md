@@ -1,15 +1,12 @@
 # Xapiensys Content Engine V4 · xapiensys
 
-Agente activo: Codex · integración local terminada en rama
-Fase actual: pendiente autorización de despliegue y validación Windows con cuentas reales
-Tarea asignada: producir desde una versión guardada y entregar el MP4 local en el tablero.
-Rama de trabajo: codex/produccion-local. Restauración: 33c384c.
-Último commit relevante anterior: 33c384c (tablero), 2413926 (videos-agencia).
-Estado: 24 pruebas, check, build y lint dirigido correctos. Descarga privada 401/200. Prueba de cola y render de dos clips reales en Linux con CLI y voz sustituidas por fixtures. Chromium con carpeta de prueba, tablero de ejemplo y descarga MP4.
-Archivos modificados: Board, Production, board.css, CSP media blob, contrato, API de descarga, motor, tests y docs/PRODUCCION_LOCAL.md.
-Decisiones técnicas: conexión por carpeta privada de la laptop y guion por hash. Sin publicación en redes. El estudio avanzado se conserva. Este motor usa FFmpeg y tres movimientos gráficos. No se ha producido un máster editorial.
-Pendientes: verificar sesiones, cuota, voz de escritorio española y NVENC. No se ha instalado en la laptop. La autorización anterior cubrió la publicación previa.
-Próximo paso: validar en Windows y desplegar con autorización de Jefferson.
+Agente activo: Codex · integración audiovisual
+Fase actual: actualización web autorizada tras consulta de publicación. Sin publicación en redes.
+Tarea asignada: mejorar el render local y probar la entrega del MP4 desde el tablero.
+Rama de trabajo: codex/produccion-local → main. Restauración: 33c384c. Motor anterior 3edf85d.
+Estado: 27 pruebas, build, check y ESLint dirigido correctos. Pruebas de descarga 401/200, cola con CLI simuladas, panel con Chromium y carpeta de prueba. Muestra local de 29 s con Piper, demo Remotion, música original y cuatro escenas.
+Cambios: Production, motor, instalador de voz, docs/PRODUCCION_LOCAL.md y pruebas. Sin migraciones ni medios pesados en Git.
+Pendientes: pruebas físicas en Windows, NVIDIA y sesiones reales. El motor incorpora clips ya exportados y usa tiempos estimados en subtítulos gráficos. La muestra es técnica. El guion del pilar sigue pendiente de revisión editorial.
 
 Leer este archivo y el del otro repositorio antes de cada fase. Registrar agente y tarea primero.
 Un solo escritor por copia. Para trabajo simultáneo usar ramas y copias separadas, delimitar

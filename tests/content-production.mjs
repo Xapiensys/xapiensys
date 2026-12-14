@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { productionJob, productionId } from '../src/lib/content/production.mjs';
-import { graphics, parsePlan, scenes } from '../scripts/production/motor.mjs';
+import { graphics, parsePlan, scenes, storyboard } from '../scripts/production/motor.mjs';
 
 const job = { version: 1, video: 'a', draft: 'b', n: 1, title: 'Demo', text: 'Hola', mode: 'duo' };
 test('separa versiones, ediciones y pruebas sin incorporar órdenes externas', async () => {
@@ -33,4 +33,28 @@ test('rechaza planes incompletos y neutraliza etiquetas ASS del guion', () => {
   assert.deepEqual(parsePlan('["pulso"]', 1, 'Codex'), ['pulso']);
   const ass = graphics('Hola {\\fs900} mundo', 'Prueba', 'ruta', 0, 1, 5);
   assert.ok(!ass.includes('\\fs900'));
+});
+test('conserva el guion y separa recursos, voz y títulos', () => {
+  assert.deepEqual(
+    storyboard('[plano:pedido] [voz:locucion] Mira.\n\n[titulo:El total] Son 158 soles.'),
+    [
+      { plano: 'pedido', voz: 'locucion', text: 'Mira.' },
+      { titulo: 'El total', text: 'Son 158 soles.' },
+    ],
+  );
+});
+test('bloquea rutas, enlaces externos y etiquetas duplicadas', () => {
+  for (const input of [
+    '[voz:../x] Hola',
+    '[plano:https://x] Hola',
+    '[voz:a][voz:b] Hola',
+    '[plano:demo]',
+    '[titulo:] Hola',
+  ])
+    assert.throws(() => storyboard(input));
+});
+test('destaca números literales sin introducir importes nuevos', () => {
+  const result = graphics('Son 158 soles.', 'El total', 'ruta', 1, 4, 5);
+  assert.ok(result.includes('}158\n') && result.includes('}SOLES\n'));
+  assert.ok(!result.includes('176'));
 });

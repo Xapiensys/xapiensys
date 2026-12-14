@@ -93,7 +93,7 @@ export function scenes(text) {
   if (!parts.length || parts.length > 150) throw Error('Usa entre 1 y 150 bloques narrables.');
   return parts;
 }
-const layouts = ['orbita', 'pulso', 'ruta'];
+const layouts = ['orbita', 'pulso', 'ruta', 'foco'];
 export function parsePlan(raw, count, role) {
   let a;
   try {
@@ -113,7 +113,7 @@ async function agent(role, data, cwd, context) {
   const claude = role === 'Claude';
   const guide = claude
     ? 'Escribe titulares visuales concisos en español, de 2 a 5 palabras y máximo 44 caracteres, fieles a cada fragmento, sin inventar cifras. Construye un arco coherente, evita repeticiones.'
-    : 'Dirige el movimiento de cada plano. Elige exactamente un estilo por fragmento entre "orbita" (idea), "pulso" (tensión) y "ruta" (proceso). Evita monotonía.';
+    : 'Dirige el movimiento de cada plano. Elige exactamente un estilo por fragmento entre "orbita" (idea), "pulso" (tensión) "ruta" (proceso) y "foco" (pregunta o giro). Evita monotonía.';
   const prompt =
     'Proyecto audiovisual Xapiensys. ' +
     guide +
@@ -220,6 +220,29 @@ $s.Speak([IO.File]::ReadAllText((Join-Path $PWD 'voz.txt')))
 $s.Dispose()`;
 async function voice(text, dir) {
   await writeFile(join(dir, 'voz.txt'), text);
+  if (process.env.PIPER_MODEL) {
+    await run(
+      process.env.PIPER_PYTHON || 'python',
+      [
+        '-X',
+        'utf8',
+        '-m',
+        'piper_tts',
+        '-m',
+        process.env.PIPER_MODEL,
+        '-i',
+        'voz.txt',
+        '-f',
+        'voz.wav',
+        '--sentence-silence',
+        '0.14',
+        '--length-scale',
+        '0.96',
+      ],
+      dir,
+    );
+    return;
+  }
   if (windows)
     await run(
       'powershell.exe',
@@ -277,62 +300,205 @@ Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
   function draw(tags, value, from = '00:00:00.00', to = end) {
     ass += 'Dialogue: 0,' + from + ',' + to + ',Main,,0,0,0,,{' + tags + '}' + value + '\n';
   }
-  const cyan = '\\1c&HEBDD00&';
-  draw('\\an4\\pos(126,110)\\fs32\\fsp5' + cyan, 'XAPIENSYS    /    ESTUDIO');
-  draw('\\an6\\pos(1794,110)\\fs34', String(index + 1).padStart(2, '0') + '   /   ' + total);
-  const words = lines(title, 17);
-  const size = Math.min(114, Math.floor(1450 / Math.max(...words.map((x) => x.length))));
-  draw('\\an4\\move(80,490,126,490,0,480)\\fad(300,160)\\fs' + size, words.join('\\N'));
-  for (let k = 0; k < 18; k++) {
-    const a = (2 * Math.PI * k) / 18;
-    const x = layout === 'orbita' ? 1450 + 240 * Math.cos(a) : 1200 + 29 * k;
-    const y =
-      layout === 'orbita' ? 490 + 240 * Math.sin(a) : layout === 'ruta' ? 650 - k * 18 : 490;
-    const h = layout === 'pulso' ? 45 + 300 * Math.abs(Math.sin(a * 1.7)) : 20;
-    const t = Math.round(duration * 1000);
+  const mint = '\\1c&HCAFF62&',
+    peach = '\\1c&H6488FF&';
+  const accent = index % 3 === 1 ? peach : mint;
+  const ms = Math.round(duration * 1000);
+  const number = text.match(
+    /(?:^|\s)(\d+(?:[.,]\d+)?(?:%| soles| horas| minutos)?)(?=[\s.,?!]|$)/i,
+  )?.[1];
+  const hero = (index === 0 || index === total - 1 || layout === 'foco') && !number;
+  const right = layout === 'ruta' && !hero;
+  const anchor = right ? 1790 : 130;
+  const align = right ? 6 : 4;
+  draw('\\an4\\pos(130,102)\\fs34\\fsp6' + mint, 'XAPIENSYS');
+  draw(
+    '\\an6\\pos(1790,102)\\fs30\\fsp4',
+    String(index + 1).padStart(2, '0') + '  /  ' + String(total).padStart(2, '0'),
+  );
+  const headline = lines(title, hero ? 19 : 14);
+  if (hero && headline.length === 2) {
+    const tokens = safe(title).split(/\s+/);
+    for (let j = 1; j < tokens.length; j++) {
+      const trial = [tokens.slice(0, j).join(' '), tokens.slice(j).join(' ')];
+      if (Math.max(...trial.map((t) => t.length)) < Math.max(...headline.map((t) => t.length)))
+        headline.splice(0, 2, ...trial);
+    }
+  }
+  const size = Math.min(
+    hero ? 175 : 132,
+    Math.floor((hero ? 2020 : 1240) / Math.max(...headline.map((x) => x.length))),
+    Math.floor(540 / headline.length),
+  );
+  const cx = right ? 488 : 1420;
+  const cy = 500;
+  if (!hero) {
+    for (let k = 0; k < 72; k++) {
+      const a = (k * Math.PI) / 36;
+      const ray = layout === 'pulso' ? 60 + 65 * Math.sin(3 * a) ** 2 : k % 6 === 0 ? 48 : 12;
+      const r = 265 + ray / 2;
+      const x = Math.round(cx + r * Math.cos(a)),
+        y = Math.round(cy + r * Math.sin(a));
+      const color = k % 6 === 0 ? accent : '\\1c&HFFF6DA&\\alpha&H90&';
+      draw(
+        '\\an5\\p1\\pos(' +
+          x +
+          ',' +
+          y +
+          ')\\org(' +
+          cx +
+          ',' +
+          cy +
+          ')\\frz' +
+          -5 * k +
+          '\\t(0,' +
+          ms +
+          ',\\frz' +
+          (-5 * k - 35) +
+          ')' +
+          color +
+          '\\fad(' +
+          (100 + 5 * k) +
+          ',120)',
+        'm 0 0 l ' + Math.round(ray) + ' 0 ' + Math.round(ray) + ' 4 0 4',
+      );
+    }
+    const badge = number || safe(title).split(/\s+/).at(-1);
+    const label = badge.replace(/ (soles|horas|minutos)$/i, '');
+    const unit = badge.slice(label.length).trim();
     draw(
-      '\\p1\\an5\\pos(' +
-        Math.round(x) +
+      '\\pos(' +
+        cx +
         ',' +
-        Math.round(y) +
-        ')' +
-        (k % 3 ? cyan : '\\1c&HFF98B1&') +
-        '\\fscy25\\t(' +
-        k * 32 +
+        (cy - (unit ? 30 : 0)) +
+        ')\\fs' +
+        Math.min(220, Math.floor(620 / Math.max(1, label.length))) +
+        '\\fscx76\\fscy76\\t(0,340,\\fscx104\\fscy104)\\t(340,480,\\fscx100\\fscy100)\\fad(110,110)' +
+        accent,
+      label,
+    );
+    if (unit) draw('\\pos(' + cx + ',605)\\fs42\\fsp8', unit.toUpperCase());
+  }
+  for (const [j, row] of headline.entries()) {
+    const y = Math.round(506 + (j - (headline.length - 1) / 2) * size * 1.02);
+    const delay = Math.min(ms / 4, j * 86);
+    const x = hero ? 960 : anchor;
+    draw(
+      '\\an' +
+        (hero ? 5 : align) +
+        '\\move(' +
+        x +
         ',' +
-        (600 + k * 32) +
-        ',\\fscy100)\\t(1150,' +
-        t +
-        ',\\fscy' +
-        (k % 2 ? 40 : 155) +
-        ')\\fad(180,150)',
-      'm 0 0 l 16 0 16 ' + Math.round(h) + ' 0 ' + Math.round(h),
+        (y + 55) +
+        ',' +
+        x +
+        ',' +
+        y +
+        ',0,330)\\fad(130,110)\\fs' +
+        size +
+        (j === headline.length - 1 ? accent : ''),
+      row,
+      clock(delay / 1000),
     );
   }
-  const chunks = lines(text, 40),
+  const chunks = lines(text, 34),
     length = chunks.join(' ').length + 1;
   let cursor = 0;
   for (const c of chunks) {
     const next = cursor + c.length + 1;
     draw(
-      '\\pos(960,898)\\fs58',
+      '\\pos(960,909)\\fs61\\bord3\\blur1\\fad(55,55)',
       c,
       clock((duration * cursor) / length),
       clock((duration * next) / length),
     );
     cursor = next;
   }
+  draw('\\p1\\an7\\pos(130,1000)\\1c&H665442&', 'm 0 0 l 1660 0 1660 4 0 4');
   draw(
-    '\\p1\\an7\\pos(126,995)' +
-      cyan +
-      '\\fscx1\\t(0,' +
-      Math.round(duration * 1000) +
-      ',\\fscx100)',
-    'm 0 0 l 1668 0 1668 6 0 6',
+    '\\p1\\an7\\pos(130,1000)' +
+      accent +
+      '\\fscx' +
+      (100 * index) / total +
+      '\\t(0,' +
+      ms +
+      ',\\fscx' +
+      (100 * (index + 1)) / total +
+      ')',
+    'm 0 0 l 1660 0 1660 4 0 4',
   );
   return ass;
 }
 
+// Textura de luz y grano reproducible, sin imágenes remotas.
+function backdrop(index) {
+  const w = 2048,
+    h = 1152,
+    pixels = Buffer.alloc(w * h * 3);
+  let seed = index + 1;
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) {
+      const u = x / w,
+        v = y / h,
+        dx = u - (index % 2 ? 0.13 : 0.87),
+        dy = v - 0.48;
+      const glow = Math.exp(-6 * dx * dx - 4 * dy * dy);
+      const band = Math.exp(-12 * (v - 0.74 + 0.28 * Math.sin(4 * u + index)) ** 2);
+      const line =
+        (Math.cos(410 * (v - 0.74 + 0.28 * Math.sin(4 * u + index))) > 0.94 ? 12 : 0) * band;
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      const grain = (seed / 4294967296 - 0.5) * 9 + line;
+      const p = (y * w + x) * 3;
+      pixels[p] = 7 + grain + glow * (index % 3 === 1 ? 58 : 1);
+      pixels[p + 1] = 14 + grain + glow * (index % 3 === 1 ? 10 : 58);
+      pixels[p + 2] = 23 + grain + glow * 49 + band * 13;
+    }
+  return Buffer.concat([Buffer.from('P6\n2048 1152\n255\n'), pixels]);
+}
+
+export function storyboard(text) {
+  const shots = [];
+  for (const block of text.trim().split(/\n\s*\n/)) {
+    const shot = {};
+    const clean = block.replace(/\[(plano|voz|titulo):([^\]\n]+)\]/gi, (_, key, value) => {
+      key = key.toLowerCase();
+      if (
+        shot[key] ||
+        (key === 'titulo' ? !value.trim() || value.length > 44 : !/^[a-z0-9-]{1,40}$/.test(value))
+      )
+        throw Error('Revisa las etiquetas del plano y la voz.');
+      shot[key] = value;
+      return '';
+    });
+    if (/\[(plano|voz|titulo):/i.test(clean)) throw Error('Etiqueta de escena incompleta.');
+    if (
+      !clean
+        .replace(/\[(INICIO|FIN) REEL \d+\]/gi, '')
+        .replace(/^\s*\(En pantalla:.*\)\s*$/gim, '')
+        .trim()
+    ) {
+      if (Object.keys(shot).length) throw Error('Escribe la narración junto a las etiquetas.');
+      continue;
+    }
+    const pieces = scenes(clean);
+    if (pieces.length > 1 && Object.keys(shot).length)
+      throw Error('Acorta el párrafo que lleva etiquetas.');
+    for (const part of pieces) shots.push({ ...shot, text: part });
+  }
+  if (!shots.length || shots.length > 150) throw Error('Usa entre 1 y 150 escenas.');
+  return shots;
+}
+async function resource(name, ext) {
+  const folder = join(root, 'recursos');
+  const file = join(folder, name + '.' + ext);
+  if (
+    !(await exists(file)) ||
+    (await lstat(folder)).isSymbolicLink() ||
+    !(await lstat(file)).isFile()
+  )
+    throw Error('Falta el archivo local recursos/' + name + '.' + ext);
+  return file;
+}
 async function checkVideo(file, dir) {
   const p = await probe(file, dir);
   if (
@@ -344,7 +510,16 @@ async function checkVideo(file, dir) {
   return Number(p.format.duration);
 }
 export async function produce(job, dir, notify) {
-  const parts = scenes(job.text),
+  const musicTag = job.text.match(/^\s*\[musica:([a-z0-9-]{1,40})\]/i);
+  const music = musicTag ? await resource(musicTag[1], 'wav') : null;
+  const script = job.text.slice(musicTag?.[0].length || 0);
+  if (/\[musica:/i.test(script)) throw Error('Usa una sola pista al inicio del guion.');
+  const shots = storyboard(script);
+  for (const shot of shots) {
+    if (shot.plano) shot.mp4 = await resource(shot.plano, 'mp4');
+    if (shot.voz) shot.wav = await resource(shot.voz, 'wav');
+  }
+  const parts = shots.map((shot) => shot.text),
     total = parts.length;
   const disk = await statfs(dir);
   if (disk.bsize * disk.bavail < 2e9 + job.text.length * 120000)
@@ -361,7 +536,7 @@ export async function produce(job, dir, notify) {
   const filters = await run('ffmpeg', ['-hide_banner', '-filters'], dir);
   if (!/\bass\s+V->V/.test(filters)) throw Error('Instala FFmpeg con el filtro ass de libass.');
   await run('ffprobe', ['-version'], dir);
-  if (windows)
+  if (windows && !process.env.PIPER_MODEL && shots.some((shot) => !shot.wav))
     await run(
       'powershell.exe',
       [
@@ -393,14 +568,46 @@ export async function produce(job, dir, notify) {
     const clip = join(scene, 'clip.mp4');
     if (!(await exists(clip))) {
       await update({ phase: 'Narración' });
-      await voice(text, scene);
-      const duration = Number((await probe('voz.wav', scene)).format.duration);
+      const shot = shots[i];
+      if (!shot.wav) await voice(text, scene);
+      const track = shot.wav || 'voz.wav';
+      const duration = Number((await probe(track, scene)).format.duration);
       if (!(duration > 0 && duration < 180)) throw Error('Duración de voz inválida.');
       await update({ voz: i + 1, phase: 'Render' });
       await writeFile(
         join(scene, 'arte.ass'),
-        graphics(text, titles[i], styles[i], i, total, duration),
+        graphics(text, shot.titulo || titles[i], styles[i], i, total, duration),
       );
+      let source, filter;
+      if (shot.mp4) {
+        const sourceDuration = Number((await probe(shot.mp4, scene)).format.duration);
+        if (
+          !(sourceDuration > 0) ||
+          duration / sourceDuration > 1.6 ||
+          duration / sourceDuration < 0.625
+        )
+          throw Error(
+            'Ajusta la duración de ' + shot.plano + '.mp4 a ' + duration.toFixed(1) + ' s.',
+          );
+        source = ['-protocol_whitelist', 'file', '-i', shot.mp4];
+        filter =
+          'setpts=' +
+          duration / sourceDuration +
+          '*(PTS-STARTPTS),fps=30,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,setsar=1,tpad=stop_mode=clone:stop_duration=0.3';
+      } else {
+        await writeFile(join(scene, 'fondo.ppm'), backdrop(i));
+        source = ['-loop', '1', '-framerate', '30', '-i', 'fondo.ppm'];
+        filter = 'crop=1920:1080:x=64+60*sin(t*0.42):y=36+34*cos(t*0.41),ass=arte.ass';
+      }
+      const hz = i % 3 === 0 ? 196 : i % 3 === 1 ? 246.94 : 293.66;
+      const tone =
+        'aevalsrc=0.085*exp(-8*t)*sin(2*PI*(' +
+        hz +
+        '*t+3*(1-exp(-32*t))))+0.04*exp(-5*t)*sin(2*PI*' +
+        hz * 1.5 +
+        '*t):s=48000:d=0.8';
+      const mix =
+        '[1:a]highpass=f=75,acompressor=threshold=0.15:ratio=2.5:attack=10:release=130,loudnorm=I=-16:LRA=9:TP=-2,aresample=48000[voice];[voice][2:a]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.88:level=0:latency=1[out]';
       const encoder = process.argv.includes('--nvenc')
         ? ['h264_nvenc', '-preset', 'p5', '-cq', '20']
         : ['libx264', '-preset', 'veryfast', '-crf', '19', '-threads', '3'];
@@ -410,20 +617,33 @@ export async function produce(job, dir, notify) {
           '-y',
           '-v',
           'error',
+          ...source,
+          '-protocol_whitelist',
+          'file',
+          '-i',
+          track,
           '-f',
           'lavfi',
           '-i',
-          'color=c=0x081522:s=1920x1080:r=30:d=' + duration,
-          '-i',
-          'voz.wav',
+          tone,
+          '-filter_complex',
+          mix,
+          '-map',
+          '0:v:0',
+          '-map',
+          '[out]',
           '-vf',
-          'ass=arte.ass',
+          filter,
+          '-t',
+          String(duration),
           '-c:v',
           ...encoder,
           '-pix_fmt',
           'yuv420p',
           '-c:a',
           'aac',
+          '-b:a',
+          '192k',
           '-ar',
           '48000',
           '-ac',
@@ -435,7 +655,10 @@ export async function produce(job, dir, notify) {
         '',
         900000,
       );
-      await checkVideo('nuevo.mp4', scene);
+      if (!shot.mp4) await unlink(join(scene, 'fondo.ppm'));
+      const measured = await checkVideo('nuevo.mp4', scene);
+      if (Math.abs(measured - duration) > 0.15)
+        throw Error('La escena no coincide con la voz. Revisa el clip.');
       await rename(join(scene, 'nuevo.mp4'), clip);
     }
     seconds += await checkVideo('clip.mp4', scene);
@@ -444,6 +667,36 @@ export async function produce(job, dir, notify) {
   }
   await update({ phase: 'Montaje y verificación' });
   await writeFile(join(dir, 'lista.txt'), list.join('\n') + '\n');
+  const bed =
+    '[1:a]aresample=48000,loudnorm=I=-27:LRA=8:TP=-6,aresample=48000,afade=t=in:d=0.4,afade=t=out:st=' +
+    Math.max(0, seconds - 1.6) +
+    ':d=1.5[bed];[0:a]asplit=2[speech][key];[bed][key]sidechaincompress=threshold=0.04:ratio=5:attack=12:release=290[low];[speech][low]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.87:level=0:latency=1[master]';
+  const audio = music
+    ? [
+        '-stream_loop',
+        '-1',
+        '-protocol_whitelist',
+        'file',
+        '-i',
+        music,
+        '-filter_complex',
+        bed,
+        '-map',
+        '0:v',
+        '-map',
+        '[master]',
+        '-c:v',
+        'copy',
+        '-c:a',
+        'aac',
+        '-ar',
+        '48000',
+        '-b:a',
+        '192k',
+        '-t',
+        String(seconds),
+      ]
+    : ['-c', 'copy'];
   await run(
     'ffmpeg',
     [
@@ -456,8 +709,7 @@ export async function produce(job, dir, notify) {
       '1',
       '-i',
       'lista.txt',
-      '-c',
-      'copy',
+      ...audio,
       '-movflags',
       '+faststart',
       'final.mp4',
@@ -513,6 +765,7 @@ async function main() {
       .listen(47638, '127.0.0.1', ok),
   );
   await directory(root);
+  await directory(join(root, 'recursos'));
   const duo = process.argv.includes('--duo');
   console.log(
     'Selecciona esta carpeta en Guion:',

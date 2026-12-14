@@ -71,8 +71,8 @@ export default function Production({
       <details open={!folder}>
         <summary>Preparar la laptop</summary>
         <p>
-          Usa Windows, Node 22+, FFmpeg con libass y ffprobe, voz española de escritorio y las
-          sesiones de Claude Code y Codex CLI con ChatGPT.{' '}
+          Usa Windows, Node 22+, FFmpeg con libass y ffprobe, voz española de escritorio o Piper y
+          las sesiones de Claude Code y Codex CLI con ChatGPT.{' '}
           <a href="/api/equipo/motor" download>
             Descargar motor
           </a>
@@ -81,6 +81,22 @@ export default function Production({
           Desde Descargas ejecuta <code>node motor-xapiensys.mjs --duo</code>. Mantén la consola
           abierta. Conecta solo la carpeta produccion que aparece allí, en esta misma laptop. Añade{' '}
           <code>--nvenc</code> si tu NVIDIA lo admite.
+        </p>
+      </details>
+      <details>
+        <summary>Voz, música y demostraciones</summary>
+        <p>
+          El motor crea gráficos y narración a partir del guion. Para dirigir una escena, coloca
+          archivos propios en <code>produccion/recursos</code> y añade etiquetas al mismo párrafo.
+        </p>
+        <p>
+          <code>[plano:pedido] [voz:locucion]</code> usa pedido.mp4 y locucion.wav. El plano
+          conserva sus propios gráficos y subtítulos. <code>[titulo:El total correcto]</code> fija
+          el titular de una escena gráfica.
+        </p>
+        <p>
+          Empieza el guion con <code>[musica:ondas]</code> para mezclar ondas.wav. Usa nombres
+          nuevos si cambias un archivo.
         </p>
       </details>
       <div class="vb-vers-actions">
