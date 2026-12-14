@@ -1,0 +1,62 @@
+/* Variables de paleta de las demos (`--d-*`) a partir de los tokens `--demo-<id>-*`.
+   Compartido por todos los temas de src/components/demo-themes/. */
+[data-palette='acero'] {
+  --d-bg: var(--demo-acero-bg);
+  --d-surface: var(--demo-acero-surface);
+  --d-ink: var(--demo-acero-ink);
+  --d-muted: var(--demo-acero-muted);
+  --d-deep: var(--demo-acero-deep);
+  --d-on-deep: var(--demo-acero-on-deep);
+  --d-accent: var(--demo-acero-accent);
+  --d-on-accent: var(--demo-acero-on-accent);
+  --d-line: var(--demo-acero-line);
+  color-scheme: light;
+}
+[data-palette='motor'] {
+  --d-bg: var(--demo-motor-bg);
+  --d-surface: var(--demo-motor-surface);
+  --d-ink: var(--demo-motor-ink);
+  --d-muted: var(--demo-motor-muted);
+  --d-deep: var(--demo-motor-deep);
+  --d-on-deep: var(--demo-motor-on-deep);
+  --d-accent: var(--demo-motor-accent);
+  --d-on-accent: var(--demo-motor-on-accent);
+  --d-line: var(--demo-motor-line);
+  color-scheme: dark;
+}
+[data-palette='clinico'] {
+  --d-bg: var(--demo-clinico-bg);
+  --d-surface: var(--demo-clinico-surface);
+  --d-ink: var(--demo-clinico-ink);
+  --d-muted: var(--demo-clinico-muted);
+  --d-deep: var(--demo-clinico-deep);
+  --d-on-deep: var(--demo-clinico-on-deep);
+  --d-accent: var(--demo-clinico-accent);
+  --d-on-accent: var(--demo-clinico-on-accent);
+  --d-line: var(--demo-clinico-line);
+  color-scheme: light;
+}
+[data-palette='mercado'] {
+  --d-bg: var(--demo-mercado-bg);
+  --d-surface: var(--demo-mercado-surface);
+  --d-ink: var(--demo-mercado-ink);
+  --d-muted: var(--demo-mercado-muted);
+  --d-deep: var(--demo-mercado-deep);
+  --d-on-deep: var(--demo-mercado-on-deep);
+  --d-accent: var(--demo-mercado-accent);
+  --d-on-accent: var(--demo-mercado-on-accent);
+  --d-line: var(--demo-mercado-line);
+  color-scheme: light;
+}
+[data-palette='noche'] {
+  --d-bg: var(--demo-noche-bg);
+  --d-surface: var(--demo-noche-surface);
+  --d-ink: var(--demo-noche-ink);
+  --d-muted: var(--demo-noche-muted);
+  --d-deep: var(--demo-noche-deep);
+  --d-on-deep: var(--demo-noche-on-deep);
+  --d-accent: var(--demo-noche-accent);
+  --d-on-accent: var(--demo-noche-on-accent);
+  --d-line: var(--demo-noche-line);
+  color-scheme: dark;
+}

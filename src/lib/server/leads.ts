@@ -6,7 +6,7 @@ import type { Attribution } from '../analytics';
 import { normalizePhone } from '../phone';
 
 export interface NewLead {
-  source: 'form' | 'chat' | 'quote' | 'diagnostico' | 'solicitud';
+  source: 'form' | 'chat' | 'quote' | 'diagnostico' | 'solicitud' | 'campo';
   name: string;
   company?: string | undefined;
   phone: string;

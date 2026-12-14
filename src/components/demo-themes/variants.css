@@ -1,0 +1,412 @@
+/*
+ * Personalidad por familia de rubro sobre el tema base (Base.astro). Misma estructura y datos;
+ * cambia el carácter: retícula, esquinas, tipografía, ritmo y la tarjeta del hero.
+ * Colores solo desde las variables --d-* de la paleta (palettes.css).
+ * `.demo.demo`: gana a los estilos con alcance de Base.astro sin depender del orden de carga.
+ */
+
+/* ---------- Tarjeta del hero (común) ---------- */
+.demo .d-chip-card {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  max-width: 300px;
+  padding: 16px 18px;
+  background: var(--d-bg);
+  color: var(--d-ink);
+  border: 1px solid var(--d-line);
+  box-shadow: 0 18px 40px -22px var(--d-deep);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.demo .d-chip-card ul,
+.demo .d-chip-card ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.demo .d-cc-h {
+  margin: 0 0 10px;
+  font: 700 12px var(--font-heading);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--d-accent);
+}
+.demo .d-cc-t {
+  margin: 0;
+  font-weight: 600;
+}
+@media (max-width: 480px) {
+  .demo .d-chip-card {
+    position: static;
+    max-width: none;
+    margin: -1px;
+    box-shadow: none;
+    border-width: 1px 0 0;
+  }
+}
+
+/* ======================================================================
+   OBRA · ferreterías y construcción: industrial, recto, señalética.
+   ====================================================================== */
+.demo.demo[data-variant='obra'] {
+  --v-radius: 4px;
+}
+.demo.demo[data-variant='obra'] .d-head {
+  border-bottom: 0;
+  box-shadow: inset 0 -4px 0 var(--d-accent);
+}
+.demo.demo[data-variant='obra'] .d-mono {
+  border-radius: 2px;
+  background: var(--d-accent);
+  color: var(--d-on-accent);
+}
+.demo.demo[data-variant='obra'] .d-btn {
+  border-radius: var(--v-radius);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+}
+.demo.demo[data-variant='obra'] .d-kicker {
+  display: inline-block;
+  padding: 6px 10px;
+  background: var(--d-ink);
+  color: var(--d-bg);
+  font: 700 12px var(--font-heading);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.demo.demo[data-variant='obra'] .d-title {
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  line-height: 0.98;
+}
+.demo.demo[data-variant='obra'] .d-hero-art {
+  border-radius: var(--v-radius);
+  border: 2px solid var(--d-ink);
+  box-shadow: 12px 12px 0 var(--d-accent);
+}
+.demo.demo[data-variant='obra'] .d-chip-card {
+  border-radius: var(--v-radius);
+  border: 2px solid var(--d-ink);
+  box-shadow: none;
+}
+.demo.demo[data-variant='obra'] .d-chip-card li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  font-weight: 600;
+}
+.demo.demo[data-variant='obra'] .d-chip-card li::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--d-accent);
+  transform: translateY(-1px);
+}
+.demo.demo[data-variant='obra'] .d-highlights {
+  background: var(--d-ink);
+  color: var(--d-bg);
+  border: 0;
+}
+.demo.demo[data-variant='obra'] .d-highlights li {
+  border-color: var(--d-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-size: 15px;
+}
+.demo.demo[data-variant='obra'] .d-h {
+  text-transform: uppercase;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.demo.demo[data-variant='obra'] .d-h::before {
+  content: '';
+  width: 28px;
+  height: 10px;
+  flex: none;
+  background: repeating-linear-gradient(-45deg, var(--d-accent) 0 6px, var(--d-ink) 6px 12px);
+}
+.demo.demo[data-variant='obra'] .d-card {
+  border-radius: var(--v-radius);
+  border: 0;
+  border-top: 4px solid var(--d-ink);
+  background: var(--d-surface);
+}
+.demo.demo[data-variant='obra'] .d-num {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+}
+.demo.demo[data-variant='obra'] .d-steps li {
+  border-top-width: 6px;
+}
+.demo.demo[data-variant='obra'] .d-steps li::before {
+  font-weight: 700;
+}
+.demo.demo[data-variant='obra'] .d-faq details {
+  border-bottom: 2px solid var(--d-line);
+}
+.demo.demo[data-variant='obra'] .d-band {
+  background: var(--d-accent);
+  color: var(--d-on-accent);
+}
+.demo.demo[data-variant='obra'] .d-band p {
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.demo.demo[data-variant='obra'] .d-btn-inv {
+  background: var(--d-ink);
+  color: var(--d-bg);
+}
+
+/* ======================================================================
+   TALLER · mecánica y automotriz: técnico, oscuro, ficha de ingeniería.
+   ====================================================================== */
+.demo.demo[data-variant='taller'] .d-hero {
+  background-image:
+    linear-gradient(var(--d-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--d-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: -1px -1px;
+}
+.demo.demo[data-variant='taller'] .d-kicker,
+.demo.demo[data-variant='taller'] .d-num,
+.demo.demo[data-variant='taller'] .d-cc-h {
+  font: 600 12px var(--font-body);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.demo.demo[data-variant='taller'] .d-kicker::before {
+  content: '// ';
+  color: var(--d-muted);
+}
+.demo.demo[data-variant='taller'] .d-title {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.demo.demo[data-variant='taller'] .d-btn {
+  border-radius: 8px;
+}
+.demo.demo[data-variant='taller'] .d-mono {
+  border-radius: 8px;
+}
+.demo.demo[data-variant='taller'] .d-hero-art {
+  border-radius: 8px;
+  border-color: var(--d-accent);
+  box-shadow:
+    0 0 0 6px var(--d-bg),
+    0 0 0 7px var(--d-line);
+}
+.demo.demo[data-variant='taller'] .d-chip-card {
+  border-radius: 8px;
+  background: var(--d-surface);
+}
+.demo.demo[data-variant='taller'] .d-chip-card ol {
+  counter-reset: t;
+  gap: 0;
+}
+.demo.demo[data-variant='taller'] .d-chip-card li {
+  counter-increment: t;
+  position: relative;
+  padding: 0 0 12px 30px;
+  color: var(--d-muted);
+}
+.demo.demo[data-variant='taller'] .d-chip-card li:last-child {
+  padding-bottom: 0;
+}
+.demo.demo[data-variant='taller'] .d-chip-card li::before {
+  content: counter(t);
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--d-line);
+  font-size: 11px;
+  font-weight: 700;
+}
+.demo.demo[data-variant='taller'] .d-chip-card li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  top: 21px;
+  bottom: 1px;
+  width: 1px;
+  background: var(--d-line);
+}
+.demo.demo[data-variant='taller'] .d-chip-card li.on {
+  color: var(--d-ink);
+  font-weight: 600;
+}
+.demo.demo[data-variant='taller'] .d-chip-card li.on::before {
+  background: var(--d-accent);
+  border-color: var(--d-accent);
+  color: var(--d-on-accent);
+}
+.demo.demo[data-variant='taller'] .d-highlights li {
+  font: 600 13px var(--font-body);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.demo.demo[data-variant='taller'] .d-card {
+  position: relative;
+  border-radius: 6px;
+  background: transparent;
+  border-color: var(--d-line);
+}
+.demo.demo[data-variant='taller'] .d-card::before,
+.demo.demo[data-variant='taller'] .d-card::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--d-accent);
+}
+.demo.demo[data-variant='taller'] .d-card::before {
+  top: -1px;
+  left: -1px;
+  border-width: 2px 0 0 2px;
+}
+.demo.demo[data-variant='taller'] .d-card::after {
+  right: -1px;
+  bottom: -1px;
+  border-width: 0 2px 2px 0;
+}
+.demo.demo[data-variant='taller'] .d-steps li {
+  border-top: 1px dashed var(--d-on-deep);
+}
+.demo.demo[data-variant='taller'] .d-steps li::before {
+  font: 600 13px var(--font-body);
+  letter-spacing: 0.16em;
+  content: 'PASO 0' counter(s);
+  display: block;
+  margin-bottom: 8px;
+}
+.demo.demo[data-variant='taller'] .d-band {
+  border-top: 2px solid var(--d-accent);
+}
+
+/* ======================================================================
+   CLÍNICA · salud y bienestar: calma, aire, esquinas suaves.
+   ====================================================================== */
+.demo.demo[data-variant='clinica'] {
+  --v-radius: 28px;
+}
+.demo.demo[data-variant='clinica'] .d-head {
+  border-bottom: 0;
+}
+.demo.demo[data-variant='clinica'] .d-mono {
+  border-radius: 50%;
+  background: var(--d-accent);
+  color: var(--d-on-accent);
+}
+.demo.demo[data-variant='clinica'] .d-hero {
+  margin: 0 clamp(8px, 2vw, 24px);
+  border-radius: var(--v-radius);
+  background: var(--d-surface);
+}
+.demo.demo[data-variant='clinica'] .d-title {
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+.demo.demo[data-variant='clinica'] .d-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.demo.demo[data-variant='clinica'] .d-kicker::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--d-accent);
+}
+.demo.demo[data-variant='clinica'] .d-hero-art {
+  border-radius: var(--v-radius);
+  border: 0;
+}
+.demo.demo[data-variant='clinica'] .d-chip-card {
+  border-radius: 20px;
+  border: 0;
+}
+.demo.demo[data-variant='clinica'] .d-highlights {
+  border: 0;
+  gap: 12px;
+  padding-block: 24px;
+}
+.demo.demo[data-variant='clinica'] .d-highlights li,
+.demo.demo[data-variant='clinica'] .d-highlights li:first-child {
+  border: 0;
+  padding: 16px 20px;
+  border-radius: 999px;
+  background: var(--d-surface);
+  font-weight: 500;
+  text-align: center;
+}
+.demo.demo[data-variant='clinica'] .d-h {
+  font-weight: 500;
+}
+.demo.demo[data-variant='clinica'] .d-card {
+  border: 0;
+  border-radius: 24px;
+}
+.demo.demo[data-variant='clinica'] .d-num {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--d-bg);
+}
+.demo.demo[data-variant='clinica'] .d-deep {
+  margin: 0 clamp(8px, 2vw, 24px);
+  border-radius: var(--v-radius);
+}
+.demo.demo[data-variant='clinica'] .d-steps li {
+  border-top: 0;
+  padding-top: 0;
+}
+.demo.demo[data-variant='clinica'] .d-steps li::before {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 14px;
+  border-radius: 50%;
+  border: 1.5px solid var(--d-accent);
+  font-size: 22px;
+}
+.demo.demo[data-variant='clinica'] .d-faq details {
+  border: 0;
+  margin-bottom: 8px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--d-surface);
+}
+.demo.demo[data-variant='clinica'] .d-band {
+  margin: clamp(24px, 4vw, 48px) clamp(8px, 2vw, 24px) 0;
+  border-radius: var(--v-radius);
+  flex-direction: column;
+  text-align: center;
+}
+.demo.demo[data-variant='clinica'] .d-band p {
+  font-weight: 400;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo .d-btn {
+    transition: none;
+  }
+}

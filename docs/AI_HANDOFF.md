@@ -1,6 +1,6 @@
 # AI Handoff — Xapiensys
 
-Última actualización: 2026-12-12
+Última actualización: 2026-12-14
 
 ## Visión vigente
 
@@ -14,6 +14,9 @@ Aplicar `docs/COMMERCIAL_UPDATE_2.0.md` como la instrucción más reciente sobre
 - La consola de ChatGPT/Codex no pudo consultar Git desde este entorno; Claude Code sí verificó el estado durante la auditoría.
 
 ## Tarea activa
+
+**Estado (2026-12-14): F11 «Xapiensys Command» con el núcleo implementado por Claude Code** (rama `claude/eager-brahmagupta-1b8fai`). Decisiones de Jefferson en `docs/PITCH_PLAN.md` §0.1: sin Google Cloud (datos de Maps por importación: `npm run maps` local o CSV), solo él usa `/equipo`, laptop + celular, Villa El Salvador y San Juan de Miraflores, enlace de demo de 5 días, arte por código en vez de fotos. Hecho: radar `/equipo/admin`, ficha `/equipo/objetivo/[id]`, FORJA, demo privada `/p/[token]`, PITCH `/equipo/pitch` con reproductor de 8 escenas y ensayo con fixtures (detalle en §9 del plan). Actualización: el trabajo de Codex no llegó a GitHub, así que Claude hizo las personalidades obra/taller/clínica en `src/components/demo-themes/variants.css` (sobre Base) y se publicó en `main`. **Para Codex (sin tocar FORJA, rutas ni el reproductor):** 1) si tiene temas propios sin subir, hacer push a una rama `codex/…` para compararlos; si no, temas para los rubros que siguen en la base (gastronomía, comercio, profesional, educación), registrados en `registry.ts`; 2) guion de campo en `src/lib/pitch/notes.ts` y textos de los kits en `src/lib/equipo/templates.ts` (sin inventar datos ni precios fuera de `src/lib/promo.ts`/catálogo); 3) revisar pesos de `scoreProspect` en `src/lib/equipo/prospects.ts`; 4) Fase 0 (§3 del plan). Cambiar `src/lib/pitch/contract.ts` requiere acordarlo antes.
+
 
 **Estado (2026-12-12): cuentas de clientes publicadas.** PR #9 ya estaba en `main` y desplegado, pero apagado por falta de `AUTH_SECRET`. Claude Code la creó en Vercel (Production, sensible) y redesplegó: correo + contraseña queda activo en `/ingresar`. Google, Facebook, GitHub y WhatsApp siguen ocultos hasta cargar sus claves (`docs/CUENTAS.md`).
 

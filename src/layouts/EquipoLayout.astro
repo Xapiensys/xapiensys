@@ -1,0 +1,60 @@
+---
+/**
+ * Layout de /equipo (F11): pantalla completa, oscuro, noindex, sin cabecera pública ni chat.
+ * `variant="pitch"` quita márgenes para el reproductor.
+ */
+import '@/styles/tokens.css';
+import '@/styles/global.css';
+
+interface Props {
+  title: string;
+  variant?: 'panel' | 'pitch';
+}
+const { title, variant = 'panel' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="es-PE">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#050608" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link
+      rel="preload"
+      href="/fonts/space-grotesk-latin.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <title>{title} · Xapiensys Command</title>
+  </head>
+  <body class:list={['eq-body', `eq-${variant}`]}>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  .eq-body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-body);
+  }
+  .eq-pitch {
+    overflow: hidden;
+  }
+  .eq-body :focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .eq-body *,
+    .eq-body *::before,
+    .eq-body *::after {
+      animation-duration: 1ms !important;
+      transition-duration: 1ms !important;
+    }
+  }
+</style>

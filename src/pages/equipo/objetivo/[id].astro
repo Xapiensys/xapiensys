@@ -1,0 +1,630 @@
+---
+/**
+ * Ficha de un objetivo: pensada para el celular en la puerta del negocio. Registrar la visita,
+ * preparar la demo (FORJA), compartir el enlace de 5 días por WhatsApp y presentar.
+ */
+import EquipoLayout from '@/layouts/EquipoLayout.astro';
+import EqNav from '@/components/equipo/EqNav.astro';
+import '@/components/equipo/eq.css';
+import { isAdmin } from '@/lib/server/adminAuth';
+import { getProspect } from '@/lib/server/equipo';
+import { log } from '@/lib/server/http';
+import { waDigits } from '@/lib/phone';
+import {
+  isMobilePe,
+  lostReasonLabels,
+  lostReasons,
+  prospectStatusLabels,
+  prospectStatuses,
+  visitOutcomeLabels,
+  visitOutcomes,
+  type ProspectStatus,
+  type ScorePart,
+  type VisitOutcome,
+} from '@/lib/equipo/prospects';
+import {
+  DEMO_LINK_DAYS,
+  demoSiteSchema,
+  paletteIds,
+  paletteLabels,
+  rubroIds,
+  rubroLabels,
+  type RubroId,
+} from '@/lib/pitch/contract';
+import { ofertaNames } from '@/lib/equipo/labels';
+
+export const prerender = false;
+
+const id = Number(Astro.params.id);
+if (!isAdmin(Astro.cookies))
+  return Astro.redirect(`/admin/login?next=/equipo/objetivo/${Number.isInteger(id) ? id : ''}`);
+Astro.response.headers.set('cache-control', 'no-store');
+Astro.response.headers.set('x-robots-tag', 'noindex');
+if (!Number.isInteger(id) || id <= 0) return Astro.redirect('/equipo/admin');
+
+let found: Awaited<ReturnType<typeof getProspect>> = null;
+try {
+  found = await getProspect(id);
+} catch (error) {
+  log('equipo.objetivo', error);
+}
+if (found === undefined) return Astro.redirect('/equipo/admin?error=datos');
+const p = found?.prospect;
+const params = Astro.url.searchParams;
+const demo = found?.demos[0];
+const demoData = demo ? demoSiteSchema.safeParse(demo.data) : null;
+const demoUrl = demo ? `${Astro.url.origin}/p/${demo.token}` : null;
+const shared = Boolean(demo?.expiresAt);
+const expired = demo?.expiresAt ? demo.expiresAt.getTime() < Date.now() : false;
+const parts = (p?.scoreParts ?? []) as ScorePart[];
+const waTo = p?.phone && isMobilePe(p.phone) ? waDigits(p.phone) : null;
+const landline = Boolean(p?.phone) && !waTo;
+const waMsg = (url: string) =>
+  `Hola, te escribe el equipo de Xapiensys. Preparamos una propuesta de página web para ${p?.name}, con su asistente de WhatsApp: ${url} . Queda disponible ${DEMO_LINK_DAYS} días. Cualquier duda, me escribes por aquí.`;
+const fmt = (d: Date) =>
+  new Intl.DateTimeFormat('es-PE', {
+    timeZone: 'America/Lima',
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(d);
+const pct = (part: ScorePart) => `w${Math.max(0, Math.round((part.points / part.max) * 10)) * 10}`;
+const notice = params.get('lead')
+  ? `Lead ${params.get('lead')} creado: ya aparece en Leads.`
+  : params.get('sinlead')
+    ? 'Visita guardada. No se creó el lead porque falta un teléfono: anota el WhatsApp del encargado.'
+    : params.get('visita')
+      ? 'Visita guardada.'
+      : params.get('forjada')
+        ? 'Demo lista para revisar. Apruébala antes de presentarla o compartirla.'
+        : params.get('demo') === 'compartir'
+          ? `Enlace activo por ${DEMO_LINK_DAYS} días. Envíalo por WhatsApp.`
+          : params.get('demo') === 'aprobar'
+            ? 'Demo aprobada: ya aparece en PITCH.'
+            : params.get('guardado')
+              ? 'Cambios guardados.'
+              : null;
+---
+
+<EquipoLayout title={p?.name ?? 'Objetivo'}>
+  <EqNav current="objetivo" />
+  <main class="eq-page">
+    {!p ? (
+      <p class="eq-notice is-error">
+        No pude leer este objetivo. Revisa la conexión con la base de datos.
+      </p>
+    ) : (
+      <>
+        <a class="back" href="/equipo/admin#objetivos">
+          ← Objetivos
+        </a>
+        <header class="head">
+          <span class="eq-prio big" data-p={p.priority}>
+            {p.priority}
+          </span>
+          <div>
+            <h1 class="eq-h1">{p.name}</h1>
+            <p class="eq-lede">
+              {p.category ?? rubroLabels[p.rubro as RubroId]} ·{' '}
+              {p.district ?? 'distrito sin identificar'} · <span class="eq-num">{p.score}</span> pts
+              · {prospectStatusLabels[p.status as ProspectStatus] ?? p.status}
+            </p>
+          </div>
+        </header>
+        {notice && (
+          <p class="eq-notice" role="status">
+            {notice}
+          </p>
+        )}
+        {params.get('error') && (
+          <p class="eq-notice is-error" role="alert">
+            No se pudo guardar. Revisa los datos e intenta de nuevo.
+          </p>
+        )}
+
+        <div class="eq-row acts">
+          {p.mapsUrl && (
+            <a class="eq-btn" href={p.mapsUrl} target="_blank" rel="noopener">
+              Ver en Maps
+            </a>
+          )}
+          {p.phone && (
+            <a class="eq-btn" href={`tel:${p.phone}`}>
+              {landline ? 'Llamar (fijo)' : 'Llamar'}
+            </a>
+          )}
+          {waTo && (
+            <a class="eq-btn is-wa" href={`https://wa.me/${waTo}`} target="_blank" rel="noopener">
+              WhatsApp del negocio
+            </a>
+          )}
+          {demo && (
+            <a class="eq-btn is-primary" href={`/equipo/pitch/${demo.id}`}>
+              Presentar pitch
+            </a>
+          )}
+        </div>
+
+        <dl class="facts">
+          <dt>Dirección</dt>
+          <dd>{p.address ?? '—'}</dd>
+          <dt>Teléfono</dt>
+          <dd>{p.phone ?? '—'}</dd>
+          <dt>Web</dt>
+          <dd>
+            {p.website ? (
+              <a href={p.website} target="_blank" rel="noopener">
+                {p.website}
+              </a>
+            ) : (
+              'No tiene'
+            )}
+          </dd>
+          <dt>Google</dt>
+          <dd class="eq-num">
+            {p.rating !== null
+              ? `★ ${p.rating.toFixed(1)} · ${p.reviews ?? 0} reseñas`
+              : 'Sin calificación'}
+          </dd>
+          <dt>Encaja</dt>
+          <dd>{p.productsFit.map((f) => ofertaNames[f] ?? f).join(' · ')}</dd>
+        </dl>
+
+        <section class="eq-section" id="visita">
+          <h2 class="eq-h2">Registrar visita</h2>
+          <form class="visit" method="post" action="/api/equipo/visit">
+            <input type="hidden" name="id" value={p.id} />
+            <fieldset class="outcomes">
+              <legend class="eq-muted">¿Cómo te fue?</legend>
+              {visitOutcomes.map((o, i) => (
+                <label class="oc">
+                  <input type="radio" name="outcome" value={o} required checked={i === 2} />
+                  <span>{visitOutcomeLabels[o as VisitOutcome]}</span>
+                </label>
+              ))}
+            </fieldset>
+            <div class="eq-grid">
+              <label class="eq-field">
+                Nombre de quien decide
+                <input name="contactName" maxlength="80" autocomplete="off" />
+              </label>
+              <label class="eq-field">
+                Su WhatsApp
+                <input name="contactPhone" inputmode="tel" maxlength="32" autocomplete="off" />
+                {landline && (
+                  <small class="eq-muted">El número de Maps es fijo: pídele su celular.</small>
+                )}
+              </label>
+              <label class="eq-field">
+                Si no le interesa, ¿por qué?
+                <select name="reason">
+                  <option value="">—</option>
+                  {lostReasons.map((r) => (
+                    <option value={r}>{lostReasonLabels[r]}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <label class="eq-field">
+              Nota
+              <textarea
+                name="note"
+                maxlength="600"
+                placeholder="Qué dijo, qué le gustó, cuándo volver"
+              ></textarea>
+            </label>
+            <p class="eq-muted small">
+              «Interesado» y «Compró» crean el lead XP-#### en el panel con el WhatsApp de quien
+              decide (o el del negocio).
+            </p>
+            <button class="eq-btn is-primary" type="submit">
+              Guardar visita
+            </button>
+          </form>
+        </section>
+
+        <section class="eq-section" id="demo">
+          <h2 class="eq-h2">Demo del negocio</h2>
+          {demo && demoData?.success ? (
+            <div class="eq-card demo">
+              <div class="eq-row">
+                <span class="eq-pill">{demo.status === 'aprobada' ? 'Aprobada' : 'Borrador'}</span>
+                <span class="eq-pill">
+                  {demoData.data.source === 'ia' ? 'Textos con IA' : 'Textos de plantilla'}
+                </span>
+                <span class="eq-pill">{paletteLabels[demoData.data.brand.palette]}</span>
+                {shared && (
+                  <span class="eq-pill">
+                    {expired ? 'Enlace caducado' : `Enlace hasta ${fmt(demo.expiresAt!)}`} ·{' '}
+                    {demo.views} vistas
+                  </span>
+                )}
+              </div>
+              <p class="hero-preview">
+                <b>{demoData.data.copy.heroTitle}</b>
+                <span class="eq-muted">{demoData.data.copy.heroSubtitle}</span>
+              </p>
+              <div class="eq-row">
+                <a class="eq-btn" href={`/equipo/pitch/${demo.id}?escena=web`}>
+                  Vista previa
+                </a>
+                {demo.status !== 'aprobada' && (
+                  <form method="post" action="/api/equipo/forja">
+                    <input type="hidden" name="accion" value="aprobar" />
+                    <input type="hidden" name="prospectId" value={p.id} />
+                    <input type="hidden" name="demoId" value={demo.id} />
+                    <button class="eq-btn is-primary" type="submit">
+                      Aprobar
+                    </button>
+                  </form>
+                )}
+                <form method="post" action="/api/equipo/forja">
+                  <input type="hidden" name="accion" value="compartir" />
+                  <input type="hidden" name="prospectId" value={p.id} />
+                  <input type="hidden" name="demoId" value={demo.id} />
+                  <button class="eq-btn" type="submit">
+                    {shared
+                      ? `Renovar enlace (${DEMO_LINK_DAYS} días)`
+                      : `Activar enlace (${DEMO_LINK_DAYS} días)`}
+                  </button>
+                </form>
+              </div>
+              {shared && !expired && demoUrl && (
+                <div class="share">
+                  <input class="link" readonly value={demoUrl} aria-label="Enlace de la demo" />
+                  {waTo && (
+                    <a
+                      class="eq-btn is-wa"
+                      href={`https://wa.me/${waTo}?text=${encodeURIComponent(waMsg(demoUrl))}`}
+                      target="_blank"
+                      rel="noopener"
+                    >
+                      Enviar al negocio
+                    </a>
+                  )}
+                  <a
+                    class="eq-btn"
+                    href={`https://wa.me/?text=${encodeURIComponent(waMsg(demoUrl))}`}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    Enviar a otro número
+                  </a>
+                </div>
+              )}
+            </div>
+          ) : (
+            <p class="eq-muted">
+              Aún no tiene demo. FORJA la arma con sus datos de Maps, la paleta de su rubro y una
+              ilustración por código.
+            </p>
+          )}
+          <form class="eq-card forja" method="post" action="/api/equipo/forja">
+            <input type="hidden" name="accion" value="forjar" />
+            <input type="hidden" name="prospectId" value={p.id} />
+            {demo && <input type="hidden" name="demoId" value={demo.id} />}
+            <label class="eq-field">
+              Paleta
+              <select name="palette">
+                <option value="">La del rubro</option>
+                {paletteIds.map((id) => (
+                  <option value={id}>{paletteLabels[id]}</option>
+                ))}
+              </select>
+            </label>
+            <label class="check">
+              <input type="checkbox" name="ia" value="1" checked />
+              Redactar los textos con IA (si está configurada; si no, plantilla)
+            </label>
+            <button class="eq-btn is-primary" type="submit">
+              {demo ? 'Regenerar demo' : 'Preparar demo'}
+            </button>
+          </form>
+        </section>
+
+        <section class="eq-section">
+          <h2 class="eq-h2">Puntaje</h2>
+          <ul class="parts">
+            {parts.map((part) => (
+              <li>
+                <span>{part.label}</span>
+                <i class={pct(part)} />
+                <b class="eq-num">
+                  {part.points}/{part.max}
+                </b>
+                <small class="eq-muted">{part.why}</small>
+              </li>
+            ))}
+          </ul>
+          <form class="edit" method="post" action="/api/equipo/prospect">
+            <input type="hidden" name="id" value={p.id} />
+            <input type="hidden" name="volver" value={`/equipo/objetivo/${p.id}`} />
+            <label class="eq-field">
+              Estado
+              <select name="status">
+                {prospectStatuses.map((s) => (
+                  <option value={s} selected={p.status === s}>
+                    {prospectStatusLabels[s]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label class="eq-field">
+              Rubro
+              <select name="rubro">
+                {rubroIds.map((r) => (
+                  <option value={r} selected={p.rubro === r}>
+                    {rubroLabels[r]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label class="eq-field">
+              Ajuste del vendedor (−10 a +10)
+              <input
+                type="number"
+                name="manualAdjust"
+                min="-10"
+                max="10"
+                step="1"
+                value={p.manualAdjust}
+              />
+            </label>
+            <label class="eq-field">
+              Próxima acción
+              <input type="date" name="nextActionAt" value={p.nextActionAt ?? ''} />
+            </label>
+            <label class="eq-field wide">
+              Notas
+              <textarea name="notes" maxlength="2000">{p.notes ?? ''}</textarea>
+            </label>
+            <button class="eq-btn" type="submit">
+              Guardar cambios
+            </button>
+          </form>
+        </section>
+
+        {found!.visits.length > 0 && (
+          <section class="eq-section">
+            <h2 class="eq-h2">Historial</h2>
+            <ol class="hist">
+              {found!.visits.map((v) => (
+                <li>
+                  <time class="eq-num eq-muted">{fmt(v.at)}</time>
+                  <b>{visitOutcomeLabels[v.outcome as VisitOutcome] ?? v.outcome}</b>
+                  {v.reason && (
+                    <span class="eq-pill">
+                      {lostReasonLabels[v.reason as keyof typeof lostReasonLabels] ?? v.reason}
+                    </span>
+                  )}
+                  {v.note && <p>{v.note}</p>}
+                </li>
+              ))}
+            </ol>
+          </section>
+        )}
+      </>
+    )}
+  </main>
+</EquipoLayout>
+
+<style>
+  .back {
+    color: var(--color-text-dim);
+    text-decoration: none;
+    font-size: 14px;
+  }
+  .head {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    margin-top: 14px;
+  }
+  .big {
+    width: 54px;
+    height: 54px;
+    font-size: 24px;
+    border-radius: 14px;
+  }
+  .acts {
+    margin-top: 20px;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 8px 18px;
+    margin: 24px 0 0;
+  }
+  .facts dt {
+    color: var(--color-text-dim);
+  }
+  .facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .facts a {
+    color: var(--color-cyan);
+  }
+  .visit,
+  .edit {
+    display: grid;
+    gap: 16px;
+  }
+  .outcomes {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 8px;
+  }
+  .outcomes legend {
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .oc {
+    position: relative;
+  }
+  .oc input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+  }
+  .oc span {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-surface);
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .oc input:checked + span {
+    border-color: var(--color-cyan);
+    background: var(--color-cyan-a12);
+    color: var(--color-text);
+  }
+  .oc input:focus-visible + span {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 2px;
+  }
+  .small {
+    font-size: 13px;
+    margin: 0;
+  }
+  .demo {
+    display: grid;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .hero-preview {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+  }
+  .hero-preview b {
+    font: 500 22px/1.2 var(--font-heading);
+  }
+  .share {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .link {
+    flex: 1 1 260px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--color-border-strong);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font: 15px var(--font-body);
+  }
+  .forja {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: end;
+  }
+  .check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    color: var(--color-text-soft);
+    font-size: 14px;
+  }
+  .check input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--color-cyan);
+  }
+  .parts {
+    list-style: none;
+    margin: 0 0 24px;
+    padding: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .parts li {
+    display: grid;
+    grid-template-columns: 170px minmax(0, 1fr) 60px;
+    gap: 4px 12px;
+    align-items: center;
+  }
+  .parts small {
+    grid-column: 1 / -1;
+  }
+  .parts i {
+    height: 10px;
+    border-radius: 5px;
+    background: var(--color-cyan);
+    min-width: 3px;
+  }
+  .parts b {
+    text-align: right;
+  }
+  .w0 {
+    width: 0;
+  }
+  .w10 {
+    width: 10%;
+  }
+  .w20 {
+    width: 20%;
+  }
+  .w30 {
+    width: 30%;
+  }
+  .w40 {
+    width: 40%;
+  }
+  .w50 {
+    width: 50%;
+  }
+  .w60 {
+    width: 60%;
+  }
+  .w70 {
+    width: 70%;
+  }
+  .w80 {
+    width: 80%;
+  }
+  .w90 {
+    width: 90%;
+  }
+  .w100 {
+    width: 100%;
+  }
+  .edit {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    align-items: end;
+  }
+  .wide {
+    grid-column: 1 / -1;
+  }
+  .hist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+  .hist li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    align-items: baseline;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--color-border);
+  }
+  .hist p {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--color-text-soft);
+  }
+</style>

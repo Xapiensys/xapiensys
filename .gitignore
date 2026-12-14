@@ -10,3 +10,6 @@ old/
 
 # Originales sin optimizar de los assets 3D (ver ASSETS.md)
 assets/src/
+
+# Capturas locales de Google Maps (teléfonos de negocios): no se suben al repo
+capturas/

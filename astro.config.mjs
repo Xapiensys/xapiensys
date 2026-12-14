@@ -35,7 +35,7 @@ export default defineConfig({
     preact(),
     sitemap({
       filter: (page) =>
-        !/^\/(api|gracias|og|admin|ingresar|cuenta)(\/|$)/.test(new URL(page).pathname),
+        !/^\/(api|gracias|og|admin|ingresar|cuenta|equipo|p)(\/|$)/.test(new URL(page).pathname),
       lastmod: new Date(),
     }),
     // Debe ir al final: unifica la CSP de todas las páginas tras compilar.

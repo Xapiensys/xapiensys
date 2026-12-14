@@ -1,0 +1,526 @@
+---
+/**
+ * Tema de referencia de las demos (F11.1). Cumple `ThemeProps` del contrato y sirve para TODOS
+ * los rubros mientras Codex entrega los 8 temas dirigidos (registry.ts). Sin fotos de terceros:
+ * la ilustración la dibuja RubroArt.
+ */
+import type { ThemeProps } from '@/lib/pitch/contract';
+import RubroArt from './RubroArt.astro';
+import './palettes.css';
+import './variants.css';
+import type { RubroId } from '@/lib/pitch/contract';
+
+type Props = ThemeProps;
+
+/** Personalidad visual por familia de rubro (variants.css). El resto usa la base. */
+const variants: Partial<Record<RubroId, 'obra' | 'taller' | 'clinica'>> = {
+  construccion: 'obra',
+  automotriz: 'taller',
+  salud: 'clinica',
+  belleza: 'clinica',
+};
+const { data, mode, ctaHref } = Astro.props;
+const { business: b, copy: c, brand } = data;
+const external = ctaHref.startsWith('http');
+const variant = variants[b.rubro] ?? 'base';
+const hasRating = b.rating !== undefined && (b.reviews ?? 0) > 0;
+const telHref = b.phone ? `tel:${b.phone.replace(/[^\d+]/g, '')}` : null;
+// Una sola h1 por página: en /p/[token] el título del negocio es la h1; dentro del pitch, h2.
+const [TitleTag, SectionTag, CardTag] =
+  mode === 'pagina' ? (['h1', 'h2', 'h3'] as const) : (['h2', 'h3', 'h4'] as const);
+---
+
+<div class="demo" data-palette={brand.palette} data-mode={mode} data-variant={variant}>
+  <header class="d-head">
+    <a class="d-brand" href="#inicio">
+      <span class="d-mono">{brand.monogram}</span>
+      <span class="d-name">{b.name}</span>
+    </a>
+    <nav class="d-nav" aria-label="Secciones">
+      <a href="#servicios">Servicios</a>
+      <a href="#como">Cómo funciona</a>
+      <a href="#ubicacion">Ubicación</a>
+    </nav>
+    <a
+      class="d-btn d-btn-sm"
+      href={ctaHref}
+      {...(external ? { target: '_blank', rel: 'noopener' } : {})}
+    >
+      {c.ctaLabel}
+    </a>
+  </header>
+
+  <section class="d-hero" id="inicio">
+    <div class="d-hero-text">
+      <p class="d-kicker">{c.tagline}</p>
+      <TitleTag class="d-title">{c.heroTitle}</TitleTag>
+      <p class="d-sub">{c.heroSubtitle}</p>
+      <div class="d-actions">
+        <a
+          class="d-btn"
+          href={ctaHref}
+          {...(external ? { target: '_blank', rel: 'noopener' } : {})}
+        >
+          {c.ctaLabel}
+        </a>
+        <a class="d-btn d-btn-ghost" href="#servicios">
+          Ver servicios
+        </a>
+      </div>
+      {hasRating && (
+        <p class="d-rating">
+          <span class="d-stars" aria-hidden="true">
+            ★
+          </span>
+          <b>{b.rating!.toFixed(1)}</b> en Google · {b.reviews} reseñas
+        </p>
+      )}
+    </div>
+    <div class="d-hero-art">
+      <RubroArt rubro={b.rubro} monogram={brand.monogram} />
+      {variant === 'obra' && (
+        <div class="d-chip-card" aria-hidden="true">
+          <p class="d-cc-h">Cotiza en un mensaje</p>
+          <ul>
+            {c.services.slice(0, 3).map((s) => (
+              <li>{s.title}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {variant === 'taller' && (
+        <div class="d-chip-card" aria-hidden="true">
+          <p class="d-cc-h">Así trabajamos</p>
+          <ol>
+            {c.steps.map((s, i) => (
+              <li class:list={{ on: i === 1 }}>{s.title}</li>
+            ))}
+          </ol>
+        </div>
+      )}
+      {variant === 'clinica' && (b.hours?.length || b.address) && (
+        <div class="d-chip-card" aria-hidden="true">
+          <p class="d-cc-h">{b.hours?.length ? 'Horario de atención' : 'Te esperamos en'}</p>
+          <p class="d-cc-t">{b.hours?.length ? b.hours.slice(0, 2).join(' · ') : b.address}</p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <ul class="d-highlights">
+    {c.highlights.map((h) => (
+      <li>{h}</li>
+    ))}
+  </ul>
+
+  <section class="d-section" id="servicios">
+    <SectionTag class="d-h">Lo que hacemos</SectionTag>
+    <div class="d-services">
+      {c.services.map((s, i) => (
+        <article class="d-card">
+          <span class="d-num">{String(i + 1).padStart(2, '0')}</span>
+          <CardTag class="d-ct">{s.title}</CardTag>
+          <p>{s.text}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="d-section d-deep" id="como">
+    <SectionTag class="d-h">Así de simple</SectionTag>
+    <ol class="d-steps">
+      {c.steps.map((s) => (
+        <li>
+          <CardTag class="d-ct">{s.title}</CardTag>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="d-section d-split" id="ubicacion">
+    <div>
+      <SectionTag class="d-h">Sobre nosotros</SectionTag>
+      <p class="d-about">{c.about}</p>
+      <dl class="d-facts">
+        {b.address && (
+          <>
+            <dt>Dirección</dt>
+            <dd>{b.address}</dd>
+          </>
+        )}
+        {b.hours?.length ? (
+          <>
+            <dt>Horario</dt>
+            <dd>{b.hours.join(' · ')}</dd>
+          </>
+        ) : null}
+        {b.phone && telHref && (
+          <>
+            <dt>Teléfono</dt>
+            <dd>
+              <a href={telHref}>{b.phone}</a>
+            </dd>
+          </>
+        )}
+      </dl>
+      {b.mapsUrl && (
+        <a class="d-link" href={b.mapsUrl} target="_blank" rel="noopener">
+          Cómo llegar en Google Maps →
+        </a>
+      )}
+    </div>
+    <div class="d-faq">
+      <SectionTag class="d-h">Preguntas frecuentes</SectionTag>
+      {c.faq.map((f) => (
+        <details>
+          <summary>{f.q}</summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="d-band">
+    <p>{c.ctaBand}</p>
+    <a
+      class="d-btn d-btn-inv"
+      href={ctaHref}
+      {...(external ? { target: '_blank', rel: 'noopener' } : {})}
+    >
+      {c.ctaLabel}
+    </a>
+  </section>
+
+  <footer class="d-foot">
+    <span>© {b.name}</span>
+    <span>Propuesta diseñada por Xapiensys</span>
+  </footer>
+</div>
+
+<style>
+  .demo {
+    background: var(--d-bg);
+    color: var(--d-ink);
+    font-family: var(--font-body);
+    line-height: 1.55;
+    --d-pad: clamp(20px, 5vw, 64px);
+  }
+  .d-head {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 18px var(--d-pad);
+    border-bottom: 1px solid var(--d-line);
+    background: var(--d-bg);
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .demo[data-mode='pitch'] .d-head {
+    position: static;
+  }
+  .d-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: inherit;
+    text-decoration: none;
+    margin-right: auto;
+    min-width: 0;
+  }
+  .d-mono {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--d-ink);
+    color: var(--d-bg);
+    font: 700 15px var(--font-heading);
+    flex: none;
+  }
+  .d-name {
+    font: 600 17px/1.2 var(--font-heading);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .d-nav {
+    display: flex;
+    gap: 22px;
+  }
+  .d-nav a {
+    color: var(--d-muted);
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .d-nav a:hover {
+    color: var(--d-ink);
+  }
+  @media (max-width: 760px) {
+    .d-nav {
+      display: none;
+    }
+  }
+  /* En celular el nombre del negocio manda: el CTA ya está en el hero y en la franja de /p. */
+  @media (max-width: 480px) {
+    .d-head .d-btn-sm {
+      display: none;
+    }
+  }
+  .d-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0 22px;
+    border-radius: 999px;
+    background: var(--d-accent);
+    color: var(--d-on-accent);
+    font: 600 15px var(--font-body);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform var(--dur-fast) var(--ease-enter);
+  }
+  .d-btn:hover {
+    transform: translateY(-1px);
+  }
+  .d-btn-sm {
+    min-height: 40px;
+    padding: 0 16px;
+    font-size: 14px;
+  }
+  .d-btn-ghost {
+    background: transparent;
+    color: var(--d-ink);
+    box-shadow: inset 0 0 0 1.5px var(--d-line);
+  }
+  .d-btn-inv {
+    background: var(--d-on-deep);
+    color: var(--d-deep);
+  }
+  .d-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: clamp(24px, 4vw, 56px);
+    align-items: center;
+    padding: clamp(40px, 7vw, 96px) var(--d-pad);
+  }
+  @media (max-width: 860px) {
+    .d-hero {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .d-kicker {
+    color: var(--d-accent);
+    font-weight: 600;
+    margin: 0 0 14px;
+  }
+  /* global.css pinta h1–h3 con el color del sitio; dentro del tema manda la paleta del negocio. */
+  :is(h1, h2, h3, h4) {
+    color: inherit;
+  }
+  .d-title {
+    font: 600 clamp(36px, 5.4vw, 64px) / 1.02 var(--font-heading);
+    letter-spacing: -0.02em;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .d-sub {
+    color: var(--d-muted);
+    font-size: clamp(17px, 1.6vw, 20px);
+    max-width: 56ch;
+    margin: 20px 0 0;
+  }
+  .d-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+  .d-rating {
+    margin: 22px 0 0;
+    color: var(--d-muted);
+    font-size: 15px;
+  }
+  .d-rating b {
+    color: var(--d-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .d-stars {
+    color: var(--d-accent);
+    margin-right: 4px;
+  }
+  .d-hero-art {
+    position: relative;
+    border-radius: 24px;
+    overflow: hidden;
+    border: 1px solid var(--d-line);
+  }
+  .d-highlights {
+    list-style: none;
+    margin: 0;
+    padding: 0 var(--d-pad);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-block: 1px solid var(--d-line);
+  }
+  .d-highlights li {
+    padding: 22px 0;
+    font: 600 17px var(--font-heading);
+    border-left: 1px solid var(--d-line);
+    padding-left: 20px;
+  }
+  .d-highlights li:first-child {
+    border-left: 0;
+    padding-left: 0;
+  }
+  @media (max-width: 640px) {
+    .d-highlights {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .d-highlights li,
+    .d-highlights li:first-child {
+      border-left: 0;
+      padding-left: 0;
+      border-top: 1px solid var(--d-line);
+    }
+  }
+  .d-section {
+    padding: clamp(48px, 7vw, 96px) var(--d-pad);
+  }
+  .d-h {
+    font: 600 clamp(26px, 3vw, 38px) / 1.1 var(--font-heading);
+    margin: 0 0 28px;
+    letter-spacing: -0.01em;
+  }
+  .d-services {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    gap: 16px;
+  }
+  .d-card {
+    background: var(--d-surface);
+    border: 1px solid var(--d-line);
+    border-radius: 18px;
+    padding: 24px;
+  }
+  .d-num {
+    color: var(--d-accent);
+    font: 600 14px var(--font-heading);
+    font-variant-numeric: tabular-nums;
+  }
+  .d-ct {
+    font: 600 19px/1.2 var(--font-heading);
+    margin: 10px 0 8px;
+  }
+  .d-card p,
+  .d-steps p {
+    margin: 0;
+    color: var(--d-muted);
+  }
+  .d-deep {
+    background: var(--d-deep);
+    color: var(--d-on-deep);
+  }
+  .d-deep .d-steps p {
+    color: var(--d-on-deep);
+    opacity: 0.75;
+  }
+  .d-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    counter-reset: s;
+  }
+  .d-steps li {
+    counter-increment: s;
+    border-top: 2px solid var(--d-accent);
+    padding-top: 18px;
+  }
+  .d-steps li::before {
+    content: counter(s);
+    font: 300 44px/1 var(--font-heading);
+    color: var(--d-accent);
+  }
+  @media (max-width: 720px) {
+    .d-steps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .d-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(28px, 5vw, 72px);
+  }
+  @media (max-width: 860px) {
+    .d-split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .d-about {
+    font-size: 18px;
+    margin: 0 0 24px;
+  }
+  .d-facts {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 10px 18px;
+    margin: 0 0 20px;
+  }
+  .d-facts dt {
+    color: var(--d-muted);
+  }
+  .d-facts dd {
+    margin: 0;
+  }
+  .d-facts a,
+  .d-link {
+    color: var(--d-ink);
+    font-weight: 600;
+  }
+  .d-faq details {
+    border-bottom: 1px solid var(--d-line);
+    padding: 16px 0;
+  }
+  .d-faq summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .d-faq p {
+    color: var(--d-muted);
+    margin: 10px 0 0;
+  }
+  .d-band {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: clamp(36px, 5vw, 64px) var(--d-pad);
+    background: var(--d-deep);
+    color: var(--d-on-deep);
+  }
+  .d-band p {
+    font: 500 clamp(22px, 2.6vw, 32px) / 1.2 var(--font-heading);
+    margin: 0;
+    max-width: 32ch;
+  }
+  .d-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 22px var(--d-pad);
+    color: var(--d-muted);
+    font-size: 14px;
+  }
+  .demo :focus-visible {
+    outline: 2px solid var(--d-accent);
+    outline-offset: 3px;
+  }
+</style>

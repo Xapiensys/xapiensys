@@ -1,0 +1,41 @@
+---
+/** PITCH de una demo de FORJA (también borradores, para la vista previa del vendedor). */
+import EquipoLayout from '@/layouts/EquipoLayout.astro';
+import PitchPlayer from '@/components/equipo/PitchPlayer.astro';
+import { isAdmin } from '@/lib/server/adminAuth';
+import { getDemo } from '@/lib/server/equipo';
+import { log } from '@/lib/server/http';
+
+export const prerender = false;
+
+const id = Number(Astro.params.id);
+if (!isAdmin(Astro.cookies))
+  return Astro.redirect(`/admin/login?next=/equipo/pitch/${Number.isInteger(id) ? id : ''}`);
+Astro.response.headers.set('cache-control', 'no-store');
+Astro.response.headers.set('x-robots-tag', 'noindex');
+if (!Number.isInteger(id) || id <= 0) return Astro.redirect('/equipo/pitch');
+
+let found: Awaited<ReturnType<typeof getDemo>> = null;
+try {
+  found = await getDemo(id);
+} catch (error) {
+  log('equipo.pitch', error);
+}
+if (!found) return Astro.redirect('/equipo/pitch?error=demo');
+const { data, demo, prospect } = found;
+const link =
+  demo.expiresAt && demo.expiresAt.getTime() > Date.now()
+    ? `${Astro.url.origin}/p/${demo.token}`
+    : null;
+---
+
+<EquipoLayout title={`Pitch · ${data.business.name}`} variant="pitch">
+  <PitchPlayer
+    data={data}
+    demoId={demo.id}
+    draft={demo.status !== 'aprobada'}
+    link={link}
+    backHref={`/equipo/objetivo/${prospect.id}`}
+    fichaHref={`/equipo/objetivo/${prospect.id}#demo`}
+  />
+</EquipoLayout>

@@ -1,0 +1,454 @@
+---
+/**
+ * HUB de Xapiensys Command (docs/PITCH_PLAN.md §1.1): dos mundos, ADMIN y PITCH, con datos vivos.
+ * Teclado: ← → para elegir, Enter para entrar, S para el sonido. Solo con sesión del equipo.
+ */
+import EquipoLayout from '@/layouts/EquipoLayout.astro';
+import { isAdmin } from '@/lib/server/adminAuth';
+import { limaToday, listDemos, prospectFacets, routeOf } from '@/lib/server/equipo';
+import { log } from '@/lib/server/http';
+import { rubroLabels, type RubroId } from '@/lib/pitch/contract';
+
+export const prerender = false;
+
+if (!isAdmin(Astro.cookies)) return Astro.redirect('/admin/login?next=/equipo');
+Astro.response.headers.set('cache-control', 'no-store');
+Astro.response.headers.set('x-robots-tag', 'noindex');
+
+let facets: Awaited<ReturnType<typeof prospectFacets>> = null;
+let route: Awaited<ReturnType<typeof routeOf>> = null;
+let demos: Awaited<ReturnType<typeof listDemos>> = null;
+try {
+  [facets, route, demos] = await Promise.all([prospectFacets(), routeOf(), listDemos(true)]);
+} catch (error) {
+  log('equipo.hub', error);
+}
+const noDb = facets === null;
+const stops = route ?? [];
+const pending = stops.filter((s) => ['nuevo', 'en_ruta'].includes(s.status)).length;
+const nextDemo = demos?.find((d) => d.routeDate === limaToday()) ?? demos?.[0];
+
+// Mapa vivo: los objetivos de la ruta (o los A) normalizados a la caja del mosaico.
+const pts = stops
+  .filter((s) => s.lat !== null && s.lng !== null)
+  .map((s) => ({ lat: s.lat!, lng: s.lng!, done: !['nuevo', 'en_ruta'].includes(s.status) }));
+const minLat = Math.min(...pts.map((p) => p.lat));
+const maxLat = Math.max(...pts.map((p) => p.lat));
+const minLng = Math.min(...pts.map((p) => p.lng));
+const maxLng = Math.max(...pts.map((p) => p.lng));
+const proj = (p: { lat: number; lng: number }) => ({
+  x: 120 + ((p.lng - minLng) / (maxLng - minLng || 1)) * 560,
+  y: 380 - ((p.lat - minLat) / (maxLat - minLat || 1)) * 300,
+});
+const mapPts = pts.map((p) => ({ ...proj(p), done: p.done }));
+const fecha = new Intl.DateTimeFormat('es-PE', {
+  timeZone: 'America/Lima',
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+}).format(new Date());
+---
+
+<EquipoLayout title="Inicio">
+  <div class="hub" data-hub data-focus="admin">
+    <div class="bg" aria-hidden="true">
+      <svg class="bg-art bg-admin" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+        <g class="contours">
+          <path d="M-20 120 C120 100 220 160 360 130 S600 60 820 110"></path>
+          <path d="M-20 200 C140 180 260 240 420 210 S640 150 820 190"></path>
+          <path d="M-20 300 C160 270 300 330 460 300 S660 250 820 280"></path>
+          <path d="M-20 400 C180 370 320 430 480 400 S680 350 820 380"></path>
+          <path d="M120 -10 C140 120 110 260 160 520"></path>
+          <path d="M300 -10 C330 140 280 300 320 520"></path>
+          <path d="M500 -10 C470 150 540 300 500 520"></path>
+          <path d="M660 -10 C690 160 640 320 700 520"></path>
+        </g>
+        {mapPts.length > 1 && (
+          <polyline class="route" points={mapPts.map((p) => `${p.x},${p.y}`).join(' ')} />
+        )}
+        {mapPts.map((p) => (
+          <circle class:list={['stop', { done: p.done }]} cx={p.x} cy={p.y} r="7" />
+        ))}
+      </svg>
+      <svg class="bg-art bg-pitch" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+        <g class="laptop">
+          <rect x="200" y="90" width="400" height="250" rx="14" class="lp-body"></rect>
+          <rect x="214" y="104" width="372" height="222" rx="4" class="lp-screen"></rect>
+          <rect x="232" y="130" width="160" height="16" rx="3" class="lp-line strong"></rect>
+          <rect x="232" y="158" width="220" height="10" rx="3" class="lp-line"></rect>
+          <rect x="232" y="176" width="190" height="10" rx="3" class="lp-line"></rect>
+          <rect x="232" y="204" width="90" height="26" rx="13" class="lp-cta"></rect>
+          <rect x="420" y="130" width="146" height="120" rx="10" class="lp-art"></rect>
+          <path d="M160 340 L640 340 L668 362 L132 362Z" class="lp-base"></path>
+        </g>
+        <g class="phone-mini">
+          <rect x="600" y="190" width="96" height="190" rx="16" class="pm-body"></rect>
+          <rect x="608" y="226" width="56" height="18" rx="6" class="pm-in"></rect>
+          <rect x="626" y="252" width="62" height="28" rx="6" class="pm-out"></rect>
+          <rect x="608" y="288" width="50" height="18" rx="6" class="pm-in"></rect>
+          <rect x="620" y="314" width="68" height="34" rx="6" class="pm-out"></rect>
+        </g>
+      </svg>
+      <div class="vignette"></div>
+    </div>
+
+    <header class="hud">
+      <span class="brand">
+        XAPIENSYS <i>//</i> COMMAND
+      </span>
+      <span class="status" data-hud-status>
+        {noDb
+          ? 'Sin base de datos: configura DATABASE_URL'
+          : `${fecha} · ${facets!.visitsToday} visitas hoy · ${demos?.length ?? 0} demos listas`}
+      </span>
+      <button class="sound" type="button" data-sound aria-pressed="false" title="Sonido (S)">
+        Sonido
+      </button>
+    </header>
+
+    <main class="stage">
+      <h1 class="sr">Xapiensys Command</h1>
+      <nav class="tiles" aria-label="Módulos">
+        <a class="tile" href="/equipo/admin" data-tile="admin">
+          <span class="t-name">ADMIN</span>
+          <span class="t-sub">Radar · objetivos · ruta · resultados</span>
+          <span class="t-live">
+            {noDb ? (
+              'Configura la base de datos para empezar'
+            ) : (
+              <>
+                <b>{facets!.priorityA}</b> objetivos A · ruta de hoy: <b>{stops.length}</b> paradas
+                {stops.length ? ` · ${pending} por visitar` : ''}
+              </>
+            )}
+          </span>
+        </a>
+        <a class="tile" href="/equipo/pitch" data-tile="pitch">
+          <span class="t-name">PITCH</span>
+          <span class="t-sub">Demos listas · presentar · cerrar</span>
+          <span class="t-live">
+            {nextDemo ? (
+              <>
+                <b>{nextDemo.name}</b> · {rubroLabels[nextDemo.rubro as RubroId] ?? nextDemo.rubro}{' '}
+                · lista
+              </>
+            ) : (
+              'Aún no hay demos aprobadas'
+            )}
+          </span>
+        </a>
+      </nav>
+      <nav class="quick" aria-label="Accesos rápidos">
+        <a href="/equipo/admin#ruta">Ruta de hoy</a>
+        {nextDemo && <a href={`/equipo/pitch/${nextDemo.id}`}>Presentar última demo</a>}
+        <a href="/equipo/admin#importar">Importar de Maps</a>
+        <a href="/admin">Leads</a>
+        <a href="/admin/clientes">Clientes</a>
+      </nav>
+    </main>
+    <p class="keys" aria-hidden="true">
+      ← → elegir · Enter entrar · S sonido
+    </p>
+  </div>
+</EquipoLayout>
+
+<script>
+  import { blip, soundOn, toggleSound } from '@/components/equipo/sfx';
+
+  const hub = document.querySelector<HTMLElement>('[data-hub]');
+  const tiles = [...document.querySelectorAll<HTMLAnchorElement>('[data-tile]')];
+  const soundBtn = document.querySelector<HTMLButtonElement>('[data-sound]');
+  const paint = () => soundBtn?.setAttribute('aria-pressed', String(soundOn()));
+  paint();
+
+  const focusTile = (i: number) => {
+    const t = tiles[(i + tiles.length) % tiles.length];
+    t?.focus();
+  };
+  tiles.forEach((t) => {
+    t.addEventListener('focus', () => {
+      if (hub && hub.dataset.focus !== t.dataset.tile) {
+        hub.dataset.focus = t.dataset.tile ?? 'admin';
+        blip('focus');
+      }
+    });
+    t.addEventListener('mouseenter', () => t.focus({ preventScroll: true }));
+    t.addEventListener('click', () => blip('enter'));
+  });
+  soundBtn?.addEventListener('click', () => {
+    toggleSound();
+    paint();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.target instanceof HTMLInputElement) return;
+    const i = tiles.findIndex((t) => t === document.activeElement);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      focusTile(i < 0 ? 0 : i + (e.key === 'ArrowRight' ? 1 : -1));
+    } else if (e.key.toLowerCase() === 's' && !e.metaKey && !e.ctrlKey) {
+      toggleSound();
+      paint();
+    }
+  });
+  focusTile(0);
+  requestAnimationFrame(() => hub?.classList.add('is-ready'));
+</script>
+
+<style>
+  .hub {
+    position: relative;
+    min-height: 100dvh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .bg,
+  .bg-art,
+  .vignette {
+    position: absolute;
+    inset: 0;
+  }
+  .bg {
+    z-index: -1;
+    background: var(--color-bg);
+  }
+  .bg-art {
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transform: scale(1.04);
+    transition:
+      opacity var(--dur-reveal) var(--ease-enter),
+      transform var(--dur-reveal) var(--ease-enter);
+  }
+  .hub[data-focus='admin'] .bg-admin,
+  .hub[data-focus='pitch'] .bg-pitch {
+    opacity: 1;
+    transform: none;
+  }
+  .contours path {
+    fill: none;
+    stroke: var(--color-cyan-a12);
+    stroke-width: 1;
+  }
+  .route {
+    fill: none;
+    stroke: var(--color-cyan);
+    stroke-width: 2;
+    stroke-dasharray: 6 7;
+  }
+  .stop {
+    fill: var(--color-cyan);
+  }
+  .stop.done {
+    fill: var(--color-violet-soft);
+  }
+  .lp-body,
+  .pm-body {
+    fill: var(--color-surface-strong);
+  }
+  .lp-screen {
+    fill: var(--color-surface);
+  }
+  .lp-line {
+    fill: var(--color-border-strong);
+  }
+  .lp-line.strong {
+    fill: var(--color-text-dim);
+  }
+  .lp-cta {
+    fill: var(--color-cyan);
+  }
+  .lp-art {
+    fill: var(--color-violet-a25);
+  }
+  .lp-base {
+    fill: var(--color-surface-raised);
+  }
+  .pm-in {
+    fill: var(--pitch-wa-in);
+  }
+  .pm-out {
+    fill: var(--pitch-wa-out);
+  }
+  .vignette {
+    background:
+      radial-gradient(
+        70% 60% at 50% 40%,
+        transparent 0%,
+        var(--color-bg-a78) 70%,
+        var(--color-bg) 100%
+      ),
+      linear-gradient(to top, var(--color-bg) 0%, transparent 45%);
+  }
+  .hud {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 22px clamp(20px, 4vw, 56px);
+    font-size: 13px;
+    color: var(--color-text-dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .brand {
+    font: 600 14px var(--font-heading);
+    letter-spacing: 0.08em;
+    color: var(--color-text);
+  }
+  .brand i {
+    font-style: normal;
+    color: var(--color-cyan);
+  }
+  .status {
+    margin-left: auto;
+    text-align: right;
+  }
+  .status::first-letter {
+    text-transform: uppercase;
+  }
+  .sound {
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--color-border-strong);
+    background: transparent;
+    color: var(--color-text-dim);
+    font: 500 13px var(--font-body);
+    cursor: pointer;
+  }
+  .sound[aria-pressed='true'] {
+    color: var(--color-cyan);
+    border-color: var(--color-cyan-a42);
+  }
+  .stage {
+    align-self: end;
+    padding: 0 clamp(20px, 4vw, 56px) 20px;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(14px, 2vw, 28px);
+    max-width: 1280px;
+  }
+  @media (max-width: 720px) {
+    .tiles {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .tile {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    padding: clamp(22px, 3vw, 40px);
+    min-height: clamp(180px, 26vh, 280px);
+    align-content: end;
+    border-radius: 20px;
+    background: var(--color-surface-a90);
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text);
+    text-decoration: none;
+    overflow: hidden;
+    transform: translateY(16px);
+    opacity: 0;
+    transition:
+      transform var(--dur-base) var(--ease-spring),
+      border-color var(--dur-base) var(--ease-enter),
+      box-shadow var(--dur-base) var(--ease-enter),
+      opacity var(--dur-reveal) var(--ease-enter);
+  }
+  .hub.is-ready .tile {
+    transform: none;
+    opacity: 1;
+  }
+  .hub.is-ready .tile + .tile {
+    transition-delay: 0s, 0s, 0s, 120ms;
+  }
+  .tile::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      var(--color-cyan-a12) 50%,
+      transparent 65%
+    );
+    transform: translateX(-100%);
+    pointer-events: none;
+  }
+  .tile:focus-visible,
+  .tile:focus {
+    outline: none;
+    transform: scale(1.03);
+    border-color: var(--color-cyan);
+    box-shadow:
+      0 0 0 1px var(--color-cyan),
+      0 24px 70px -20px var(--color-cyan-a42);
+  }
+  .tile:focus::after {
+    animation: sweep var(--dur-reveal) var(--ease-enter);
+  }
+  @keyframes sweep {
+    to {
+      transform: translateX(100%);
+    }
+  }
+  .t-name {
+    font: 600 clamp(36px, 5vw, 68px) / 1 var(--font-heading);
+    letter-spacing: 0.02em;
+  }
+  .t-sub {
+    color: var(--color-text-dim);
+    font-size: 15px;
+  }
+  .t-live {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-soft);
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  .t-live b {
+    color: var(--color-cyan);
+    font-weight: 600;
+  }
+  .quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .quick a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 12px;
+    background: var(--color-fill-faint);
+    border: 1px solid var(--color-border);
+    color: var(--color-text-soft);
+    text-decoration: none;
+    font-size: 14px;
+    transition: border-color var(--dur-fast) var(--ease-enter);
+  }
+  .quick a:hover,
+  .quick a:focus-visible {
+    border-color: var(--color-cyan-a42);
+    color: var(--color-text);
+  }
+  .keys {
+    margin: 0;
+    padding: 12px clamp(20px, 4vw, 56px) 20px;
+    color: var(--color-muted);
+    font-size: 12px;
+  }
+</style>
