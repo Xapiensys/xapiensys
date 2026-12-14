@@ -15,3 +15,11 @@ Leer este archivo y el del otro repositorio antes de cada fase. Registrar agente
 Un solo escritor por copia. Para trabajo simultáneo usar ramas y copias separadas, delimitar
 archivos y revisar el diff antes de integrar. El nombre no bloquea escrituras. Reservar FORJA,
 PITCH, la agenda y la captación a sus flujos existentes. Revisión humana para aprobar y publicar.
+
+## Turno de Claude Code (2026-12-14, noche) · Contenido simple
+
+Pedido de Jefferson: el estudio V4 era difícil de reencontrar y pesado de usar. Hecho:
+- `/equipo/contenido` es ahora un tablero simple (Idea → Guion → Grabar y editar → Publicado), con guardado automático: `src/components/equipo/videos/Board.tsx`, `src/lib/content/videos.ts`, `src/lib/server/videos.ts`, `/api/equipo/videos`. Se guarda en `content_engine`, fila `xapiensys-videos` (sin migración nueva). La primera vez convierte el banco V4 (fila `xapiensys` o `bank.json`) sin tocarlo.
+- El estudio V4 completo sigue en `/equipo/contenido/avanzado` (mismo código y API de Codex; solo cambió la ruta y su `next` de login).
+- Acceso claro: tercer mosaico CONTENIDO en el hub `/equipo` y pestaña CONTENIDO en la barra `EqNav`.
+- Si Codex retoma contenido: trabajar sobre el tablero simple; no volver a hacer obligatorias auditorías ni etapas intermedias sin pedido de Jefferson.

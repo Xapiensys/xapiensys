@@ -1,0 +1,480 @@
+/* CONTENIDO · tablero de videos. Solo tokens; cada etapa tiene su color de acento. */
+.vb {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.vb .st-idea {
+  --st: var(--color-violet-soft);
+}
+.vb .st-guion {
+  --st: var(--color-cyan);
+}
+.vb .st-grabar {
+  --st: var(--color-xmas-gold);
+}
+.vb .st-publicado {
+  --st: var(--color-whatsapp);
+}
+.vb-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.vb-loading {
+  color: var(--color-text-soft);
+  padding: 40px 0;
+}
+
+/* Barra superior: agregar idea + estado de guardado */
+.vb-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.vb-add {
+  display: flex;
+  flex: 1 1 420px;
+  min-width: 0;
+  gap: 10px;
+}
+@media (max-width: 520px) {
+  .vb-add {
+    flex-basis: 100%;
+  }
+  .vb-add .eq-btn {
+    padding-inline: 14px;
+  }
+}
+.vb-add input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 16px;
+}
+.vb-add input:focus {
+  border-color: var(--color-cyan);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-cyan-a12);
+}
+.vb-save {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-dim);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.vb-save::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--color-whatsapp);
+}
+.vb-save:empty::before {
+  display: none;
+}
+.vb-save.is-saving::before {
+  background: var(--color-xmas-gold);
+}
+.vb-save.is-error::before,
+.vb-save.is-offline::before {
+  background: var(--color-danger);
+}
+.vb-sum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin: 0;
+  color: var(--color-text-dim);
+  font-size: 14px;
+}
+.vb-sum b {
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Columnas */
+.vb-cols {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  .vb-cols {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .vb-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.vb-col {
+  border-radius: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-top: 2px solid var(--st);
+  padding: 14px;
+  min-height: 160px;
+}
+.vb-col header {
+  padding: 2px 4px 12px;
+}
+.vb-col h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font: 500 17px var(--font-heading);
+}
+.vb-col h2 span {
+  min-width: 24px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--color-fill-faint);
+  border: 1px solid var(--color-border);
+  color: var(--st);
+  font: 600 12px var(--font-body);
+  text-align: center;
+}
+.vb-col header p {
+  margin: 2px 0 0;
+  color: var(--color-text-dim);
+  font-size: 13px;
+}
+.vb-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.vb-empty {
+  margin: 0;
+  padding: 18px 12px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: 12px;
+  color: var(--color-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Tarjetas */
+.vb-card {
+  position: relative;
+  border-radius: 12px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  transition:
+    border-color var(--dur-fast) ease,
+    transform var(--dur-fast) ease;
+}
+.vb-card:hover,
+.vb-card:focus-within {
+  border-color: var(--st);
+  transform: translateY(-1px);
+}
+.vb-open {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+  padding: 14px 14px 12px;
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  border-radius: 12px;
+}
+.vb-open b {
+  font: 500 15px/1.35 var(--font-heading);
+}
+.vb-open i {
+  color: var(--color-text-dim);
+  font-size: 13px;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.vb-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+.vb-meta:empty {
+  display: none;
+}
+.chip {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--color-fill-faint);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text-soft);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.chip.ghost {
+  border-style: dashed;
+}
+.chip.hot {
+  color: var(--color-whatsapp);
+  border-color: var(--color-whatsapp-a42);
+}
+.vb-next {
+  display: block;
+  width: calc(100% - 20px);
+  margin: 0 10px 10px;
+  min-height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border);
+  background: none;
+  color: var(--color-text-dim);
+  font-size: 13px;
+  cursor: pointer;
+  opacity: 0.75;
+}
+.vb-card:hover .vb-next,
+.vb-next:focus-visible {
+  opacity: 1;
+}
+.vb-next:hover,
+.vb-next:focus-visible {
+  color: var(--color-text);
+  border-color: var(--st);
+}
+.vb-card .vb-next {
+  --st: var(--color-text-soft);
+}
+
+/* Panel de edición (dialog) */
+.vb-dialog {
+  width: min(720px, 100vw);
+  max-width: 100vw;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--color-border-strong);
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+.vb-dialog[open] {
+  animation: vb-in var(--dur-base) var(--ease-enter);
+}
+.vb-dialog::backdrop {
+  background: var(--color-bg-a78);
+}
+@keyframes vb-in {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+.vb-ed {
+  display: grid;
+  gap: 18px;
+  padding: 20px clamp(18px, 4vw, 36px) 32px;
+}
+.vb-ed-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: -20px calc(-1 * clamp(18px, 4vw, 36px)) 0;
+  padding: 16px clamp(18px, 4vw, 36px);
+  background: var(--color-bg-a96);
+  border-bottom: 1px solid var(--color-border);
+}
+.vb-ed-kicker {
+  margin: 0;
+  color: var(--color-text-dim);
+  font: 600 var(--text-mono) var(--font-mono);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.vb-ed-head .vb-save {
+  margin-right: auto;
+}
+.vb-x {
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-strong);
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}
+.vb-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.vb-steps button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--color-text-dim);
+  font-size: 14px;
+  cursor: pointer;
+}
+.vb-steps button[aria-pressed='true'] {
+  background: var(--color-surface-strong);
+  color: var(--color-text);
+  box-shadow: inset 0 -2px 0 var(--st);
+}
+@media (max-width: 480px) {
+  .vb-steps button {
+    font-size: 12px;
+  }
+}
+.vb-f {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.vb-f > span,
+.vb-f legend {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0;
+  margin-bottom: 8px;
+  color: var(--color-text-soft);
+  font-size: 14px;
+}
+.vb-f > span {
+  margin-bottom: 0;
+}
+.vb-f small {
+  color: var(--color-text-dim);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.vb-f input,
+.vb-f textarea {
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 16px;
+  line-height: 1.55;
+  resize: vertical;
+}
+.vb-f input:focus,
+.vb-f textarea:focus {
+  border-color: var(--color-cyan);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--color-cyan-a12);
+}
+.vb-f .vb-title {
+  font: 500 clamp(20px, 3vw, 26px) / 1.25 var(--font-heading);
+  padding: 14px 16px;
+}
+.vb-script {
+  min-height: 260px;
+  font-size: 17px;
+}
+.vb-copy {
+  justify-self: start;
+  margin-top: -8px;
+}
+.vb-half {
+  max-width: 260px;
+}
+.vb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.vb-chips button {
+  min-height: 38px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--color-border-strong);
+  background: none;
+  color: var(--color-text-soft);
+  cursor: pointer;
+}
+.vb-chips button[aria-pressed='true'] {
+  border-color: var(--color-cyan);
+  background: var(--color-cyan-a12);
+  color: var(--color-text);
+}
+.vb-pub {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--color-whatsapp-a42);
+  background: var(--color-whatsapp-a18);
+}
+@media (max-width: 560px) {
+  .vb-pub {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .vb-pub .vb-f:first-child {
+    grid-column: 1 / -1;
+  }
+}
+.vb-link {
+  grid-column: 1 / -1;
+  color: var(--color-whatsapp);
+  font-weight: 600;
+}
+.vb-ed-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--color-border);
+}
+.vb-del {
+  min-height: 40px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--color-danger);
+  cursor: pointer;
+}
+.vb-del:hover,
+.vb-del:focus-visible {
+  text-decoration: underline;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vb-dialog[open] {
+    animation: none;
+  }
+  .vb-card:hover,
+  .vb-card:focus-within {
+    transform: none;
+  }
+}

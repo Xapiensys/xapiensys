@@ -1,7 +1,7 @@
 ---
 /** Barra de /equipo: volver al hub y secciones. */
 interface Props {
-  current: 'admin' | 'pitch' | 'objetivo';
+  current: 'admin' | 'pitch' | 'objetivo' | 'contenido';
 }
 const { current } = Astro.props;
 ---
@@ -14,11 +14,17 @@ const { current } = Astro.props;
     COMMAND
   </a>
   <nav aria-label="Módulos">
-    <a href="/equipo/admin" aria-current={current !== 'pitch' ? 'page' : undefined}>
+    <a
+      href="/equipo/admin"
+      aria-current={current === 'admin' || current === 'objetivo' ? 'page' : undefined}
+    >
       ADMIN
     </a>
     <a href="/equipo/pitch" aria-current={current === 'pitch' ? 'page' : undefined}>
       PITCH
+    </a>
+    <a href="/equipo/contenido" aria-current={current === 'contenido' ? 'page' : undefined}>
+      CONTENIDO
     </a>
   </nav>
   <a class="out" href="/admin">
@@ -76,8 +82,16 @@ const { current } = Astro.props;
     font-size: 13px;
   }
   @media (max-width: 520px) {
-    .out {
+    .out,
+    .home span {
       display: none;
+    }
+    .eqnav {
+      gap: 10px;
+    }
+    nav a {
+      padding: 0 10px;
+      font-size: 12px;
     }
   }
 </style>

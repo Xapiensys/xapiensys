@@ -1,0 +1,47 @@
+---
+/**
+ * CONTENIDO · tablero simple de videos: Idea → Guion → Grabar → Publicado, con guardado
+ * automático. El estudio V4 completo sigue en /equipo/contenido/avanzado.
+ */
+import EquipoLayout from '@/layouts/EquipoLayout.astro';
+import EqNav from '@/components/equipo/EqNav.astro';
+import '@/components/equipo/eq.css';
+import Board from '@/components/equipo/videos/Board';
+import { isAdmin } from '@/lib/server/adminAuth';
+
+export const prerender = false;
+if (!isAdmin(Astro.cookies)) return Astro.redirect('/admin/login?next=/equipo/contenido');
+Astro.response.headers.set('cache-control', 'private, no-store');
+Astro.response.headers.set('x-robots-tag', 'noindex');
+---
+
+<EquipoLayout title="Contenido">
+  <EqNav current="contenido" />
+  <main class="eq-page">
+    <h1 class="eq-h1">Contenido</h1>
+    <p class="eq-lede">
+      Tus videos, de la idea a publicados. Toca una tarjeta para escribirla: todo se guarda solo.
+    </p>
+    <Board client:load />
+    <p class="adv">
+      <a href="/equipo/contenido/avanzado">Estudio avanzado</a> · investigación, versiones A/B,
+      producción y finanzas
+    </p>
+  </main>
+</EquipoLayout>
+
+<style>
+  .adv {
+    margin: 40px 0 0;
+    color: var(--color-muted);
+    font-size: 13px;
+  }
+  .adv a {
+    color: var(--color-text-dim);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .adv a:hover {
+    color: var(--color-text);
+  }
+</style>

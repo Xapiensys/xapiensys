@@ -33,7 +33,7 @@ export default function Studio() {
       try {
         const response = await fetch(api, { signal: controller.signal });
         if (response.status === 401) {
-          window.location.replace('/admin/login?next=/equipo/contenido');
+          window.location.replace('/admin/login?next=/equipo/contenido/avanzado');
           return;
         }
         if (!response.ok) throw Error();
@@ -50,7 +50,7 @@ export default function Studio() {
   return (
     <main class="ce">
       <p role="status">{error || 'Abriendo el estudio…'}</p>
-      {error && <a href="/equipo/contenido">Reintentar</a>}
+      {error && <a href="/equipo/contenido/avanzado">Reintentar</a>}
     </main>
   );
 }

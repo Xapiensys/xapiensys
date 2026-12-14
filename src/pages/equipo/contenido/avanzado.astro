@@ -1,15 +1,18 @@
 ---
+/** Estudio de contenido V4 (Codex), completo: investigación, arena A/B, producción y finanzas. */
 import EquipoLayout from '@/layouts/EquipoLayout.astro';
+import EqNav from '@/components/equipo/EqNav.astro';
 import { isAdmin } from '@/lib/server/adminAuth';
 import Studio from '@/components/equipo/content/Studio';
 export const prerender = false;
-if (!isAdmin(Astro.cookies)) return Astro.redirect('/admin/login?next=/equipo/contenido');
+if (!isAdmin(Astro.cookies)) return Astro.redirect('/admin/login?next=/equipo/contenido/avanzado');
 Astro.response.headers.set('cache-control', 'private, no-store');
 Astro.response.headers.set('x-robots-tag', 'noindex');
 // El worker anterior puede conservar el HTML. El banco solo se entrega por la API autenticada.
 ---
 
-<EquipoLayout title="Estudio de contenido">
+<EquipoLayout title="Estudio avanzado">
+  <EqNav current="contenido" />
   <link rel="preload" href="/api/equipo/contenido" as="fetch" crossorigin="anonymous" />
   <Studio client:load />
 </EquipoLayout>
