@@ -278,6 +278,8 @@ Orden sugerido para no frenar la venta: F11.0 ya; F11.1 y F11.2 en paralelo con 
 - **Cinco personalidades** (2026-12-14, segunda tanda): se suman mercado (comercio y gastronomía: ticket de pedido, etiquetas, sellos) y estudio (profesional y educación: editorial, filetes finos, números). Solo «otro» usa la base. Muestras ficticias nuevas: bodega, restaurante y academia.
 - Guion de campo en `notes.ts`: notas comunes + preguntas por rubro (`rubroNotes`) + objeciones en el cierre. Corregido: el panel de notas mostraba las de todas las escenas a la vez.
 - Sin conexión: `public/equipo-sw.js` (alcance `/equipo/`). Páginas con red primero y copia de respaldo; `/_astro` y fuentes en caché. Al abrir PITCH se guardan la ficha y el pitch de cada objetivo de la ruta de hoy.
+- **Captura sin terminal** (2026-12-14): en `/equipo/admin` → «Buscar negocios» se elige qué y dónde, se abre Google Maps y el marcador «Capturar a Xapiensys» (`src/lib/equipo/maps-capture.js`, se arrastra una vez a la barra de favoritos) lee la lista a ritmo humano en el navegador del vendedor. Al terminar, «Enviar a Xapiensys» abre `/equipo/recibir`, que deja los datos en `sessionStorage` y sigue al radar, donde se importan solos (la cookie de sesión es `SameSite=Strict` y no viaja en el salto desde google.com; si la sesión venció, la captura espera al login). `npm run maps` queda como alternativa.
+- Acceso «Equipo» en la cabecera del home (junto al logo, discreto); sale del pie de página.
 - Visitas «Interesado»/«Compró» crean lead `XP-####` con fuente «Visita en campo» en `/admin`.
 
 **Pendiente:**
