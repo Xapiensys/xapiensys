@@ -140,7 +140,7 @@ export default defineConfig({
         "default-src 'self'",
         "img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com https://*.mzstatic.com https://i.ytimg.com",
         // Radio Tommy: fragmentos de audio oficiales de iTunes/Apple Music.
-        "media-src 'self' https://*.itunes.apple.com https://*.mzstatic.com",
+        "media-src 'self' blob: https://*.itunes.apple.com https://*.mzstatic.com",
         "font-src 'self'",
         // /productos: versión publicada de Dharma (Vercel Blob) y Koti (GitHub Pages).
         "connect-src 'self' https://du19nanpe88z3vjj.public.blob.vercel-storage.com https://xapiensys.github.io https://challenges.cloudflare.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",

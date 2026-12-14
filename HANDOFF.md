@@ -1,15 +1,15 @@
 # Xapiensys Content Engine V4 · xapiensys
 
-Agente activo: Codex · publicación web autorizada
-Fase actual: entrega a main y verificación del despliegue
-Tarea asignada: publicar el estudio privado en la web. Mantener el video pendiente de revisión.
-Rama de trabajo: codex/content-v4. Base de publicación: restore/pre-publicacion-v4 (3f4ab62).
-Último commit relevante: ce2e5b3 (estudio integrado con PR 14), 2413926 (motor en main de videos-agencia).
-Estado: MVP probado con el modo sin conexión de Command. Subida del código autorizada. Verificar main remoto y despliegue. El video sigue en revisión.
-Archivos modificados: docs, HANDOFF, ignores, drizzle 0007, schema, server y lib content-engine, página y API de contenido, enlace del hub, componentes privados, tipos de Base.astro y tests. Consultar git diff --stat restore/antes-content-v4.
-Decisiones técnicas: contrato único en xapiensys, intercambio explícito con videos-agencia.
-Errores pendientes: resuelto el 403 de GitHub al habilitar el conector de Xapiensys. Sin voz ni máster.
-Próximo paso: Jefferson revisa el enfoque B de ferretería y el guion. Revisar la voz y el costo antes de cualquier generación.
+Agente activo: Codex · integración local terminada en rama
+Fase actual: pendiente autorización de despliegue y validación Windows con cuentas reales
+Tarea asignada: producir desde una versión guardada y entregar el MP4 local en el tablero.
+Rama de trabajo: codex/produccion-local. Restauración: 33c384c.
+Último commit relevante anterior: 33c384c (tablero), 2413926 (videos-agencia).
+Estado: 24 pruebas, check, build y lint dirigido correctos. Descarga privada 401/200. Prueba de cola y render de dos clips reales en Linux con CLI y voz sustituidas por fixtures. Chromium con carpeta de prueba, tablero de ejemplo y descarga MP4.
+Archivos modificados: Board, Production, board.css, CSP media blob, contrato, API de descarga, motor, tests y docs/PRODUCCION_LOCAL.md.
+Decisiones técnicas: conexión por carpeta privada de la laptop y guion por hash. Sin publicación en redes. El estudio avanzado se conserva. Este motor usa FFmpeg y tres movimientos gráficos. No se ha producido un máster editorial.
+Pendientes: verificar sesiones, cuota, voz de escritorio española y NVENC. No se ha instalado en la laptop. La autorización anterior cubrió la publicación previa.
+Próximo paso: validar en Windows y desplegar con autorización de Jefferson.
 
 Leer este archivo y el del otro repositorio antes de cada fase. Registrar agente y tarea primero.
 Un solo escritor por copia. Para trabajo simultáneo usar ramas y copias separadas, delimitar

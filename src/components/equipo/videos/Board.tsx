@@ -4,6 +4,7 @@
  * guarda versiones de su guion (v1, v2…) con puntaje 1–100; al marcar una como definitiva el
  * proyecto queda cerrado hasta que se reabra. Guardado automático.
  */
+import Production from './Production';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   blankVideo,
@@ -411,7 +412,7 @@ function Editor({ video: v, onChange, onClose, onDelete, save }: EditorProps) {
           />
         </label>
 
-        <Versions video={v} onChange={onChange} />
+        <Versions save={save} video={v} onChange={onChange} />
 
         <fieldset class="vb-f">
           <legend>Dónde se publica</legend>
@@ -519,9 +520,11 @@ function Editor({ video: v, onChange, onClose, onDelete, save }: EditorProps) {
 /* ───────────────────────── Versiones del guion ───────────────────────── */
 
 function Versions({
+  save,
   video: v,
   onChange,
 }: {
+  save: Save;
   video: Video;
   onChange: (patch: Partial<Video>, now?: boolean) => void;
 }) {
@@ -665,6 +668,9 @@ function Versions({
       )}
 
       {d && d.text.trim() && <ScoreCard score={score} />}
+      {d && d.text.trim() && (!closed || d.id === final?.id) && (
+        <Production video={v} draft={d} saved={save === 'ok'} />
+      )}
 
       {d && (
         <div class="vb-vers-actions">
