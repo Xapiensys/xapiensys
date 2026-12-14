@@ -33,6 +33,14 @@ const { title, variant = 'panel' } = Astro.props;
   </head>
   <body class:list={['eq-body', `eq-${variant}`]}>
     <slot />
+    <script>
+      // Guarda /equipo para abrir el pitch sin señal (public/equipo-sw.js).
+      if ('serviceWorker' in navigator) {
+        void navigator.serviceWorker
+          .register('/equipo-sw.js', { scope: '/equipo/' })
+          .catch(() => {});
+      }
+    </script>
   </body>
 </html>
 
