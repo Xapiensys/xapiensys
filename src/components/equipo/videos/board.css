@@ -1051,3 +1051,14 @@
 .vb-production video {width:100%;border-radius:8px}
 .vb-production .eq-btn {white-space:normal}
 .vb-production button:disabled {opacity:.55;cursor:default}
+.vb-production {min-width:0;grid-template-columns:minmax(0,1fr)}
+.vb-costs {display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:6px}
+.vb-costs span {background:#0d242b;color:#c0d6d9;font-size:12px;padding:10px;border-radius:8px}
+.vb-costs b {display:block;color:#79f9d7;font-size:19px;font-variant-numeric:tabular-nums}
+.vb-engine {font-size:13px;font-weight:600}
+.vb-production small {display:block;line-height:1.5}
+.vb-production select {display:block;padding:7px;margin-block:6px;border-radius:7px;background:#0d242b;color:white}
+.vb-meter {width:100%;accent-color:#3ae8cd;height:9px}
+.vb-sequence {display:flex;flex-wrap:wrap;gap:5px;margin:12px 0;max-height:190px;overflow:auto}
+.vb-sequence button {padding:10px;color:#8cfce9;background:#0b252f;border:1px solid #26525b;border-radius:6px;cursor:pointer}
+.vb-sequence button:hover {background:#154456}

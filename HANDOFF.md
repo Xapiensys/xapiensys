@@ -1,12 +1,14 @@
 # Xapiensys Content Engine V4 · xapiensys
 
-Agente activo: Codex · integración audiovisual
-Fase actual: actualización web autorizada tras consulta de publicación. Sin publicación en redes.
-Tarea asignada: mejorar el render local y probar la entrega del MP4 desde el tablero.
-Rama de trabajo: codex/produccion-local → main. Restauración: 33c384c. Motor anterior 3edf85d.
-Estado: 27 pruebas, build, check y ESLint dirigido correctos. Pruebas de descarga 401/200, cola con CLI simuladas, panel con Chromium y carpeta de prueba. Muestra local de 29 s con Piper, demo Remotion, música original y cuatro escenas.
-Cambios: Production, motor, instalador de voz, docs/PRODUCCION_LOCAL.md y pruebas. Sin migraciones ni medios pesados en Git.
-Pendientes: pruebas físicas en Windows, NVIDIA y sesiones reales. El motor incorpora clips ya exportados y usa tiempos estimados en subtítulos gráficos. La muestra es técnica. El guion del pilar sigue pendiente de revisión editorial.
+Agente activo: Codex · coordinación audiovisual por escenas
+Fase actual: piloto de un minuto y controles de recursos sin gasto
+Tarea asignada: memoria, producción en paralelo, pausa y revisión por escenas
+Rama de trabajo: codex/estudio-escenas. Restauración: d8f32eb.
+Estado: Jefferson autorizó publicar el sistema web al pasar las pruebas, sin redes ni contratación de servicios. Pasaron 31 pruebas y una integración de nueve escenas, check y build. Descarga 401/200 y prueba con Chromium, tablero de ejemplo y sistema de archivos temporal. CLI sustituidas con simuladores. La integración prueba memoria, límite, pausa y regeneración exclusiva del clip dañado sin nuevas consultas.
+Cambios: tablero, contrato v2, motor, documentación, instalador de Whisper y fuentes de Blender, Three.js y Remotion. Los medios se distribuyen fuera de Git. El ejecutable de la web no trae los recursos del paquete Windows.
+Decisiones: ocho escenas por bloque. La cuota mide invocaciones de CLI y no dinero. Pausa al terminar operaciones activas. Whisper local opcional. ComfyUI solo mediante clips propios ya exportados. Se conserva la descarga del MP4 anterior.
+Pendientes: prueba en Windows físico, sesiones, cuota y NVENC. El piloto de ferretería es una demostración interna sin autorización de publicación en redes. Para un pilar realizar revisión editorial humana.
+Comandos de validación en docs/PRODUCCION_LOCAL.md y tests/studio-integration.mjs.
 
 Leer este archivo y el del otro repositorio antes de cada fase. Registrar agente y tarea primero.
 Un solo escritor por copia. Para trabajo simultáneo usar ramas y copias separadas, delimitar

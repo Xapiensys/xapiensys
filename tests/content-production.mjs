@@ -1,7 +1,20 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { productionJob, productionId } from '../src/lib/content/production.mjs';
-import { graphics, parsePlan, scenes, storyboard } from '../scripts/production/motor.mjs';
+import {
+  productionJob,
+  productionId,
+  scenes,
+  storyboard,
+  estimate,
+} from '../src/lib/content/production.mjs';
+import {
+  graphics,
+  parsePlan,
+  captions,
+  subtitleFile,
+  reconcile,
+  selectVisual,
+} from '../scripts/production/motor.mjs';
 
 const job = { version: 1, video: 'a', draft: 'b', n: 1, title: 'Demo', text: 'Hola', mode: 'duo' };
 test('separa versiones, ediciones y pruebas sin incorporar órdenes externas', async () => {
@@ -57,4 +70,42 @@ test('destaca números literales sin introducir importes nuevos', () => {
   const result = graphics('Son 158 soles.', 'El total', 'ruta', 1, 4, 5);
   assert.ok(result.includes('}158\n') && result.includes('}SOLES\n'));
   assert.ok(!result.includes('176'));
+});
+test('calcula dos bloques y protege el límite sin invalidar el progreso', async () => {
+  const input = {
+    ...job,
+    version: 2,
+    text: Array(9).fill('Una escena.').join('\n\n'),
+    maxCalls: 4,
+  };
+  assert.equal(estimate(input.text).blocks, 2);
+  assert.equal(await productionId({ ...input, maxCalls: 0 }), await productionId(input));
+  for (const maxCalls of [-1, 41, 1.2, undefined])
+    assert.throws(() => productionJob({ ...input, maxCalls }));
+});
+test('valida los roles y corrige cantidades inventadas y planos repetidos', () => {
+  const [story] = parsePlan('[{"title":"Paga 900","focus":"total","beat":"prueba"}]', 1, 'Claude');
+  const [camera] = parsePlan('[{"layout":"ruta","pace":"rapido","color":"coral"}]', 1, 'Codex');
+  const result = reconcile({ text: 'El total es 158.' }, story, camera, { layout: 'ruta' });
+  assert.equal(result.focus, 'total');
+  assert.equal(result.repairs.length, 2);
+  assert.ok(!result.title.includes('900'));
+  assert.throws(() => parsePlan('[{"layout":"ruta"}]', 1, 'Codex'));
+});
+test('Whisper solo puede mover tiempos de frases existentes', () => {
+  const text = 'Una historia que merece la pena contar hoy.';
+  const { cues, used } = captions(text, 4, [
+    { word: 'contar', start: 2.8 },
+    { word: 'inventada', start: 3 },
+  ]);
+  assert.equal(used, 1);
+  assert.equal(cues.map((c) => c.text).join(' '), text);
+  const srt = subtitleFile([{ start: 2, cues }]);
+  assert.ok(srt.includes('00:00:04,800') && !srt.includes('inventada'));
+});
+test('el material explícito y el ya utilizado tienen prioridad sobre la selección por tema', () => {
+  const shot = { text: 'La inteligencia artificial necesita datos para trabajar.' };
+  assert.equal(selectVisual(shot, new Set(['red']), new Set()), 'red');
+  assert.equal(selectVisual(shot, new Set(['red']), new Set(['red'])), null);
+  assert.equal(selectVisual({ ...shot, plano: 'otro' }, new Set(['red']), new Set()), null);
 });
