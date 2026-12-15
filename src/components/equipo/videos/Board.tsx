@@ -5,6 +5,7 @@
  * proyecto queda cerrado hasta que se reabra. Guardado automático.
  */
 import Production from './Production';
+import WebStudio from './WebStudio';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import {
   blankVideo,
@@ -24,8 +25,9 @@ import {
 import { scoreScript, type ScriptScore } from '@/lib/content/scriptScore';
 import './board.css';
 
-type View = 'tablero' | 'guiones' | 'calendario';
+type View = 'estudio' | 'tablero' | 'guiones' | 'calendario';
 const views: { id: View; label: string }[] = [
+  { id: 'estudio', label: 'Estudio de producción' },
   { id: 'tablero', label: 'Tablero' },
   { id: 'guiones', label: 'Guiones' },
   { id: 'calendario', label: 'Calendario' },
@@ -74,10 +76,19 @@ export default function Board() {
   const [message, setMessage] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
-  const [view, setView] = useState<View>('tablero');
+  const [view, setView] = useState<View>('estudio');
+  const [selection, select] = useState({ video: '', draft: '' });
+  const [busy, setBusy] = useState(false);
+  const launch = (v: Video, d?: Draft) => {
+    select({ video: v.id, draft: d?.id ?? '' });
+    localStorage.setItem('xp-ws-project', v.id);
+    setOpenId(null);
+    pick('estudio');
+  };
   useEffect(() => {
     const saved = localStorage.getItem('xp-vb-view');
-    if (saved === 'guiones' || saved === 'calendario') setView(saved);
+    select({ video: localStorage.getItem('xp-ws-project') || '', draft: '' });
+    if (saved === 'guiones' || saved === 'calendario' || saved === 'tablero') setView(saved);
   }, []);
   const pick = (v: View) => {
     setView(v);
@@ -173,6 +184,7 @@ export default function Board() {
   const add = (title: string, stage: StageId = 'idea', date = '') => {
     if (!board || !title.trim()) return null;
     const v = { ...blankVideo(title, stage), date };
+    if (view === 'estudio') v.drafts = [newDraft(1)];
     commit({ ...board, videos: [v, ...board.videos] }, true);
     return v;
   };
@@ -190,6 +202,7 @@ export default function Board() {
   }, [board]);
   const totalLeads = (board?.videos ?? []).reduce((n, v) => n + (v.leads ?? 0), 0);
   const closedCount = (board?.videos ?? []).filter((v) => v.finalDraft).length;
+  const active = board?.videos.find((v) => v.id === selection.video) ?? board?.videos[0];
   const open = board?.videos.find((v) => v.id === openId) ?? null;
 
   if (!board)
@@ -206,7 +219,12 @@ export default function Board() {
           class="vb-add"
           onSubmit={(e) => {
             e.preventDefault();
-            if (add(draft)) setDraft('');
+            if (busy) return;
+            const created = add(draft);
+            if (created) {
+              setDraft('');
+              if (view === 'estudio') launch(created);
+            }
           }}
         >
           <label class="vb-sr" for="vb-new">
@@ -219,7 +237,7 @@ export default function Board() {
             placeholder="Nuevo proyecto: escribe el tema y pulsa Enter…"
             onInput={(e) => setDraft(e.currentTarget.value)}
           />
-          <button class="eq-btn is-primary" type="submit" disabled={!draft.trim()}>
+          <button class="eq-btn is-primary" type="submit" disabled={busy || !draft.trim()}>
             Agregar
           </button>
         </form>
@@ -251,12 +269,35 @@ export default function Board() {
 
       <div class="vb-views" role="group" aria-label="Vista">
         {views.map((x) => (
-          <button type="button" key={x.id} aria-pressed={view === x.id} onClick={() => pick(x.id)}>
+          <button
+            type="button"
+            key={x.id}
+            disabled={busy}
+            aria-pressed={view === x.id}
+            onClick={() => pick(x.id)}
+          >
             {x.label}
           </button>
         ))}
       </div>
 
+      {view === 'estudio' &&
+        (active ? (
+          <WebStudio
+            key={active.id}
+            video={active}
+            videos={board.videos}
+            initialDraft={selection.draft}
+            saved={save === 'ok'}
+            busy={busy}
+            setBusy={setBusy}
+            change={(patch, now) => update(active.id, patch, now)}
+            pick={launch}
+            edit={() => setOpenId(active.id)}
+          />
+        ) : (
+          <p>Escribe el título de tu primer proyecto arriba para comenzar.</p>
+        ))}
       {view === 'guiones' && <Registry videos={board.videos} onOpen={setOpenId} />}
       {view === 'calendario' && (
         <Calendar
@@ -320,6 +361,7 @@ export default function Board() {
           key={open.id}
           video={open}
           onChange={(patch, now) => update(open.id, patch, now)}
+          launch={launch}
           onClose={() => setOpenId(null)}
           onDelete={() => remove(open.id)}
           save={save}
@@ -330,6 +372,7 @@ export default function Board() {
 }
 
 interface EditorProps {
+  launch: (v: Video, d: Draft) => void;
   video: Video;
   onChange: (patch: Partial<Video>, now?: boolean) => void;
   onClose: () => void;
@@ -337,7 +380,7 @@ interface EditorProps {
   save: Save;
 }
 
-function Editor({ video: v, onChange, onClose, onDelete, save }: EditorProps) {
+function Editor({ launch, video: v, onChange, onClose, onDelete, save }: EditorProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     dialog.current?.showModal();
@@ -412,7 +455,7 @@ function Editor({ video: v, onChange, onClose, onDelete, save }: EditorProps) {
           />
         </label>
 
-        <Versions save={save} video={v} onChange={onChange} />
+        <Versions launch={launch} save={save} video={v} onChange={onChange} />
 
         <fieldset class="vb-f">
           <legend>Dónde se publica</legend>
@@ -520,10 +563,12 @@ function Editor({ video: v, onChange, onClose, onDelete, save }: EditorProps) {
 /* ───────────────────────── Versiones del guion ───────────────────────── */
 
 function Versions({
+  launch,
   save,
   video: v,
   onChange,
 }: {
+  launch: EditorProps['launch'];
   save: Save;
   video: Video;
   onChange: (patch: Partial<Video>, now?: boolean) => void;
@@ -669,7 +714,15 @@ function Versions({
 
       {d && d.text.trim() && <ScoreCard score={score} />}
       {d && d.text.trim() && (!closed || d.id === final?.id) && (
-        <Production video={v} draft={d} saved={save === 'ok'} />
+        <>
+          <button type="button" class="eq-btn is-primary" onClick={() => launch(v, d)}>
+            Abrir en Estudio de producción →
+          </button>
+          <details>
+            <summary>Motor anterior de escritorio</summary>
+            <Production video={v} draft={d} saved={save === 'ok'} />
+          </details>
+        </>
       )}
 
       {d && (

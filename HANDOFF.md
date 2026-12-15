@@ -1,14 +1,13 @@
 # Xapiensys Content Engine V4 · xapiensys
 
-Agente activo: Codex · coordinación audiovisual por escenas
-Fase actual: piloto de un minuto y controles de recursos sin gasto
-Tarea asignada: memoria, producción en paralelo, pausa y revisión por escenas
-Rama de trabajo: codex/estudio-escenas. Restauración: d8f32eb.
-Estado: Jefferson autorizó publicar el sistema web al pasar las pruebas, sin redes ni contratación de servicios. Pasaron 31 pruebas y una integración de nueve escenas, check y build. Descarga 401/200 y prueba con Chromium, tablero de ejemplo y sistema de archivos temporal. CLI sustituidas con simuladores. La integración prueba memoria, límite, pausa y regeneración exclusiva del clip dañado sin nuevas consultas.
-Cambios: tablero, contrato v2, motor, documentación, instalador de Whisper y fuentes de Blender, Three.js y Remotion. Los medios se distribuyen fuera de Git. El ejecutable de la web no trae los recursos del paquete Windows.
-Decisiones: ocho escenas por bloque. La cuota mide invocaciones de CLI y no dinero. Pausa al terminar operaciones activas. Whisper local opcional. ComfyUI solo mediante clips propios ya exportados. Se conserva la descarga del MP4 anterior.
-Pendientes: prueba en Windows físico, sesiones, cuota y NVENC. El piloto de ferretería es una demostración interna sin autorización de publicación en redes. Para un pilar realizar revisión editorial humana.
-Comandos de validación en docs/PRODUCCION_LOCAL.md y tests/studio-integration.mjs.
+Agente activo: Codex · estudio web privado
+Fase actual: guion, dirección, secuencia, montaje y registro en Contenido
+Tarea asignada: sustituir el flujo principal de carpeta local por producción en navegador sin instalaciones
+Rama de trabajo: codex/estudio-web. Restauración: 1a792b3.
+Estado: Jefferson pidió que este flujo quedara en el sitio privado sin instalaciones. Publicación web solicitada, sin autorización para consumo de API, contratación de servicios ni difusión de videos. Se conservan el tablero, guiones, calendario y motor anterior opcional.
+Cambios: Estudio de producción con cinco pasos, ruta alternativa /equipo/content, filas privadas de content_engine por video y versión, API de dirección, editor y montaje web. Consultar docs/ESTUDIO_WEB.md.
+Validación: 35 pruebas de contenido, check, compilación y lint dirigido. En PGlite y Chromium se probaron dos bloques de 6+1 con proveedores simulados, recarga del historial, acceso 401/403, conflicto 409 y montaje con clip de Blender y voz real de prueba. Salida WebM 1080x1920 y Opus estéreo a 48 kHz. No se usaron claves reales.
+Limitaciones: necesita claves de API y saldo para los dos modelos. No se han validado cuentas de producción. Los archivos multimedia quedan en IndexedDB. El contenido de referencias es texto aportado por el usuario. No se genera vídeo cinematográfico externo ni se publica en redes.
 
 Leer este archivo y el del otro repositorio antes de cada fase. Registrar agente y tarea primero.
 Un solo escritor por copia. Para trabajo simultáneo usar ramas y copias separadas, delimitar
