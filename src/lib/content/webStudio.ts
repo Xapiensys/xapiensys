@@ -23,6 +23,17 @@ export const shotSchema = shotDesign.extend({
   source: z.enum(['editor', 'OpenAI']),
   done: z.boolean(),
 });
+export const outcomeSchema = z.strictObject({
+  at: z.iso.datetime(),
+  platform: z.enum(['YouTube', 'Shorts', 'TikTok', 'Reels', 'Facebook', 'LinkedIn']),
+  heading: text(90),
+  hours: z.int().min(1).max(87600),
+  views: z.int().min(1).max(100000000000),
+  hold: z.number().min(0).max(100).nullable(),
+  completion: z.number().min(0).max(100).nullable(),
+  shares: z.int().min(0).max(100000000000).nullable(),
+});
+export type Outcome = z.infer<typeof outcomeSchema>;
 export const studioSchema = z.strictObject({
   audience: text(500),
   references: text(4000),
@@ -37,6 +48,8 @@ export const studioSchema = z.strictObject({
   log: z.array(z.strictObject({ at: z.iso.datetime(), event: text(300) })).max(120),
   notes: text(4000),
   delivery: text(500),
+  outcomes: z.array(outcomeSchema).max(100).optional(),
+  renderedTitle: text(90).optional(),
 });
 export type Studio = z.infer<typeof studioSchema>;
 export type Shot = z.infer<typeof shotSchema>;
@@ -143,4 +156,19 @@ export async function fingerprint(
     new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(data))),
     (v) => v.toString(16).padStart(2, '0'),
   ).join('');
+}
+
+// Cuenta peticiones, no precios. Una respuesta incompleta nunca se vuelve a solicitar a escondidas.
+export function cutPlan(shots: Shot[], resume: boolean, existing: Set<string>) {
+  const jobs: { at: number; kind: 'art' | 'voice' }[] = [];
+  let text = resume ? 0 : 1;
+  for (let start = 0; start < shots.length; start += blocksOf) {
+    if (!resume || shots.slice(start, start + blocksOf).some((x) => x.source !== 'OpenAI')) text++;
+  }
+  for (const [at, shot] of shots.entries()) {
+    for (const kind of ['art', 'voice'] as const)
+      if (!existing.has(shot.id + kind)) jobs.push({ at, kind });
+  }
+  const images = jobs.filter((j) => j.kind === 'art').length;
+  return { jobs, text, images, voices: jobs.length - images, total: text + jobs.length };
 }

@@ -1,13 +1,12 @@
 # Xapiensys Content Engine V4 · xapiensys
 
-Agente activo: Codex · estudio web privado
-Fase actual: guion, dirección, secuencia, montaje y registro en Contenido
-Tarea asignada: sustituir el flujo principal de carpeta local por producción en navegador sin instalaciones
-Rama de trabajo: codex/estudio-web. Restauración: 1a792b3.
-Estado: Jefferson pidió que este flujo quedara en el sitio privado sin instalaciones. Publicación web solicitada, sin autorización para consumo de API, contratación de servicios ni difusión de videos. Se conservan el tablero, guiones, calendario y motor anterior opcional.
-Cambios: Estudio de producción con cinco pasos, ruta alternativa /equipo/content, filas privadas de content_engine por video y versión, API de dirección, editor y montaje web. Consultar docs/ESTUDIO_WEB.md.
-Validación: 35 pruebas de contenido, check, compilación y lint dirigido. En PGlite y Chromium se probaron dos bloques de 6+1 con proveedores simulados, recarga del historial, acceso 401/403, conflicto 409 y montaje con clip de Blender y voz real de prueba. Salida WebM 1080x1920 y Opus estéreo a 48 kHz. No se usaron claves reales.
-Limitaciones: necesita claves de API y saldo para los dos modelos. No se han validado cuentas de producción. Los archivos multimedia quedan en IndexedDB. El contenido de referencias es texto aportado por el usuario. No se genera vídeo cinematográfico externo ni se publica en redes.
+Agente activo: Codex · primer corte automático en Contenido
+Fase actual: reducir pasos manuales y verificar recuperación sin facturación
+Tarea asignada: del guion al video desde el navegador, con presupuesto explícito y revisión
+Rama de trabajo: codex/primer-corte. Restauración: 9c47187.
+Estado: continuación del estudio solicitado dentro de Contenido. Despliegue web, sin contratación ni publicación en redes. Primer corte desde Dirección, límite, reanudación y mediciones manuales en Entregas.
+Validación: 37 pruebas, check, build y lint dirigido. Chromium con base PGlite aislada, proveedores simulados y archivos locales. Límite insuficiente sin consultas, interrupción al generar voz, reanudación de tres recursos sin repetir el resto, video recuperado al recargar, apertura y métricas. Prueba de montaje sin IA. No usar dos ensayos que editen a la vez la misma base de ejemplo, ya que se rechaza la edición obsoleta con 409.
+Limitaciones: producción real con dos proveedores requiere claves válidas y saldo. No se han usado cuentas reales. El formato de la copia depende del navegador. Los medios solo viven en IndexedDB. La generación automática usa imágenes estáticas y voz. No hay garantías de audiencia. Detalles en docs/ESTUDIO_WEB.md.
 
 Leer este archivo y el del otro repositorio antes de cada fase. Registrar agente y tarea primero.
 Un solo escritor por copia. Para trabajo simultáneo usar ramas y copias separadas, delimitar

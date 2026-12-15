@@ -119,6 +119,16 @@ function draw(
   ctx.fillStyle = accent;
   ctx.fillRect(w * 0.06, h * 0.925, w * 0.88 * t, 5);
 }
+export function recordingType() {
+  if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream || !window.AudioContext)
+    return;
+  const type = [
+    'video/mp4;codecs=avc1.42E028,mp4a.40.2',
+    'video/webm;codecs=vp8,opus',
+    'video/webm',
+  ].find((m) => MediaRecorder.isTypeSupported(m));
+  return type;
+}
 export async function renderFilm(
   canvas: HTMLCanvasElement,
   studio: Studio,
@@ -140,11 +150,7 @@ export async function renderFilm(
   silence.connect(mix);
   silence.start();
   stream.addTrack(mix.stream.getAudioTracks()[0]!);
-  const type = [
-    'video/mp4;codecs=avc1.42E028,mp4a.40.2',
-    'video/webm;codecs=vp8,opus',
-    'video/webm',
-  ].find((m) => MediaRecorder.isTypeSupported(m));
+  const type = recordingType();
   if (!type) {
     stream.getTracks().forEach((t) => t.stop());
     await audio.close();

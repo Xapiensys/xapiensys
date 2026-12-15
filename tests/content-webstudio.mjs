@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   sequence,
+  cutPlan,
+  outcomeSchema,
   studioSchema,
   initialStudio,
   fingerprint,
@@ -44,4 +46,30 @@ test('un cambio de formato, guion o referencias invalida el plan anterior', asyn
   assert.notEqual(hash, await fingerprint(s, 'Dos'));
   assert.notEqual(hash, await fingerprint({ ...s, references: 'nuevas' }, 'Uno'));
   assert.notEqual(hash, await fingerprint({ ...s, format: '16:9' }, 'Uno'));
+});
+test('cuenta los dos modelos y todos los recursos de un primer corte, sin duplicar lo guardado', () => {
+  const shots = sequence(Array(7).fill('Una escena.').join('\n'));
+  assert.equal(cutPlan(shots, false, new Set()).total, 17);
+  shots.slice(0, 6).forEach((x) => (x.source = 'OpenAI'));
+  const pending = cutPlan(shots, true, new Set(['s-0art', 's-1voice']));
+  assert.deepEqual([pending.text, pending.voices, pending.images, pending.total], [1, 6, 6, 13]);
+  const complete = new Set(shots.flatMap((x) => [x.id + 'art', x.id + 'voice']));
+  shots[6].source = 'OpenAI';
+  assert.equal(cutPlan(shots, true, complete).total, 0);
+});
+test('resultados manuales distinguen un dato ausente de un cero real', () => {
+  const data = {
+    at: new Date().toISOString(),
+    platform: 'TikTok',
+    heading: '¿Lo harías?',
+    hours: 24,
+    views: 1000,
+    hold: null,
+    completion: 0,
+    shares: 8,
+  };
+  assert.deepEqual(outcomeSchema.parse(data), data);
+  assert.ok(!outcomeSchema.safeParse({ ...data, views: 0 }).success);
+  assert.ok(!outcomeSchema.safeParse({ ...data, hold: 101 }).success);
+  assert.ok(studioSchema.safeParse({ ...initialStudio(), outcomes: [data] }).success);
 });
