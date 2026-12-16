@@ -152,8 +152,8 @@ const config = JSON.stringify({
       <p class="kicker">Hoy, en Google Maps</p>
       <h2 class="s-title">Lo que ve un cliente que te busca</h2>
       <ul class="facts">
-        {facts.map((f) => (
-          <li class="fx">
+        {facts.map((f, i) => (
+          <li class:list={['fx', { 'is-word': f.big.length > 7 }]} style={`--i:${i}`}>
             <b>{f.big}</b>
             <span>{f.label}</span>
           </li>
@@ -239,71 +239,118 @@ const config = JSON.stringify({
           <p class="s-lede">
             Sin calculadora ni papel: el cliente la recibe en PDF por WhatsApp y decide más rápido.
           </p>
+          <ol class="q-steps">
+            <li data-q-step="0">
+              <span>01</span>Eliges los productos
+            </li>
+            <li data-q-step="1">
+              <span>02</span>El total se calcula solo
+            </li>
+            <li data-q-step="2">
+              <span>03</span>Sale en PDF por WhatsApp
+            </li>
+          </ol>
         </div>
-        <article class="doc" data-quote>
-          <header class="doc-head">
-            <span class="doc-mono">{data.brand.monogram}</span>
-            <div>
-              <b>{b.name}</b>
-              <small>{b.address ?? b.district ?? ''}</small>
-            </div>
-            <span class="doc-code">COT-0001</span>
-          </header>
-          <p class="doc-client">Para: {data.apps.quote.client}</p>
-          <table class="doc-table">
-            <thead>
-              <tr>
-                <th>Detalle</th>
-                <th>Cant.</th>
-                <th>P. unit.</th>
-                <th>Subtotal</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.apps.quote.lines.map((l) => (
-                <tr class="q-line">
-                  <td>{l.item}</td>
-                  <td class="num">{l.qty}</td>
-                  <td class="num">{money(l.unitPrice)}</td>
-                  <td class="num">{money(l.qty * l.unitPrice)}</td>
+        <div class="q-stage">
+          <article class="doc" data-quote>
+            <header class="doc-head">
+              <span class="doc-mono">{data.brand.monogram}</span>
+              <div>
+                <b>{b.name}</b>
+                <small>{b.address ?? b.district ?? ''}</small>
+              </div>
+              <span class="doc-code">COT-0001</span>
+            </header>
+            <p class="doc-client">Para: {data.apps.quote.client}</p>
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Detalle</th>
+                  <th>Cant.</th>
+                  <th>P. unit.</th>
+                  <th>Subtotal</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-          <p class="doc-total">
-            <span>Total</span>
-            <b class="num" data-total={quoteTotal}>
-              {money(quoteTotal)}
-            </b>
-          </p>
-          <p class="doc-note">{data.apps.quote.note}</p>
-          <span class="doc-stamp" aria-hidden="true">
-            PDF
-          </span>
-        </article>
+              </thead>
+              <tbody>
+                {data.apps.quote.lines.map((l) => (
+                  <tr class="q-line">
+                    <td>{l.item}</td>
+                    <td class="num">{l.qty}</td>
+                    <td class="num">{money(l.unitPrice)}</td>
+                    <td class="num">{money(l.qty * l.unitPrice)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p class="doc-total">
+              <span>Total</span>
+              <b class="num" data-total={quoteTotal}>
+                {money(quoteTotal)}
+              </b>
+            </p>
+            <p class="doc-note">{data.apps.quote.note}</p>
+            <span class="doc-stamp" aria-hidden="true">
+              PDF
+            </span>
+          </article>
+          <div class="q-sent" aria-hidden="true">
+            <span class="q-file">PDF</span>
+            <span class="q-meta">
+              <b>COT-0001 · {b.name}</b>
+              <small>Enviado por WhatsApp a {data.apps.quote.client.split(' · ')[0]}</small>
+            </span>
+            <span class="q-ticks">✓✓</span>
+          </div>
+        </div>
       </div>
     </section>
 
     <!-- 6. X-Studio -->
     <section class="scene s-studio" data-scene="x-studio" aria-label="Piezas X-Studio">
-      <p class="kicker">X-Studio</p>
-      <h2 class="s-title">Contenido con tus colores, listo para publicar.</h2>
-      <div class="pieces">
-        {data.apps.studio.pieces.map((p) => (
-          <article class:list={['piece', `f-${p.format}`]}>
-            <div class="pc-art" aria-hidden="true">
-              <RubroArt rubro={b.rubro} monogram={data.brand.monogram} />
-            </div>
-            <div class="pc-text">
-              <span class="pc-kicker">{p.kicker}</span>
-              <b>{p.headline}</b>
-              <small>{p.caption}</small>
-            </div>
-            <span class="pc-format">
-              {p.format === 'post' ? 'Post' : p.format === 'historia' ? 'Historia' : 'Reel'}
-            </span>
-          </article>
-        ))}
+      <div class="split">
+        <div class="copy">
+          <p class="kicker">X-Studio</p>
+          <h2 class="s-title">
+            {photos.length
+              ? 'Tus fotos, convertidas en piezas para redes.'
+              : 'Piezas para redes con tu marca, listas para publicar.'}
+          </h2>
+          <p class="s-lede">
+            Posts, historias y reels con tu marca, hechos con el material que ya tienes. Con
+            variantes para comparar cuál funciona mejor.
+          </p>
+        </div>
+        <div class="pieces">
+          {data.apps.studio.pieces.map((p, i) => {
+            const photo = photos.length ? photos[i % photos.length] : null;
+            return (
+              <article
+                class:list={['piece', `f-${p.format}`, { 'has-photo': photo }]}
+                style={`--i:${i}`}
+              >
+                <div class="pc-art" aria-hidden="true">
+                  {photo ? (
+                    <img src={photo} alt="" loading="lazy" />
+                  ) : (
+                    <RubroArt rubro={b.rubro} monogram={data.brand.monogram} />
+                  )}
+                </div>
+                <span class="pc-brand" aria-hidden="true">
+                  <i>{data.brand.monogram}</i>
+                  {b.name}
+                </span>
+                <div class="pc-text">
+                  <span class="pc-kicker">{p.kicker}</span>
+                  <b>{p.headline}</b>
+                  <small>{p.caption}</small>
+                </div>
+                <span class="pc-format">
+                  {p.format === 'post' ? 'Post' : p.format === 'historia' ? 'Historia' : 'Reel'}
+                </span>
+              </article>
+            );
+          })}
+        </div>
       </div>
     </section>
 
@@ -311,28 +358,38 @@ const config = JSON.stringify({
     <section class="scene s-sistema" data-scene="sistema" aria-label="El sistema completo">
       <p class="kicker">Todo conectado</p>
       <h2 class="s-title">Del primer mensaje a la venta, sin perder a nadie.</h2>
-      <ol class="flow">
-        <li class="node">
-          <b>Web</b>
-          <span>Te encuentran</span>
-        </li>
-        <li class="node">
-          <b>X-Sales AI</b>
-          <span>Responde al instante</span>
-        </li>
-        <li class="node">
-          <b>X-Quote</b>
-          <span>Precio en segundos</span>
-        </li>
-        <li class="node">
-          <b>Lista de clientes</b>
-          <span>Nadie se pierde</span>
-        </li>
-        <li class="node">
-          <b>Venta</b>
-          <span>Tú cierras</span>
-        </li>
-      </ol>
+      <div class="flow-wrap">
+        <div class="flow-track" aria-hidden="true">
+          <i class="flow-pulse"></i>
+        </div>
+        <ol class="flow">
+          <li class="node" style="--i:0">
+            <span class="node-n">01</span>
+            <b>Web</b>
+            <span>Te encuentran</span>
+          </li>
+          <li class="node" style="--i:1">
+            <span class="node-n">02</span>
+            <b>X-Sales AI</b>
+            <span>Responde al instante</span>
+          </li>
+          <li class="node" style="--i:2">
+            <span class="node-n">03</span>
+            <b>X-Quote</b>
+            <span>Precio en segundos</span>
+          </li>
+          <li class="node" style="--i:3">
+            <span class="node-n">04</span>
+            <b>Lista de clientes</b>
+            <span>Nadie se pierde</span>
+          </li>
+          <li class="node" style="--i:4">
+            <span class="node-n">05</span>
+            <b>Venta</b>
+            <span>Tú cierras</span>
+          </li>
+        </ol>
+      </div>
     </section>
 
     <!-- 8. Cierre -->
@@ -368,6 +425,22 @@ const config = JSON.stringify({
           </p>
         </div>
         <div class="close-card">
+          <div class="cc-thumb" aria-hidden="true">
+            <span class="cc-bar">
+              <i></i>
+              <i></i>
+              <i></i>
+              {domain}
+            </span>
+            <div class:list={['cc-shot', { 'has-photo': photos[0] }]}>
+              {photos[0] ? (
+                <img src={photos[0]} alt="" loading="lazy" />
+              ) : (
+                <RubroArt rubro={b.rubro} monogram={data.brand.monogram} />
+              )}
+              <b>{b.name}</b>
+            </div>
+          </div>
           {link ? (
             <>
               <p class="cc-label">Te dejo tu propuesta por 5 días</p>
@@ -598,8 +671,13 @@ const config = JSON.stringify({
       const lines = [...el.querySelectorAll<HTMLElement>('.q-line')];
       const total = el.querySelector<HTMLElement>('[data-total]')!;
       const doc = el.querySelector<HTMLElement>('[data-quote]')!;
+      const stage = el.querySelector<HTMLElement>('.q-stage')!;
+      const qsteps = [...el.querySelectorAll<HTMLElement>('[data-q-step]')];
+      const stepOn = (n: number) => qsteps.forEach((q, i) => q.classList.toggle('is-on', i === n));
       const ids: number[] = [];
       doc.classList.remove('is-done');
+      stage.classList.remove('is-sent');
+      stepOn(0);
       lines.forEach((l) => l.classList.remove('is-in'));
       lines.forEach((l, i) =>
         ids.push(window.setTimeout(() => l.classList.add('is-in'), 700 + i * 900)),
@@ -618,8 +696,15 @@ const config = JSON.stringify({
             if (k < 1) ids.push(requestAnimationFrame(tick));
             else doc.classList.add('is-done');
           };
+          stepOn(1);
           tick();
         }, end),
+      );
+      ids.push(
+        window.setTimeout(() => {
+          stepOn(2);
+          stage.classList.add('is-sent');
+        }, end + 1900),
       );
       return () => ids.forEach((x) => (clearTimeout(x), cancelAnimationFrame(x)));
     },
@@ -1021,30 +1106,48 @@ const config = JSON.stringify({
     }
   }
 
-  /* 2 · Hoy */
+  /* 2 · Hoy: tres datos públicos que entran uno a uno */
   .facts {
     list-style: none;
     margin: 40px 0 0;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 1px;
-    background: var(--color-border);
-    border: 1px solid var(--color-border);
-    border-radius: 20px;
-    overflow: hidden;
+    gap: 14px;
     max-width: 1100px;
   }
   .fx {
-    background: var(--color-surface);
-    padding: 28px;
+    min-width: 0;
+    padding: 30px 28px 26px;
     display: grid;
-    gap: 8px;
+    align-content: end;
+    gap: 10px;
+    border-radius: 22px;
+    background: var(--pitch-glass);
+    border: 1px solid var(--color-border-strong);
+    backdrop-filter: blur(14px);
+    opacity: 0;
+    transform: translateY(26px) rotateX(18deg);
+    transform-origin: 50% 100%;
+    transition:
+      opacity var(--dur-reveal) var(--ease-enter),
+      transform var(--dur-reveal) var(--ease-enter);
+    transition-delay: calc(250ms + var(--i, 0) * 160ms);
+  }
+  .s-hoy.is-active .fx {
+    opacity: 1;
+    transform: none;
   }
   .fx b {
-    font: 300 clamp(44px, 5vw, 72px) / 1 var(--font-heading);
+    font: 300 clamp(48px, 5.4vw, 84px) / 0.95 var(--font-heading);
+    letter-spacing: -0.03em;
     color: var(--color-cyan);
     font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .fx.is-word b {
+    font-size: clamp(34px, 3.4vw, 54px);
+    color: var(--color-text);
   }
   .fx span {
     color: var(--color-text-soft);
@@ -1287,7 +1390,94 @@ const config = JSON.stringify({
     margin: 0;
   }
 
-  /* 5 · Quote */
+  /* 5 · Quote: la hoja se arma, suma y sale por WhatsApp */
+  .q-steps {
+    list-style: none;
+    margin: 32px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+    max-width: 420px;
+  }
+  .q-steps li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    color: var(--color-text-dim);
+    transition:
+      color var(--dur-base) var(--ease-enter),
+      background-color var(--dur-base) var(--ease-enter),
+      border-color var(--dur-base) var(--ease-enter);
+  }
+  .q-steps span {
+    font: 500 12px var(--font-mono);
+    color: var(--color-muted);
+  }
+  .q-steps li.is-on {
+    color: var(--color-text);
+    background: var(--color-cyan-a12);
+    border-color: var(--color-cyan-a25);
+  }
+  .q-steps li.is-on span {
+    color: var(--color-cyan);
+  }
+  .q-stage {
+    position: relative;
+    perspective: 1800px;
+    padding: 20px 0 56px;
+  }
+  .q-sent {
+    position: absolute;
+    left: -8%;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px 12px 12px;
+    border-radius: 16px;
+    background: var(--pitch-wa-out);
+    color: var(--color-text);
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.7);
+    opacity: 0;
+    transform: translateY(24px) scale(0.94);
+    transition:
+      opacity var(--dur-base) var(--ease-enter),
+      transform var(--dur-reveal) var(--ease-spring);
+  }
+  .q-stage.is-sent .q-sent {
+    opacity: 1;
+    transform: none;
+  }
+  .q-file {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 48px;
+    border-radius: 8px;
+    background: var(--color-danger);
+    color: var(--color-bg);
+    font: 700 11px var(--font-heading);
+  }
+  .q-meta {
+    display: grid;
+    gap: 2px;
+  }
+  .q-meta b {
+    font-weight: 500;
+    font-size: 14px;
+  }
+  .q-meta small {
+    color: var(--pitch-wa-muted);
+    font-size: 12px;
+  }
+  .q-ticks {
+    align-self: flex-end;
+    color: var(--pitch-wa-tick);
+    font-size: 12px;
+  }
   .doc {
     position: relative;
     width: min(560px, 46vw);
@@ -1295,8 +1485,23 @@ const config = JSON.stringify({
     color: var(--d-ink);
     border-radius: 16px;
     padding: 28px;
-    box-shadow: 0 50px 120px -40px rgb(0 0 0 / 0.8);
-    transform: rotate(1.2deg);
+    box-shadow:
+      0 60px 140px -40px rgb(0 0 0 / 0.85),
+      0 0 0 1px rgb(255 255 255 / 0.04);
+    transform: rotateY(-14deg) rotateX(6deg) rotateZ(1deg);
+    transition: transform 1.4s var(--ease-enter);
+  }
+  .s-quote.is-active .doc {
+    animation: doc-in 1.4s var(--ease-enter) both;
+  }
+  .q-stage.is-sent .doc {
+    transform: rotateY(-6deg) rotateX(3deg) translateY(-14px) scale(0.97);
+  }
+  @keyframes doc-in {
+    from {
+      opacity: 0;
+      transform: rotateY(-40deg) rotateX(20deg) translate(80px, 60px) scale(0.85);
+    }
   }
   @media (max-width: 860px) {
     .doc {
@@ -1405,51 +1610,132 @@ const config = JSON.stringify({
     transform: rotate(-8deg);
   }
 
-  /* 6 · Studio */
+  /* 6 · Studio: tres piezas en abanico 3D, con las fotos del negocio */
   .pieces {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    gap: 22px;
-    margin-top: 36px;
+    position: relative;
+    width: min(720px, 50vw);
+    height: min(560px, calc(100dvh - 240px));
+    perspective: 1800px;
   }
   .piece {
-    position: relative;
+    position: absolute;
+    top: 50%;
+    left: 50%;
     display: grid;
-    grid-template-rows: 1fr auto;
-    width: 260px;
-    border-radius: 18px;
+    grid-template-rows: minmax(0, 1fr) auto;
+    width: min(230px, 16vw);
+    border-radius: 22px;
     overflow: hidden;
     background: var(--d-deep);
     color: var(--d-on-deep);
     border: 1px solid var(--color-border-strong);
+    box-shadow: 0 50px 90px -30px rgb(0 0 0 / 0.85);
+    --x: 0%;
+    --ry: 0deg;
+    --rz: 0deg;
+    --z: 0px;
+    transform: translate(calc(-50% + var(--x)), -50%) translateZ(var(--z)) rotateY(var(--ry))
+      rotateZ(var(--rz));
     opacity: 0;
-    transform: translateY(30px);
-    transition:
-      opacity var(--dur-reveal) var(--ease-enter),
-      transform var(--dur-reveal) var(--ease-enter);
+  }
+  .piece:nth-child(1) {
+    --x: -96%;
+    --ry: 26deg;
+    --rz: -4deg;
+    --z: -80px;
+  }
+  .piece:nth-child(2) {
+    --z: 60px;
+    z-index: 2;
+  }
+  .piece:nth-child(3) {
+    --x: 96%;
+    --ry: -26deg;
+    --rz: 4deg;
+    --z: -80px;
   }
   .s-studio.is-active .piece {
-    opacity: 1;
-    transform: none;
+    animation:
+      piece-in 1.3s var(--ease-enter) calc(200ms + var(--i) * 170ms) both,
+      piece-float 7s ease-in-out calc(1.6s + var(--i) * 600ms) infinite alternate;
   }
-  .s-studio.is-active .piece:nth-child(2) {
-    transition-delay: 150ms;
+  @keyframes piece-in {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -30%) translateZ(-400px) rotateY(0deg) rotateZ(0deg);
+    }
+    to {
+      opacity: 1;
+    }
   }
-  .s-studio.is-active .piece:nth-child(3) {
-    transition-delay: 300ms;
+  @keyframes piece-float {
+    from {
+      opacity: 1;
+    }
+    to {
+      opacity: 1;
+      transform: translate(calc(-50% + var(--x)), -53%) translateZ(var(--z)) rotateY(var(--ry))
+        rotateZ(var(--rz));
+    }
   }
   .f-post {
-    aspect-ratio: 1;
+    aspect-ratio: 4 / 5;
   }
   .f-historia,
   .f-reel {
     aspect-ratio: 9 / 16;
-    width: 220px;
   }
   .pc-art {
     overflow: hidden;
-    opacity: 0.9;
+    min-height: 0;
+  }
+  .pc-art img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .piece.has-photo {
+    grid-template-rows: 1fr;
+  }
+  .piece.has-photo .pc-art {
+    grid-area: 1 / 1;
+  }
+  .piece.has-photo .pc-text {
+    grid-area: 1 / 1;
+    align-self: end;
+    padding-top: 60px;
+    background: linear-gradient(transparent, var(--d-deep) 62%);
+  }
+  .pc-brand {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 62%;
+    font: 600 11px var(--font-heading);
+    color: var(--color-text);
+    text-shadow: 0 1px 8px rgb(0 0 0 / 0.6);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .piece:not(.has-photo) .pc-brand {
+    color: var(--d-ink);
+    text-shadow: none;
+  }
+  .pc-brand i {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: var(--d-accent);
+    color: var(--d-on-accent);
+    font-style: normal;
+    font-size: 10px;
   }
   .pc-text {
     display: grid;
@@ -1462,11 +1748,11 @@ const config = JSON.stringify({
     font: 600 12px var(--font-heading);
   }
   .pc-text b {
-    font: 600 20px/1.15 var(--font-heading);
+    font: 600 clamp(16px, 1.4vw, 20px) / 1.15 var(--font-heading);
   }
   .pc-text small {
     opacity: 0.8;
-    font-size: 13px;
+    font-size: 12px;
   }
   .pc-format {
     position: absolute;
@@ -1478,20 +1764,84 @@ const config = JSON.stringify({
     color: var(--color-text);
     font-size: 12px;
   }
+  @media (max-width: 860px) {
+    .pieces {
+      width: 100%;
+      height: min(380px, 52dvh);
+    }
+    .piece {
+      width: min(170px, 40vw);
+    }
+    .piece:nth-child(1) {
+      --x: -62%;
+    }
+    .piece:nth-child(3) {
+      --x: 62%;
+    }
+  }
 
-  /* 7 · Sistema */
+  /* 7 · Sistema: un pulso recorre el camino y enciende cada paso */
+  .flow-wrap {
+    position: relative;
+    margin-top: 56px;
+    --step: 700ms;
+  }
+  .flow-track {
+    position: absolute;
+    left: 2%;
+    right: 2%;
+    top: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--color-cyan-a25), var(--color-violet));
+    opacity: 0.6;
+  }
+  .flow-pulse {
+    position: absolute;
+    top: -5px;
+    left: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--color-cyan);
+    box-shadow:
+      0 0 0 6px var(--color-cyan-a12),
+      0 0 30px 6px var(--color-cyan-a42);
+    opacity: 0;
+  }
+  .s-sistema.is-active .flow-pulse {
+    animation: pulse-run calc(var(--step) * 5) cubic-bezier(0.5, 0, 0.3, 1) 400ms both;
+  }
+  @keyframes pulse-run {
+    0% {
+      left: 0;
+      opacity: 0;
+    }
+    8% {
+      opacity: 1;
+    }
+    92% {
+      opacity: 1;
+    }
+    100% {
+      left: calc(100% - 12px);
+      opacity: 0.9;
+    }
+  }
   .flow {
     list-style: none;
-    margin: 48px 0 0;
-    padding: 0;
+    margin: 0;
+    padding: 28px 0 0;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 14px;
-    counter-reset: n;
   }
   @media (max-width: 860px) {
+    .flow-track {
+      display: none;
+    }
     .flow {
       grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
     }
   }
   .node {
@@ -1499,36 +1849,60 @@ const config = JSON.stringify({
     display: grid;
     gap: 6px;
     padding: 22px;
-    border-radius: 16px;
-    background: var(--color-surface);
+    border-radius: 18px;
+    background: var(--pitch-glass);
     border: 1px solid var(--color-border);
-    opacity: 0.35;
+    opacity: 0.3;
+    transform: translateY(10px);
     transition:
       opacity var(--dur-base) var(--ease-enter),
+      transform var(--dur-base) var(--ease-enter),
       border-color var(--dur-base) var(--ease-enter),
       box-shadow var(--dur-base) var(--ease-enter);
   }
-  .node:not(:last-child)::after {
+  .node::before {
     content: '';
     position: absolute;
-    top: 50%;
-    right: -14px;
-    width: 14px;
-    height: 2px;
-    background: var(--color-cyan);
-    opacity: 0.5;
+    left: 22px;
+    top: -33px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--color-border-strong);
+    background: var(--color-bg);
+    transition:
+      background-color var(--dur-base),
+      border-color var(--dur-base);
   }
   .node.is-on {
     opacity: 1;
+    transform: none;
+    border-color: var(--color-cyan-a42);
+    box-shadow: 0 30px 60px -30px var(--color-cyan-a42);
+  }
+  .node.is-on::before {
+    background: var(--color-cyan);
     border-color: var(--color-cyan);
-    box-shadow: 0 0 40px -12px var(--color-cyan-a42);
+  }
+  .node:last-child.is-on {
+    background: var(--color-cyan-a12);
+    border-color: var(--color-cyan);
+  }
+  .node-n {
+    font: 500 11px var(--font-mono);
+    color: var(--color-muted);
   }
   .node b {
-    font: 500 20px var(--font-heading);
+    font: 500 clamp(17px, 1.5vw, 21px) var(--font-heading);
   }
-  .node span {
+  .node span:last-child {
     color: var(--color-text-dim);
     font-size: 14px;
+  }
+  @media (max-width: 860px) {
+    .node::before {
+      display: none;
+    }
   }
 
   /* 8 · Cierre */
@@ -1557,14 +1931,93 @@ const config = JSON.stringify({
     font-variant-numeric: tabular-nums;
   }
   .close-card {
-    width: min(420px, 100%);
+    width: 440px;
+    max-width: 100%;
+    min-width: 0;
     display: grid;
-    gap: 14px;
-    padding: 28px;
-    border-radius: 22px;
-    background: var(--color-surface-a90);
+    gap: 16px;
+    padding: 22px 22px 26px;
+    border-radius: 26px;
+    background: var(--pitch-glass);
     border: 1px solid var(--color-cyan-a25);
-    box-shadow: var(--glow-cyan);
+    box-shadow:
+      var(--glow-cyan),
+      0 60px 120px -50px rgb(0 0 0 / 0.9);
+    backdrop-filter: blur(18px);
+  }
+  .s-cierre.is-active .close-card {
+    animation: cc-in 1.2s var(--ease-enter) 0.25s both;
+  }
+  @keyframes cc-in {
+    from {
+      opacity: 0;
+      transform: perspective(1400px) rotateY(-18deg) translateX(60px);
+    }
+  }
+  .s-cierre.is-active .offers li {
+    animation: offer-in 0.8s var(--ease-enter) both;
+  }
+  .s-cierre.is-active .offers li:nth-child(2) {
+    animation-delay: 120ms;
+  }
+  .s-cierre.is-active .offers li:nth-child(3) {
+    animation-delay: 240ms;
+  }
+  @keyframes offer-in {
+    from {
+      opacity: 0;
+      transform: translateX(-20px);
+    }
+  }
+  .cc-thumb {
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--color-border-strong);
+    background: var(--pitch-device);
+  }
+  .cc-bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 12px;
+    font: 500 11px var(--font-mono);
+    color: var(--color-text-dim);
+  }
+  .cc-bar i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-border-strong);
+  }
+  .cc-bar i:last-of-type {
+    margin-right: 8px;
+  }
+  .cc-shot {
+    position: relative;
+    display: grid;
+    aspect-ratio: 16 / 8;
+    overflow: hidden;
+    background: var(--d-surface);
+  }
+  .cc-shot > img,
+  .cc-shot > :global(svg) {
+    grid-area: 1 / 1;
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cc-shot b {
+    grid-area: 1 / 1;
+    align-self: end;
+    padding: 30px 16px 12px;
+    font: 600 18px var(--font-heading);
+    color: var(--color-text);
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.7));
+  }
+  .cc-shot:not(.has-photo) b {
+    color: var(--d-ink);
+    background: none;
   }
   .cc-label {
     margin: 0;
@@ -1603,6 +2056,32 @@ const config = JSON.stringify({
     background: var(--color-whatsapp);
     border-color: var(--color-whatsapp);
     color: var(--color-on-whatsapp);
+  }
+
+  /* Celular: cada escena cabe o se desplaza; se quita lo accesorio */
+  @media (max-width: 860px) {
+    .scene {
+      overflow-y: auto;
+      align-content: safe center;
+      overscroll-behavior: contain;
+    }
+    .q-steps,
+    .cc-thumb {
+      display: none;
+    }
+    .q-sent {
+      left: 0;
+      right: 0;
+    }
+    .node {
+      grid-template-columns: auto 1fr;
+      align-items: baseline;
+      column-gap: 12px;
+      padding: 14px 18px;
+    }
+    .node span:last-child {
+      grid-column: 2;
+    }
   }
 
   /* Notas y HUD */
