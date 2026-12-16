@@ -1,6 +1,6 @@
 # AI Handoff — Xapiensys
 
-Última actualización: 2026-12-14
+Última actualización: 2026-12-16
 
 ## Visión vigente
 
@@ -14,6 +14,8 @@ Aplicar `docs/COMMERCIAL_UPDATE_2.0.md` como la instrucción más reciente sobre
 - La consola de ChatGPT/Codex no pudo consultar Git desde este entorno; Claude Code sí verificó el estado durante la auditoría.
 
 ## Tarea activa
+
+**Estado (2026-12-16): PITCH rediseñado por Claude Code** (rama `claude/sleepy-mccarthy-ortbzm`): fotos reales del negocio (`pitch_photos`, migración `0008_fotos`), fondo cinematográfico WebGL2, web en laptop + celular y X-Sales por casos. `ThemeProps` suma `photos?: string[]` (opcional). Detalle en `HANDOFF.md`.
 
 **Estado (2026-12-14): F11 «Xapiensys Command» con el núcleo implementado por Claude Code** (rama `claude/eager-brahmagupta-1b8fai`). Decisiones de Jefferson en `docs/PITCH_PLAN.md` §0.1: sin Google Cloud (datos de Maps por importación: `npm run maps` local o CSV), solo él usa `/equipo`, laptop + celular, Villa El Salvador y San Juan de Miraflores, enlace de demo de 5 días, arte por código en vez de fotos. Hecho: radar `/equipo/admin`, ficha `/equipo/objetivo/[id]`, FORJA, demo privada `/p/[token]`, PITCH `/equipo/pitch` con reproductor de 8 escenas y ensayo con fixtures (detalle en §9 del plan). Actualización: el trabajo de Codex no llegó a GitHub, así que Claude hizo las cinco personalidades en `src/components/demo-themes/variants.css` (obra, taller, clínica, mercado, estudio; solo «otro» usa la base), el guion de campo con objeciones en `src/lib/pitch/notes.ts` y el modo sin conexión de `/equipo` (`public/equipo-sw.js`). Todo está en `main`. **Para Codex (sin tocar FORJA, rutas ni el reproductor):** 1) si tiene temas propios sin subir, push a una rama `codex/…` para compararlos; 2) pulir textos de los kits en `src/lib/equipo/templates.ts` (sin inventar datos ni precios fuera de `src/lib/promo.ts`/catálogo); 3) revisar pesos de `scoreProspect` en `src/lib/equipo/prospects.ts` con visitas reales; 4) Fase 0 (§3 del plan). Cambiar `src/lib/pitch/contract.ts` requiere acordarlo antes.
 
@@ -38,6 +40,8 @@ Aplicar `docs/COMMERCIAL_UPDATE_2.0.md` como la instrucción más reciente sobre
 **Objetivo:** coordinar estrategia, implementación y revisión para actualizar Xapiensys según Commercial Update 2.0, minimizando exploración repetida y evitando que ChatGPT y Claude Code trabajen sobre los mismos archivos simultáneamente.
 
 **Resultado:** Claude Code revisó Git y auditó menú, portada, catálogo, simulador, demos, apps y precios. ChatGPT/Codex revisó y resumió los hallazgos abajo. No se modificó código del sitio. Próxima fase por definir: priorizar mejoras de conversión, luego definir alcance y costos de los planes antes de publicar precios.
+
+- 2026-12-14 — CONTENIDO simplificado a un registro de guiones (proyecto = video con fecha; guiones con fecha). Se borraron `Board.tsx`, `board.css` y `scriptScore.ts`; el esquema `src/lib/content/videos.ts` y la API no cambian. `/equipo/contenido/avanzado` queda sin enlace.
 
 ## Decisiones confirmadas
 

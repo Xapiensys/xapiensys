@@ -32,6 +32,8 @@ import {
   type RubroId,
 } from '@/lib/pitch/contract';
 import { ofertaNames } from '@/lib/equipo/labels';
+import PhotoManager from '@/components/equipo/PhotoManager.astro';
+import { listPhotos, MAX_PHOTOS, type PhotoRef } from '@/lib/server/photos';
 
 export const prerender = false;
 
@@ -50,6 +52,13 @@ try {
 }
 if (found === undefined) return Astro.redirect('/equipo/admin?error=datos');
 const p = found?.prospect;
+let photos: PhotoRef[] = [];
+if (p)
+  try {
+    photos = await listPhotos(p.id);
+  } catch (error) {
+    log('equipo.objetivo.fotos', error);
+  }
 const params = Astro.url.searchParams;
 const demo = found?.demos[0];
 const demoData = demo ? demoSiteSchema.safeParse(demo.data) : null;
@@ -223,6 +232,8 @@ const notice = params.get('lead')
             </button>
           </form>
         </section>
+
+        <PhotoManager prospectId={p.id} photos={photos} max={MAX_PHOTOS} />
 
         <section class="eq-section" id="demo">
           <h2 class="eq-h2">Demo del negocio</h2>

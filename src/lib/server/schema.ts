@@ -363,6 +363,29 @@ export const demoSites = pgTable(
   (t) => [index('demo_sites_prospect_idx').on(t.prospectId)],
 );
 
+/**
+ * Fotos del negocio que el vendedor toma en la visita (o el dueño le pasa). Se redimensionan en el
+ * navegador (máx. 1600 px, JPEG/WebP) y se guardan en base64: sin servicio de archivos aparte.
+ * `key` es aleatoria: es lo único que va en la URL pública de la foto.
+ */
+export const pitchPhotos = pgTable(
+  'pitch_photos',
+  {
+    id: serial('id').primaryKey(),
+    prospectId: integer('prospect_id')
+      .notNull()
+      .references(() => prospects.id, { onDelete: 'cascade' }),
+    key: varchar('key', { length: 32 }).notNull().unique(),
+    mime: varchar('mime', { length: 20 }).notNull(),
+    width: integer('width').notNull(),
+    height: integer('height').notNull(),
+    data: text('data').notNull(),
+    position: integer('position').notNull().default(0),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('pitch_photos_prospect_idx').on(t.prospectId, t.position)],
+);
+
 /** Cada vez que se presentó un pitch: escenas vistas, tiempos y resultado. */
 export const pitchSessions = pgTable(
   'pitch_sessions',
