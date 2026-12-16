@@ -1,11 +1,13 @@
 ---
 /**
  * CONTENIDO · registro de guiones: cada video es un proyecto con fecha y sus guiones (cada uno con
- * su fecha). Guardado automático. El estudio V4 sigue en /equipo/contenido/avanzado, sin enlace.
+ * su fecha). Desde cada guion, «Producir» abre el Estudio de producción con ese guion. Guardado
+ * automático. El estudio V4 sigue en /equipo/contenido/avanzado, sin enlace.
  */
 import EquipoLayout from '@/layouts/EquipoLayout.astro';
 import EqNav from '@/components/equipo/EqNav.astro';
 import '@/components/equipo/eq.css';
+import Piloto from '@/components/equipo/piloto/Piloto.astro';
 import Guiones from '@/components/equipo/videos/Guiones';
 import { isAdmin } from '@/lib/server/adminAuth';
 
@@ -20,5 +22,6 @@ Astro.response.headers.set('x-robots-tag', 'noindex');
   <main class="eq-page">
     <h1 class="eq-h1">Guiones</h1>
     <Guiones client:load />
+    <Piloto />
   </main>
 </EquipoLayout>

@@ -1,15 +1,16 @@
 # Xapiensys Content Engine V4 · xapiensys
 
-Agente activo: Codex · publicación web autorizada
-Fase actual: entrega a main y verificación del despliegue
-Tarea asignada: publicar el estudio privado en la web. Mantener el video pendiente de revisión.
-Rama de trabajo: codex/content-v4. Base de publicación: restore/pre-publicacion-v4 (3f4ab62).
-Último commit relevante: ce2e5b3 (estudio integrado con PR 14), 2413926 (motor en main de videos-agencia).
-Estado: MVP probado con el modo sin conexión de Command. Subida del código autorizada. Verificar main remoto y despliegue. El video sigue en revisión.
-Archivos modificados: docs, HANDOFF, ignores, drizzle 0007, schema, server y lib content-engine, página y API de contenido, enlace del hub, componentes privados, tipos de Base.astro y tests. Consultar git diff --stat restore/antes-content-v4.
-Decisiones técnicas: contrato único en xapiensys, intercambio explícito con videos-agencia.
-Errores pendientes: resuelto el 403 de GitHub al habilitar el conector de Xapiensys. Sin voz ni máster.
-Próximo paso: Jefferson revisa el enfoque B de ferretería y el guion. Revisar la voz y el costo antes de cualquier generación.
+Agente activo: Codex · piloto vertical original
+Fase actual: demo de un minuto sin consultas a proveedores
+Tarea asignada: identidad visual, animación de producto, voz, mezcla y reproducción en estudio privado
+Rama de trabajo: codex/piloto-vertical. Restauración: 1a85702.
+Piloto 01 terminado · /equipo/contenido#piloto. Guion de 17 entradas, animación Three.js bajo demanda, narración Piper es_MX-ald-medium y mezcla original en /api/equipo/piloto con sesión de administrador. El MP4 1080 × 1920 de 60 s queda fuera del despliegue. Sin WebGL se muestran fichas de texto. Piloto dirigido manualmente, independiente del generador con proveedores.
+Validación del piloto · 38 pruebas, check, build, Chromium a 390 y 1280 px, inicio de sesión local, salto, pausa, cierre, reapertura y bloqueo 401 anónimo. Verificación completa de 1440 fotogramas y audio a −16 LUFS.
+
+## Estudio previo
+Estado: continuación del estudio solicitado dentro de Contenido. Despliegue web, sin contratación ni publicación en redes. Primer corte desde Dirección, límite, reanudación y mediciones manuales en Entregas.
+Validación: 37 pruebas, check, build y lint dirigido. Chromium con base PGlite aislada, proveedores simulados y archivos locales. Límite insuficiente sin consultas, interrupción al generar voz, reanudación de tres recursos sin repetir el resto, video recuperado al recargar, apertura y métricas. Prueba de montaje sin IA. No usar dos ensayos que editen a la vez la misma base de ejemplo, ya que se rechaza la edición obsoleta con 409.
+Limitaciones: producción real con dos proveedores requiere claves válidas y saldo. No se han usado cuentas reales. El formato de la copia depende del navegador. Los medios solo viven en IndexedDB. La generación automática usa imágenes estáticas y voz. No hay garantías de audiencia. Detalles en docs/ESTUDIO_WEB.md.
 
 Leer este archivo y el del otro repositorio antes de cada fase. Registrar agente y tarea primero.
 Un solo escritor por copia. Para trabajo simultáneo usar ramas y copias separadas, delimitar
@@ -31,3 +32,11 @@ Pedido de Jefferson: registro de guiones por proyecto audiovisual, con versiones
 - Puntaje: `src/lib/content/scriptScore.ts`, rúbrica fija y visible (gancho 20, duración 15, estructura 15, llamado a la acción 15, claridad 15, trato directo 10, concreto 10) con un consejo por criterio. Corre en el navegador, sin IA ni costo; mide oficio, no predice vistas.
 - Vistas en `Board.tsx`: Tablero, Guiones (registro por mes con puntaje por versión, filtro y búsqueda) y Calendario (mes con proyectos por fecha y versiones escritas; agenda en móvil; tocar un día crea un proyecto en esa fecha).
 - Tests: `tests/content-videos.mjs`. Límite del PUT subió a 4 MB por las versiones.
+
+## Turno de Claude Code (2026-12-16) · Contenido = registro de guiones + estudio
+
+Pedido de Jefferson: Contenido debía ser solo un registro rápido de guiones por proyecto y fecha, conservando el Estudio de producción. Hecho (PR #18):
+- `/equipo/contenido` muestra `Guiones.tsx`: lista de videos por fecha (mes, búsqueda) y, al abrir uno, sus guiones con fecha, nota, Copiar, Duplicar, Borrar y **Producir ▶**.
+- «Producir ▶» abre `WebStudio` a pantalla completa con ese guion; «← Guiones» o «Ficha del video» vuelven. Mismos datos (`/api/equipo/videos`) y mismas filas de producción.
+- Se borraron `Board.tsx`, `board.css` y `scriptScore.ts` (tablero, puntaje y calendario). `Production.tsx` (motor local) ya no se monta en ninguna pantalla; no se borró.
+- Si Codex retoma contenido: entrar al estudio desde «Producir ▶»; no volver a poner tablero, puntaje ni calendario sin pedido de Jefferson.

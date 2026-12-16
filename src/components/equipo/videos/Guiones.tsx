@@ -14,6 +14,7 @@ import {
   type Draft,
   type Video,
 } from '@/lib/content/videos';
+import WebStudio from './WebStudio';
 import './guiones.css';
 
 const api = '/api/equipo/videos';
@@ -52,6 +53,9 @@ export default function Guiones() {
   const [save, setSave] = useState<Save>('ok');
   const [message, setMessage] = useState('');
   const [openId, setOpenId] = useState<string | null>(null);
+  /** Guion abierto en el Estudio de producción (null: vista de guiones). */
+  const [producing, setProducing] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState('');
   const [title, setTitle] = useState('');
   const [focusDraft, setFocusDraft] = useState<string | null>(null);
@@ -194,6 +198,43 @@ export default function Guiones() {
       </p>
     );
 
+  if (open && producing !== null)
+    return (
+      <div class="gx-studio">
+        <div class="gx-studio-bar">
+          <button
+            type="button"
+            class="gx-back is-visible"
+            disabled={busy}
+            onClick={() => setProducing(null)}
+          >
+            ← Guiones
+          </button>
+          <p class={`gx-save is-${save}`} role="status" aria-live="polite">
+            {save === 'ok' && 'Guardado'}
+            {save === 'saving' && 'Guardando…'}
+            {save === 'error' && 'Sin guardar · reintento en el próximo cambio'}
+            {save === 'offline' && 'Sin base de datos: no se guarda'}
+          </p>
+        </div>
+        <WebStudio
+          key={open.id}
+          video={open}
+          videos={board.videos}
+          initialDraft={producing}
+          saved={save === 'ok'}
+          busy={busy}
+          setBusy={setBusy}
+          change={(patch, now) => update(open.id, patch, now)}
+          pick={(v, d) => {
+            setOpenId(v.id);
+            setProducing(d?.id ?? '');
+          }}
+          edit={() => setProducing(null)}
+        />
+      </div>
+    );
+
   return (
     <div class={`gx${open ? ' has-open' : ''}`}>
       <aside class="gx-side" aria-label="Proyectos">
@@ -279,6 +320,7 @@ export default function Guiones() {
             onFocused={() => setFocusDraft(null)}
             onChange={(patch, now) => update(open.id, patch, now)}
             onBack={() => setOpenId(null)}
+            onProduce={(draftId) => setProducing(draftId)}
             onDelete={() => removeProject(open)}
           />
         ) : (
@@ -295,10 +337,19 @@ interface ProjectProps {
   onFocused: () => void;
   onChange: (patch: Partial<Video>, now?: boolean) => void;
   onBack: () => void;
+  onProduce: (draftId: string) => void;
   onDelete: () => void;
 }
 
-function Project({ video: v, focusDraft, onFocused, onChange, onBack, onDelete }: ProjectProps) {
+function Project({
+  video: v,
+  focusDraft,
+  onFocused,
+  onChange,
+  onBack,
+  onProduce,
+  onDelete,
+}: ProjectProps) {
   const drafts = draftsDesc(v);
   const full = v.drafts.length >= MAX_DRAFTS;
   const setDraft = (id: string, patch: Partial<Draft>, now = false) =>
@@ -360,6 +411,7 @@ function Project({ video: v, focusDraft, onFocused, onChange, onBack, onDelete }
             canDuplicate={!full}
             onChange={(patch, now) => setDraft(d.id, patch, now)}
             onDuplicate={() => addDraft(d.text)}
+            onProduce={() => onProduce(d.id)}
             onDelete={() => {
               if (d.text.trim() && !confirm('¿Borrar este guion?')) return;
               onChange({ drafts: v.drafts.filter((x) => x.id !== d.id) }, true);
@@ -382,6 +434,7 @@ interface DraftProps {
   canDuplicate: boolean;
   onChange: (patch: Partial<Draft>, now?: boolean) => void;
   onDuplicate: () => void;
+  onProduce: () => void;
   onDelete: () => void;
 }
 
@@ -392,6 +445,7 @@ function DraftCard({
   canDuplicate,
   onChange,
   onDuplicate,
+  onProduce,
   onDelete,
 }: DraftProps) {
   const area = useRef<HTMLTextAreaElement>(null);
@@ -462,6 +516,9 @@ function DraftCard({
         </button>
         <button type="button" class="is-danger" onClick={onDelete}>
           Borrar
+        </button>
+        <button type="button" class="is-produce" onClick={onProduce} disabled={!d.text.trim()}>
+          Producir ▶
         </button>
       </div>
     </li>

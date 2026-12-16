@@ -1,0 +1,19 @@
+[
+  [0, "¿Cobrarías este pedido?"],
+  [2.2, "Si mandas ese total, cobras de más."],
+  [5.3, "Tienes una ferretería. En la mesa hay tres productos."],
+  [9.4, "Dos galones de pintura, a sesenta y cuatro soles cada uno."],
+  [13.8, "Dos rodillos, a dieciocho soles."],
+  [16.7, "Y una brocha de doce."],
+  [19, "Todo suma ciento setenta y seis soles."],
+  [22.6, "Justo antes de cobrar, te llega este mensaje."],
+  [26, "De los rodillos, déjame uno."],
+  [29.1, "Cambias el dos por un uno. ¿Listo?"],
+  [32.4, "Mira el precio. Sigue igual."],
+  [35.1, "La cantidad bajó, pero el subtotal quedó congelado."],
+  [39.1, "Hay que multiplicar de nuevo. Un rodillo por dieciocho soles."],
+  [44, "Ahora sí. Ciento veintiocho, más dieciocho, más doce."],
+  [48.6, "Ciento cincuenta y ocho soles."],
+  [51.2, "Antes de cobrar, revisa qué cambió en el total."],
+  [55.1, "Y si también quitas la brocha, ¿cuánto cobrarías?"]
+]
