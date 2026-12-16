@@ -1,12 +1,38 @@
 import type { Shot, Studio } from '@/lib/content/webStudio';
 
-export async function media(id: string, value?: Blob | null): Promise<Blob | undefined> {
+async function openMedia() {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
     const req = indexedDB.open('xp-studio-media', 1);
     req.onupgradeneeded = () => req.result.createObjectStore('media');
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
+  return db;
+}
+export async function inventory(prefix: string) {
+  const db = await openMedia();
+  try {
+    return await new Promise<Record<string, string>>((resolve, reject) => {
+      const tx = db.transaction('media', 'readonly');
+      const request = tx
+        .objectStore('media')
+        .openCursor(IDBKeyRange.bound(prefix, prefix + '\uffff'));
+      const entries: Record<string, string> = {};
+      request.onsuccess = () => {
+        const cursor = request.result;
+        if (!cursor) return;
+        entries[String(cursor.key)] = (cursor.value as Blob).type;
+        cursor.continue();
+      };
+      tx.oncomplete = () => resolve(entries);
+      tx.onabort = () => reject(tx.error);
+    });
+  } finally {
+    db.close();
+  }
+}
+export async function media(id: string, value?: Blob | null): Promise<Blob | undefined> {
+  const db = await openMedia();
   try {
     return await new Promise((resolve, reject) => {
       const tx = db.transaction('media', value === undefined ? 'readonly' : 'readwrite');
@@ -43,8 +69,8 @@ function draw(
     const scale = Math.max(w / fw, h / fh);
     ctx.drawImage(footage, (w - fw * scale) / 2, (h - fh * scale) / 2, fw * scale, fh * scale);
     const shade = ctx.createLinearGradient(0, 0, 0, h);
-    shade.addColorStop(0, '#030c19aa');
-    shade.addColorStop(0.35, '#030c1900');
+    shade.addColorStop(0, '#030c1920');
+    shade.addColorStop(0.58, '#030c1900');
     shade.addColorStop(1, '#030c19ed');
     ctx.fillStyle = shade;
     ctx.fillRect(0, 0, w, h);
@@ -72,7 +98,7 @@ function draw(
   ctx.textAlign = 'left';
   ctx.fillStyle = accent;
   ctx.font = 'bold ' + unit * 0.031 + 'px Arial';
-  ctx.fillText('X A P I E N S Y S', w * 0.073, h * 0.095);
+  if (!footage) ctx.fillText('X A P I E N S Y S', w * 0.073, h * 0.095);
   function phrase(text: string, size: number, max: number, x: number, y: number, center = false) {
     ctx.font = 'bold ' + size + 'px Arial';
     ctx.textAlign = center ? 'center' : 'left';
@@ -90,21 +116,35 @@ function draw(
   ctx.shadowBlur = 9;
   ctx.fillStyle = '#fff';
   const enter = Math.min(1, t * shot.seconds * 4);
-  ctx.globalAlpha = enter;
-  phrase(
-    shot.heading,
-    unit * (shot.heading.length > 42 ? 0.047 : 0.071),
-    wide ? w * 0.49 : w * 0.84,
-    wide ? w * 0.072 : w / 2,
-    h * (footage ? 0.25 : wide ? 0.43 : 0.65) + (1 - enter) ** 3 * 55,
-    !wide,
-  );
+  ctx.globalAlpha = footage
+    ? enter * Math.max(0, Math.min(1, (1.65 - t * shot.seconds) * 3))
+    : enter;
+  if (!footage || i === 0)
+    phrase(
+      shot.heading,
+      unit * (shot.heading.length > 42 ? 0.047 : 0.071),
+      wide ? w * 0.49 : w * 0.84,
+      wide ? w * 0.072 : w / 2,
+      h * (footage ? 0.25 : wide ? 0.43 : 0.65) + (1 - enter) ** 3 * 55,
+      !wide,
+    );
   ctx.restore();
   const words = shot.line.split(/\s+/);
   const group = Math.min(
     Math.floor(t * Math.ceil(words.length / 6)),
     Math.ceil(words.length / 6) - 1,
   );
+  if (footage) {
+    const lines = words.slice(group * 6, group * 6 + 6).join(' ');
+    ctx.save();
+    ctx.shadowColor = '#000';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 3;
+    ctx.fillStyle = '#ffffff';
+    phrase(lines, unit * (wide ? 0.049 : 0.056), w * 0.8, w / 2, h * 0.8, true);
+    ctx.restore();
+    return;
+  }
   ctx.fillStyle = '#061121cd';
   ctx.fillRect(w * 0.06, h * 0.76, w * 0.88, h * 0.14);
   ctx.fillStyle = 'white';
@@ -135,6 +175,7 @@ export async function renderFilm(
   base: string,
   signal: AbortSignal,
   progress: (n: number) => void,
+  sceneOffset = 0,
 ) {
   if (!window.MediaRecorder || !canvas.captureStream)
     throw Error('Este navegador no admite montaje. Usa Chrome o Edge actualizado.');
@@ -159,7 +200,7 @@ export async function renderFilm(
   const pieces: Blob[] = [];
   let issue = false;
   try {
-    const recorder = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 5500000 });
+    const recorder = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 10000000 });
     recorder.ondataavailable = (e) => {
       if (e.data.size) pieces.push(e.data);
     };
@@ -204,12 +245,19 @@ export async function renderFilm(
           }
           const narration = voice ? await audio.decodeAudioData(await voice.arrayBuffer()) : null;
           const seconds = Math.max(shot.seconds, narration?.duration || 0);
+          const activeShot = { ...shot, seconds };
           if (clip instanceof HTMLVideoElement) {
-            clip.playbackRate = Math.min(2, Math.max(0.5, clip.duration / seconds));
+            if (!Number.isFinite(clip.duration) || clip.duration < seconds * 0.5)
+              throw Error(
+                'El clip de la escena ' +
+                  (i + 1) +
+                  ' es demasiado corto. Utiliza una toma más larga para evitar un final congelado.',
+              );
+            clip.playbackRate = Math.min(1.12, clip.duration / seconds);
             await clip.play();
           }
           signal.throwIfAborted();
-          draw(ctx, shot, i, 0, clip);
+          draw(ctx, activeShot, i + sceneOffset, 0, clip);
           if (!i) {
             recorder.start(1000);
             bed?.start();
@@ -229,7 +277,7 @@ export async function renderFilm(
               }
               try {
                 const t = Math.min(1, (now - start) / (seconds * 1000));
-                draw(ctx, shot, i, t, clip);
+                draw(ctx, activeShot, i + sceneOffset, t, clip);
                 if (t < 1) requestAnimationFrame(frame);
                 else resolve();
               } catch (e) {

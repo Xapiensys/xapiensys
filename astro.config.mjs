@@ -61,6 +61,7 @@ export default defineConfig({
         optional: true,
       }),
       STUDIO_ANTHROPIC_KEY: envField.string({context:'server',access:'secret',optional:true}),
+      STUDIO_FAL_KEY: envField.string({context:'server',access:'secret',optional:true}),
       STUDIO_OPENAI_KEY: envField.string({context:'server',access:'secret',optional:true}),
       DATABASE_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
       RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
@@ -145,7 +146,7 @@ export default defineConfig({
         "media-src 'self' blob: https://*.itunes.apple.com https://*.mzstatic.com",
         "font-src 'self'",
         // /productos: versión publicada de Dharma (Vercel Blob) y Koti (GitHub Pages).
-        "connect-src 'self' https://du19nanpe88z3vjj.public.blob.vercel-storage.com https://xapiensys.github.io https://challenges.cloudflare.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
+        "connect-src 'self' https://fal.media https://*.fal.media https://du19nanpe88z3vjj.public.blob.vercel-storage.com https://xapiensys.github.io https://challenges.cloudflare.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
         'frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://www.youtube.com',
         "base-uri 'self'",
         "form-action 'self'",

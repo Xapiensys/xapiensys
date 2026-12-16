@@ -1,9 +1,14 @@
 # Xapiensys Content Engine V4 · xapiensys
 
-Agente activo: Codex · piloto vertical original
-Fase actual: demo de un minuto sin consultas a proveedores
-Tarea asignada: identidad visual, animación de producto, voz, mezcla y reproducción en estudio privado
-Rama de trabajo: codex/piloto-vertical. Restauración: 1a85702.
+Agente activo: Codex · producción por escena
+Fase actual: coordinación y seguimiento
+Tarea asignada: control creativo, movimiento y voces
+Rama de trabajo: codex/content-direccion. Restauración: d890da3.
+Estado: dirección por bloques y revisión escrita de Claude tras los planos de OpenAI. Voces interpretadas, integración de Kling 2.6 Pro mediante fal, muestras locales, aprobación y progreso por escena. Ver docs/ESTUDIO_WEB.md.
+Validación: 41 pruebas, check, build, lint dirigido. Chromium con PGlite y API simuladas, interrupción de fal, recuperación sin duplicar encargo, aprobación, bloque y montaje. Prueba de regresión de corte con imágenes, métricas y recuperación. Sin gasto ni pruebas contra cuentas reales.
+Límites: las tareas se coordinan desde la pestaña. El registro y los ID pendientes se guardan en servidor. Los medios y cortes viven en IndexedDB. Validar coste, interpretación, continuidad y acceso de cada proveedor con una muestra autorizada antes de producir en volumen.
+
+## Piloto previo
 Piloto 01 terminado · /equipo/contenido#piloto. Guion de 17 entradas, animación Three.js bajo demanda, narración Piper es_MX-ald-medium y mezcla original en /api/equipo/piloto con sesión de administrador. El MP4 1080 × 1920 de 60 s queda fuera del despliegue. Sin WebGL se muestran fichas de texto. Piloto dirigido manualmente, independiente del generador con proveedores.
 Validación del piloto · 38 pruebas, check, build, Chromium a 390 y 1280 px, inicio de sesión local, salto, pausa, cierre, reapertura y bloqueo 401 anónimo. Verificación completa de 1440 fotogramas y audio a −16 LUFS.
 

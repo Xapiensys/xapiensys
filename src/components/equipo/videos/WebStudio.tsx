@@ -7,13 +7,17 @@ import {
   type Shot,
   sequence,
   cutPlan,
+  performers,
+  productionRows,
+  reviewCount,
   record,
   blocksOf,
   timecode,
   fingerprint,
   initialStudio,
 } from '@/lib/content/webStudio';
-import { media, renderFilm, recordingType } from './webRender';
+import { inventory, media, renderFilm, recordingType } from './webRender';
+import { clipRequest, waitForClip } from './clip';
 import './studio.css';
 const stages = ['Guion', 'Dirección', 'Secuencia', 'Montaje', 'Entregas'];
 type Props = {
@@ -130,15 +134,32 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
   const [sync, status] = useState('Abriendo…'),
     [error, warn] = useState(''),
     [activity, say] = useState('');
-  const [keys, key] = useState({ claude: '', openai: '' }),
-    [server, configured] = useState({ claude: false, openai: false });
+  const [keys, key] = useState({ claude: '', openai: '', fal: '' }),
+    [server, configured] = useState({ claude: false, openai: false, fal: false });
   const [cap, limit] = useState(16);
   const budget = useRef<{ used: number; max: number } | null>(null);
   const [meter, meterSet] = useState('');
   const [paid, consent] = useState(false);
   const [index, choose] = useState(0);
-  const [film, play] = useState('');
   const [files, list] = useState<Record<string, string>>({});
+  const [sample, preview] = useState('');
+  useEffect(() => {
+    preview('');
+  }, [
+    index,
+    files.refresh,
+    s.fingerprint,
+    s.shots[index]?.seconds,
+    s.shots[index]?.heading,
+    s.shots[index]?.review?.motion,
+  ]);
+  useEffect(
+    () => () => {
+      if (sample) URL.revokeObjectURL(sample);
+    },
+    [sample],
+  );
+  const [film, play] = useState('');
   const [art, show] = useState(''),
     [voice, listen] = useState('');
   const screen = useRef<HTMLCanvasElement>(null);
@@ -147,6 +168,7 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
   const shot = s.shots[index];
   const base = storage + s.fingerprint + ':';
   const available = {
+    fal: server.fal || keys.fal.length > 12,
     claude: server.claude || keys.claude.length > 12,
     openai: server.openai || keys.openai.length > 12,
   };
@@ -183,6 +205,12 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
   useEffect(() => {
     let valid = true;
     if (!s.fingerprint) return;
+    play('');
+    void inventory(base)
+      .then((entries) => {
+        if (valid) list((f) => ({ ...entries, ...f }));
+      })
+      .catch(() => warn('No se pudo consultar el inventario local.'));
     void media(base + 'film')
       .then((b) => {
         if (valid) play(b ? URL.createObjectURL(b) : '');
@@ -227,6 +255,7 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
     if (!loaded.current) return Promise.resolve();
     const next = {
       ...ref.current,
+      ...(delta.shots ? { remount: true, approved: false } : {}),
       ...delta,
       ...(event ? { log: record(ref.current, event) } : {}),
     };
@@ -273,7 +302,22 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
     return patch(
       {
         approved: false,
-        shots: ref.current.shots.map((x, i) => (i === index ? { ...x, ...delta } : x)),
+        ...(delta.mediaApproved !== undefined ? { remount: ref.current.remount } : {}),
+        shots: ref.current.shots.map((x, i) =>
+          i === index
+            ? {
+                ...x,
+                ...(delta.seconds !== undefined ||
+                delta.visual !== undefined ||
+                delta.cut !== undefined ||
+                delta.sound !== undefined ||
+                delta.purpose !== undefined
+                  ? { review: undefined, mediaApproved: false }
+                  : {}),
+                ...delta,
+              }
+            : x,
+        ),
       },
       event,
     );
@@ -287,6 +331,13 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
     try {
       await work(control.signal);
     } catch (e) {
+      if (!failed.current)
+        await patch(
+          {},
+          control.signal.aborted
+            ? 'Proceso detenido por el editor'
+            : 'Proceso interrumpido · revisa la última etapa guardada',
+        );
       warn(
         control.signal.aborted
           ? 'Proceso detenido. Los avances guardados se conservan.'
@@ -310,7 +361,7 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
       budget.current.used++;
       meterSet(budget.current.used + ' / ' + budget.current.max + ' solicitudes');
     }
-    const claude = task.kind === 'concept';
+    const claude = task.kind === 'concept' || task.kind === 'review';
     return fetch(api, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -322,8 +373,10 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
       signal,
     });
   }
-  function generate(dual: boolean, cut = false) {
+  function generate(dual: boolean, cut = false, cinema = false) {
     void run(async (signal) => {
+      if (s.shots.some((x) => x.pendingClip))
+        throw Error('Recupera o desvincula los clips pendientes antes de cambiar la secuencia.');
       const hash = await fingerprint(s, d.text);
       const resume = dual && s.fingerprint === hash && !!s.brief;
       if (
@@ -340,8 +393,21 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
         references: s.references,
         format: s.format,
       };
-      const parts = resume ? s.shots : sequence(d.text);
+      const parts = resume ? s.shots : sequence(d.text, cinema);
       const prefix = storage + hash + ':';
+      if (cinema) {
+        const max = reviewCount(parts, resume);
+        if (
+          max &&
+          !confirm(
+            'Hasta ' +
+              max +
+              ' consultas de texto de pago. Claude dirige, OpenAI planifica y Claude revisa cada bloque. No se crearán voces ni clips todavía. ¿Continuar?',
+          )
+        )
+          return;
+        budget.current = { used: 0, max };
+      }
       let plan: ReturnType<typeof cutPlan> | undefined;
       if (cut) {
         if (!recordingType())
@@ -411,44 +477,90 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
       }
       for (let start = 0; start < parts.length; start += blocksOf) {
         const block = parts.slice(start, start + blocksOf);
-        if (block.every((x) => x.source === 'OpenAI')) continue;
-        signal.throwIfAborted();
-        if (failed.current) throw Error('No se pudo guardar. Se detuvieron las consultas.');
-        say(
-          'OpenAI · bloque ' + (1 + start / blocksOf) + ' de ' + Math.ceil(parts.length / blocksOf),
-        );
-        const design = await result(
-          await call(
+        if (!block.every((x) => x.source === 'OpenAI')) {
+          signal.throwIfAborted();
+          if (failed.current) throw Error('No se pudo guardar. Se detuvieron las consultas.');
+          say(
+            'OpenAI · bloque ' +
+              (1 + start / blocksOf) +
+              ' de ' +
+              Math.ceil(parts.length / blocksOf),
+          );
+          const design = await result(
+            await call(
+              {
+                kind: 'shots',
+                settings,
+                brief,
+                lines: block.map((x) => x.line),
+                start,
+                total: parts.length,
+                past: ref.current.shots
+                  .slice(Math.max(0, start - 2), start)
+                  .map(({ heading, visual, sound, cut, purpose }) => ({
+                    heading,
+                    visual,
+                    sound,
+                    cut,
+                    purpose,
+                  })),
+              },
+              signal,
+            ),
+          );
+          await patch(
             {
-              kind: 'shots',
-              settings,
-              brief,
-              lines: block.map((x) => x.line),
-              start,
-              total: parts.length,
-              past: ref.current.shots
-                .slice(Math.max(0, start - 2), start)
-                .map(({ heading, visual, sound, cut, purpose }) => ({
+              shots: ref.current.shots.map((x, i) =>
+                i >= start && i < start + block.length
+                  ? { ...x, ...design[i - start], source: 'OpenAI', done: false }
+                  : x,
+              ),
+            },
+            'OpenAI · planos ' + (start + 1) + ' a ' + (start + block.length),
+          );
+        }
+        const current = ref.current.shots;
+        const group = current.slice(start, start + block.length);
+        if (cinema && group.some((x) => !x.review)) {
+          if (failed.current) throw Error('Guarda el bloque antes de revisar.');
+          say('Claude · revisión de ritmo y continuidad · bloque ' + (1 + start / blocksOf));
+          const reviews = await result(
+            await call(
+              {
+                kind: 'review',
+                brief,
+                settings,
+                start,
+                total: parts.length,
+                previous: current[start - 1]?.review?.motion || current[start - 1]?.visual || '',
+                next: current[start + group.length]?.line || '',
+                plans: group.map(({ heading, line, seconds, visual, sound, cut, purpose }) => ({
                   heading,
+                  line,
+                  seconds,
                   visual,
                   sound,
                   cut,
                   purpose,
                 })),
-            },
-            signal,
-          ),
-        );
-        await patch(
-          {
-            shots: ref.current.shots.map((x, i) =>
-              i >= start && i < start + block.length
-                ? { ...x, ...design[i - start], source: 'OpenAI', done: false }
-                : x,
+              },
+              signal,
             ),
-          },
-          'OpenAI · planos ' + (start + 1) + ' a ' + (start + block.length),
-        );
+          );
+          await patch(
+            {
+              shots: current.map((x, i) =>
+                i >= start && i < start + group.length && !x.review
+                  ? { ...x, review: reviews[i - start], mediaApproved: false }
+                  : x,
+              ),
+            },
+            'Claude · continuidad y actuación · escenas ' +
+              (start + 1) +
+              ' a ' +
+              (start + group.length),
+          );
+        }
       }
       if (failed.current) throw Error('No se guardó el último bloque.');
       if (cut && plan) {
@@ -496,7 +608,7 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
       } else await patch({ step: 2 });
     });
   }
-  async function put(kind: string, b: Blob, at = index) {
+  async function put(kind: string, b: Blob, at = index, provider = '') {
     const target = ref.current.shots[at];
     if (!target) return;
     const name =
@@ -506,16 +618,38 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
     await patch(
       {
         approved: false,
-        shots: ref.current.shots.map((x, i) => (i === at ? { ...x, done: false } : x)),
+        remount: true,
+        shots: ref.current.shots.map((x, i) =>
+          i === at
+            ? {
+                ...x,
+                done: false,
+                mediaApproved: false,
+                ...(kind === 'voice'
+                  ? { performer: provider === 'OpenAI' ? s.performer || 'marin' : undefined }
+                  : {}),
+                ...(provider === 'fal' ? { pendingClip: undefined } : {}),
+              }
+            : x,
+        ),
       },
-      (kind === 'art' ? 'Visual' : kind === 'music' ? 'Música' : 'Voz') + ' · escena ' + (at + 1),
+      (provider ? provider + ' · ' : '') +
+        (kind === 'art' ? 'Visual' : kind === 'music' ? 'Música' : 'Voz') +
+        ' · escena ' +
+        (at + 1),
     );
   }
   async function createMedia(at: number, kind: 'voice' | 'art', signal: AbortSignal) {
     const target = ref.current.shots[at]!;
     const res = await call(
       kind === 'voice'
-        ? { kind, line: target.line }
+        ? {
+            kind,
+            line: target.line,
+            performer: s.performer || 'marin',
+            tone: s.tone,
+            delivery: target.review?.delivery || target.sound,
+          }
         : {
             kind,
             settings: {
@@ -530,8 +664,104 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
       signal,
     );
     if (!res.ok) await result(res);
-    await put(kind, await res.blob(), at);
+    await put(kind, await res.blob(), at, 'OpenAI');
     if (failed.current) throw Error('Registro sin conexión. Se detuvo el bloque.');
+  }
+  function scenePreview() {
+    if (!shot) return;
+    void run(async (signal) => {
+      render(true);
+      say('Montando muestra · escena ' + (index + 1));
+      const clip = await renderFilm(
+        screen.current!,
+        { ...s, shots: [shot] },
+        base,
+        signal,
+        () => {},
+        index,
+      );
+      preview(URL.createObjectURL(clip));
+    });
+  }
+  function motion(batch = false, replace = false) {
+    void run(async (signal) => {
+      const start = batch ? Math.floor(index / blocksOf) * blocksOf : index;
+      const group = s.shots.slice(start, start + (batch ? blocksOf : 1));
+      const jobs = [];
+      for (const [offset, x] of group.entries()) {
+        const at = start + offset;
+        if (!x.review && !x.pendingClip)
+          throw Error('Completa la revisión en Dirección antes de pedir movimiento.');
+        const visual = await media(base + x.id + 'art');
+        const needsVideo = !!x.pendingClip || replace || !visual?.type.startsWith('video/');
+        const needsVoice = !x.pendingClip && !replace && !(await media(base + x.id + 'voice'));
+        if (needsVideo && !x.pendingClip && x.seconds > 10)
+          throw Error(
+            'La escena ' +
+              (at + 1) +
+              ' dura más de 10 s. Divide el texto en frases más cortas en una versión nueva o carga un clip propio.',
+          );
+        if (needsVideo || needsVoice)
+          jobs.push({ at, x, needsVoice, needsVideo, duration: x.seconds <= 5 ? 5 : 10 });
+      }
+      if (!jobs.length) throw Error('Ya tienes ambas pistas. Reproduce la muestra.');
+      const newClips = jobs.filter((j) => j.needsVideo && !j.x.pendingClip);
+      const voices = jobs.filter((j) => j.needsVoice).length;
+      if (voices && !available.openai) throw Error('Conecta OpenAI para crear las voces.');
+      if (jobs.some((j) => j.needsVideo) && !available.fal)
+        throw Error('Conecta fal para generar o recuperar el video.');
+      if (newClips.length || voices) {
+        if (
+          !paid ||
+          !confirm(
+            'Voces de OpenAI pendientes · ' +
+              voices +
+              '. Clips Kling 2.6 Pro en fal · ' +
+              newClips.length +
+              ' (' +
+              newClips.reduce((a, j) => a + j.duration, 0) +
+              ' segundos facturables). Se enviarán el texto de voz y las instrucciones de plano a sus proveedores. Los clips sustituirán los visuales de esas escenas. Detener no cancela encargos enviados. ¿Autorizar el gasto?',
+          )
+        )
+          return;
+      }
+      for (const { at, x, needsVoice, needsVideo, duration } of jobs) {
+        if (failed.current) throw Error('Guardado pendiente. Se detuvieron las consultas.');
+        signal.throwIfAborted();
+        choose(at);
+        if (needsVoice) {
+          say('OpenAI · voz · escena ' + (at + 1));
+          await createMedia(at, 'voice', signal);
+        }
+        if (!needsVideo) continue;
+        signal.throwIfAborted();
+        let id = x.pendingClip;
+        if (!id) {
+          say('Enviando plano ' + (at + 1) + ' a fal…');
+          const submitted = await clipRequest(keys.fal, {
+            approve: true,
+            prompt: x.review!.motion,
+            format: s.format,
+            seconds: duration,
+          });
+          id = String(submitted.id);
+          await patch(
+            {
+              shots: ref.current.shots.map((y, i) =>
+                i === at ? { ...y, pendingClip: id, mediaApproved: false } : y,
+              ),
+            },
+            'fal · escena ' + (at + 1) + ' · ' + duration + ' s · ' + id,
+          );
+          if (failed.current) throw Error('Guarda este identificador de fal antes de salir. ' + id);
+        }
+        const clip = await waitForClip(id, keys.fal, signal, (msg) =>
+          say('Escena ' + (at + 1) + ' · ' + msg),
+        );
+        await put('art', clip, at, 'fal');
+        if (failed.current) throw Error('Clip local guardado. No se sincronizó el registro.');
+      }
+    });
   }
   function batch() {
     void run(async (signal) => {
@@ -605,7 +835,7 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
     await media(prefix + 'film', b);
     play(URL.createObjectURL(b));
     await patch(
-      { step: 4, approved: false, renderedTitle: project.shots[0]?.heading ?? '' },
+      { step: 4, remount: false, approved: false, renderedTitle: project.shots[0]?.heading ?? '' },
       'Montaje web generado · ' +
         project.shots.length +
         ' escenas · ' +
@@ -615,6 +845,16 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
     );
   }
   function assemble() {
+    if (s.shots.some((x) => x.pendingClip)) {
+      warn('Recupera o desvincula los clips pendientes antes de montar.');
+      return;
+    }
+    if (
+      reviewed &&
+      firstPending &&
+      !confirm('Hay escenas sin voz, movimiento o aprobación. ¿Montar un borrador para revisar?')
+    )
+      return;
     void run(finish);
   }
   function chooseHook(hook: string) {
@@ -650,6 +890,9 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
   const outdated = s.shots.length > 0 && (d.text !== s.script || stale);
   const planned = s.shots.filter((x) => x.source === 'OpenAI').length;
   const total = s.shots.reduce((n, x) => n + x.seconds, 0);
+  const rows = productionRows(s.shots, files, base);
+  const firstPending = rows.find((x) => !x.approved);
+  const reviewed = s.shots.filter((x) => x.review).length;
   const hasKeys = available.claude && available.openai;
   const fileInput = (kind: string, label: string, accept: string) => (
     <label>
@@ -668,16 +911,17 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
   const costs = (
     <details class="ws-connect">
       <summary>
-        Conectar IA · Claude {available.claude ? '●' : '○'} / OpenAI {available.openai ? '●' : '○'}
+        Conectar IA · fal {available.fal ? '●' : '○'} / Claude {available.claude ? '●' : '○'} /
+        OpenAI {available.openai ? '●' : '○'}
       </summary>
       <p>
         Las suscripciones de chat y las API se facturan por separado. Si faltan conexiones puedes
         usar tus claves de API solo durante esta sesión del proyecto. Se envían por HTTPS al
         servidor privado para consultar al proveedor y no se guardan en el proyecto.
       </p>
-      {(['claude', 'openai'] as const).map((k) => (
+      {(['claude', 'openai', 'fal'] as const).map((k) => (
         <label>
-          {k === 'claude' ? 'Anthropic · Claude' : 'OpenAI'}
+          {k === 'claude' ? 'Anthropic · Claude' : k === 'fal' ? 'fal · Kling 2.6 Pro' : 'OpenAI'}
           {server[k] ? (
             <small>Configurada en el servidor</small>
           ) : (
@@ -703,9 +947,42 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
       Autorizo enviar este contenido y consumir saldo de las API al pulsar los botones de IA.
     </label>
   );
-  let count = 0;
+  const casting = (
+    <div class="ws-grid">
+      <label>
+        Voz de OpenAI
+        <select
+          value={s.performer || 'marin'}
+          onChange={(e) =>
+            void patch(
+              { performer: e.currentTarget.value as Studio['performer'] },
+              'Voz elegida · ' + e.currentTarget.value,
+            )
+          }
+        >
+          {performers.map((name) => (
+            <option key={name} value={name}>
+              {name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        Interpretación para nuevas tomas
+        <input
+          maxLength={300}
+          value={s.tone || ''}
+          placeholder="Perú, tono íntimo, duda al inicio y alivio al final"
+          onInput={(e) => void patch({ tone: e.currentTarget.value })}
+        />
+      </label>
+    </div>
+  );
+  let count = 0,
+    cinemaCount = 0;
   try {
     count = sequence(d.text).length;
+    cinemaCount = sequence(d.text, true).length;
   } catch {
     /* Se valida al crear la secuencia. */
   }
@@ -733,6 +1010,62 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
           {s.shots.length} escenas · {timecode(total)}
         </span>
       </div>
+      {!!s.shots.length && (
+        <section class="ws-production">
+          <div class="ws-row">
+            <h3>Producción · v{d.n}</h3>
+            <span>
+              {s.approved && !outdated
+                ? 'Montaje aprobado'
+                : s.remount
+                  ? 'Montaje pendiente'
+                  : film
+                    ? 'Corte para revisar'
+                    : 'En preparación'}
+            </span>
+          </div>
+          <div class="ws-counts">
+            {[
+              ['Claude · dirección', Number(!!s.brief), 1],
+              ['OpenAI · planos', planned, s.shots.length],
+              ['Claude · revisión', reviewed, s.shots.length],
+              ['Voces', rows.filter((r) => r.voice).length, s.shots.length],
+              ['Clips', rows.filter((r) => r.video).length, s.shots.length],
+              ['Aprobadas', rows.filter((r) => r.approved).length, s.shots.length],
+            ].map(([label, n, total]) => (
+              <div key={String(label)}>
+                <small>{label}</small>
+                <b>
+                  {n} / {total}
+                </b>
+                <progress aria-label={String(label)} value={Number(n)} max={Number(total)} />
+              </div>
+            ))}
+          </div>
+          <details>
+            <summary>Seguir las {rows.length} escenas · medios de este navegador</summary>
+            <div class="ws-scenes">
+              {rows.map((r) => (
+                <button
+                  key={r.i}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => {
+                    select(r.i);
+                    step(3);
+                  }}
+                >
+                  <span>
+                    {r.i + 1} · {s.shots[r.i]!.heading}
+                  </span>
+                  <b>{r.stage}</b>
+                </button>
+              ))}
+            </div>
+          </details>
+          {s.log[0] && <small>Último registro · {s.log[0].event}</small>}
+        </section>
+      )}
       {busy && (
         <div class="ws-busy" role="status">
           <span>
@@ -853,13 +1186,39 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
                 </p>
               </article>
             </div>
-            <small>
-              Hasta {1 + Math.ceil(count / blocksOf)} consultas de texto por ejecución. El primer
-              corte también incluye imágenes y locución.
-            </small>
+
             {authorization}
+            <article class="ws-cinema">
+              <h3>Producción por escenas · recomendada</h3>
+              <p>
+                Claude define la historia. OpenAI diseña cada toma. Claude revisa la continuidad y
+                escribe la dirección de movimiento y voz. Revisa el resultado en Secuencia y prueba
+                una escena en Montaje antes de encargar el bloque.
+              </p>
+              <small>
+                {cinemaCount
+                  ? cinemaCount +
+                    ' escenas estimadas · hasta ' +
+                    (1 + 2 * Math.ceil(cinemaCount / blocksOf)) +
+                    ' consultas de texto desde cero.'
+                  : 'Divide el guion en capítulos de hasta 200 escenas.'}{' '}
+                Las voces y los clips se autorizan por separado. Mantén abierta esta pestaña
+                mientras avanza.
+              </small>
+              <button
+                class="eq-btn is-primary"
+                type="button"
+                disabled={!saved || !cinemaCount || !paid || !hasKeys || sync !== 'Guardado'}
+                onClick={() => generate(true, false, true)}
+              >
+                {reviewed === s.shots.length && reviewed > 0 && !outdated
+                  ? 'Abrir secuencia revisada'
+                  : 'Dirigir y revisar con Claude + OpenAI'}
+              </button>
+            </article>
+            {casting}
             <article>
-              <h3>Primer corte automático</h3>
+              <h3>Borrador automático con imágenes fijas</h3>
               <p>
                 Claude dirige la historia. OpenAI prepara los planos, genera las imágenes fijas y
                 narra el guion. El estudio monta el video y abre la entrega para tu revisión.
@@ -910,7 +1269,11 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
                 enviados.
               </small>
             </article>
-            <h3>Trabajar paso a paso</h3>
+            <h3>Solo guion técnico</h3>
+            <small>
+              Hasta {1 + Math.ceil(count / blocksOf)} consultas de texto. Sin segunda revisión de
+              Claude.
+            </small>
             <div class="ws-row">
               <button
                 type="button"
@@ -954,7 +1317,7 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
               </span>
             </div>
             {s.brief && (
-              <details open>
+              <details open={!reviewed}>
                 <summary>Propuesta narrativa de Claude</summary>
                 <ol>
                   {s.brief.hooks.map((h) => (
@@ -1003,6 +1366,20 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
               <span>Bloque {Math.floor(index / blocksOf) + 1}</span>
             </div>
             <p class="ws-quote">{shot.line}</p>
+            {shot.review && (
+              <article class="ws-cinema">
+                <h3>Claude · revisión del plano de OpenAI</h3>
+                <p>{shot.review.note}</p>
+                <p>{shot.review.delivery}</p>
+                <small>
+                  Si editas la duración, plano, sonido, transición u objetivo, repite la revisión en
+                  Dirección.
+                </small>
+                <button type="button" class="eq-btn" onClick={() => step(3)}>
+                  Probar esta escena →
+                </button>
+              </article>
+            )}
             <div class="ws-grid">
               <label>
                 Texto en pantalla
@@ -1082,6 +1459,148 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
             </label>
             <p class="ws-quote">{shot.line}</p>
             <p>{shot.visual}</p>
+            {costs}
+            {authorization}
+            {casting}
+            {shot.performer && (
+              <small>
+                Voz guardada · {shot.performer}. Cambiar la selección afecta solo a las nuevas
+                tomas.
+              </small>
+            )}
+            {shot.review || shot.pendingClip ? (
+              <article class="ws-cinema">
+                <h3>
+                  Escena {index + 1} · {rows[index]?.stage}
+                </h3>
+                {shot.review && (
+                  <>
+                    <p>{shot.review.note}</p>
+                    <p>Locución · {shot.review.delivery}</p>
+                    <label>
+                      Movimiento · fal / Kling 2.6 Pro
+                      <textarea
+                        rows={4}
+                        disabled={!!shot.pendingClip}
+                        value={shot.review.motion}
+                        maxLength={900}
+                        onChange={(e) => {
+                          const motion = e.currentTarget.value.trim();
+                          if (motion)
+                            void updateShot(
+                              { review: { ...shot.review!, motion }, mediaApproved: false },
+                              'Movimiento editado · escena ' + (index + 1),
+                            );
+                          else e.currentTarget.value = shot.review!.motion;
+                        }}
+                      />
+                    </label>
+                  </>
+                )}
+                <small>
+                  Prueba la voz por separado o pide la escena completa. fal genera clips de 5 o 10
+                  segundos sin audio. El montaje usa la locución y tu música. Para tomas largas
+                  divide el guion o carga un video propio.
+                </small>
+                {shot.pendingClip && <small>Encargo de fal · {shot.pendingClip}</small>}
+                <div class="ws-row">
+                  {!shot.pendingClip && (
+                    <button
+                      class="eq-btn"
+                      type="button"
+                      disabled={!available.openai || !paid || outdated}
+                      onClick={() => synthetic('voice')}
+                    >
+                      Probar voz · {s.performer || 'marin'}
+                    </button>
+                  )}
+                  <button
+                    class="eq-btn is-primary"
+                    type="button"
+                    disabled={sync !== 'Guardado' || (!shot.pendingClip && (outdated || !paid))}
+                    onClick={() =>
+                      motion(
+                        false,
+                        !!rows[index]?.video && !!rows[index]?.voice && !shot.pendingClip,
+                      )
+                    }
+                  >
+                    {shot.pendingClip
+                      ? 'Recuperar clip'
+                      : rows[index]?.video
+                        ? rows[index]?.voice
+                          ? 'Rehacer clip'
+                          : 'Completar voz'
+                        : 'Producir escena'}
+                  </button>
+                  {shot.pendingClip && (
+                    <button
+                      class="eq-btn"
+                      type="button"
+                      onClick={() => {
+                        if (
+                          confirm(
+                            'Se quitará el vínculo local. Esto no cancela el encargo en fal ni sus cargos. ¿Continuar?',
+                          )
+                        )
+                          void updateShot(
+                            { pendingClip: undefined },
+                            'Encargo desvinculado · ' + shot.pendingClip,
+                          );
+                      }}
+                    >
+                      Desvincular
+                    </button>
+                  )}
+                </div>
+                {rows[index]?.video && rows[index]?.voice && !shot.pendingClip && (
+                  <>
+                    <button class="eq-btn" type="button" onClick={scenePreview}>
+                      Ver muestra con voz y subtítulos
+                    </button>
+                    {sample && <video controls playsInline src={sample} />}
+                    {(sample || rows[index]?.approved) && (
+                      <button
+                        class="eq-btn"
+                        type="button"
+                        disabled={outdated}
+                        onClick={() =>
+                          void updateShot(
+                            { mediaApproved: !rows[index]?.approved },
+                            'Muestra ' +
+                              (index + 1) +
+                              (rows[index]?.approved ? ' reabierta' : ' aprobada'),
+                          )
+                        }
+                      >
+                        {rows[index]?.approved ? 'Reabrir muestra' : 'Aprobar voz y movimiento'}
+                      </button>
+                    )}
+                  </>
+                )}
+                {rows[0]?.approved ? (
+                  <button
+                    type="button"
+                    class="eq-btn"
+                    disabled={!paid || outdated || sync !== 'Guardado'}
+                    onClick={() => motion(true)}
+                  >
+                    Completar bloque {1 + Math.floor(index / blocksOf)} · clips y voces pendientes
+                  </button>
+                ) : (
+                  <small>
+                    Aprueba la muestra de la escena 1 para habilitar la producción por bloques.
+                  </small>
+                )}
+                {firstPending && firstPending.i !== index && (
+                  <button class="eq-btn" type="button" onClick={() => select(firstPending.i)}>
+                    Ir a la escena pendiente {firstPending.i + 1}
+                  </button>
+                )}
+              </article>
+            ) : (
+              <small>Para generar movimiento con fal, usa «Dirigir y revisar» en Dirección.</small>
+            )}
             <div class="ws-grid">
               <article>
                 {fileInput(
@@ -1119,8 +1638,6 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
                 {files[base + 'music'] && <small>Música cargada</small>}
               </article>
             </div>
-            {costs}
-            {authorization}
             <button
               class="eq-btn"
               type="button"
@@ -1163,7 +1680,9 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
                   Guardar una copia del video
                 </a>
                 <small>
-                  Último montaje de este navegador. Si cambiaste escenas, vuelve a generar el video.
+                  {s.remount || outdated
+                    ? 'Corte anterior. Vuelve a montar para aprobar los cambios.'
+                    : 'Último montaje de este navegador.'}
                 </small>
               </>
             ) : (
@@ -1187,7 +1706,10 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
                 onInput={(e) => void patch({ notes: e.currentTarget.value })}
               />
             </label>
-            {film && (
+            {film && reviewed > 0 && firstPending && (
+              <small>Aprueba las muestras pendientes en Montaje antes de aprobar la entrega.</small>
+            )}
+            {film && !s.remount && !outdated && (!reviewed || !firstPending) && (
               <button
                 type="button"
                 class="eq-btn"

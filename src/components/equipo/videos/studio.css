@@ -276,3 +276,55 @@
     grid-column: span 3;
   }
 }
+.ws-production,
+.ws .ws-cinema {
+  display: grid;
+  gap: 12px;
+  border: 1px solid #325452;
+  border-radius: 16px;
+  padding: 16px;
+  background: linear-gradient(115deg, #102c2c, #101c25);
+}
+.ws-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(132px, 100%), 1fr));
+  gap: 14px;
+}
+.ws-counts div {
+  display: grid;
+  gap: 4px;
+}
+.ws-counts progress {
+  width: 100%;
+  accent-color: var(--mint);
+  height: 7px;
+}
+.ws-scenes {
+  display: grid;
+  gap: 6px;
+  max-height: 280px;
+  overflow: auto;
+  margin-top: 10px;
+}
+.ws-scenes button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: #0a151c;
+  border: 1px solid #293f47;
+  border-radius: 9px;
+  color: inherit;
+  padding: 10px;
+  cursor: pointer;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.ws-scenes b {
+  color: var(--mint);
+  flex-shrink: 0;
+}
+.ws-production summary {
+  cursor: pointer;
+  font-weight: 600;
+}

@@ -16,8 +16,19 @@ export const shotDesign = z.strictObject({
   cut: text(220),
   purpose: text(240),
 });
+export const performers = ['marin', 'cedar', 'coral', 'onyx', 'sage'] as const;
+export const critique = z.strictObject({
+  note: z.string().trim().min(1).max(280),
+  motion: z.string().trim().min(1).max(900),
+  delivery: z.string().trim().min(1).max(240),
+});
+export const jobId = z.string().regex(/^[a-zA-Z0-9_-]{8,100}$/);
 export const shotSchema = shotDesign.extend({
   id: studioId,
+  review: critique.optional(),
+  pendingClip: jobId.optional(),
+  performer: z.enum(performers).optional(),
+  mediaApproved: z.boolean().optional(),
   line: text(1100),
   seconds: z.number().min(1).max(180),
   source: z.enum(['editor', 'OpenAI']),
@@ -35,6 +46,9 @@ export const outcomeSchema = z.strictObject({
 });
 export type Outcome = z.infer<typeof outcomeSchema>;
 export const studioSchema = z.strictObject({
+  performer: z.enum(performers).optional(),
+  tone: text(300).optional(),
+  remount: z.boolean().optional(),
   audience: text(500),
   references: text(4000),
   style: text(1600),
@@ -73,7 +87,7 @@ export const timecode = (seconds: number) =>
   [Math.floor(seconds / 60), Math.floor(seconds % 60)]
     .map((n) => String(n).padStart(2, '0'))
     .join(':');
-export function sequence(script: string): Shot[] {
+export function sequence(script: string, cinema = false): Shot[] {
   const cleaned = script
     .replace(/\[(?:INICIO|FIN) REEL \d+\]|\[(?:plano|titulo|voz|musica):[^\]\n]+\]/gi, '')
     .replace(/^\s*\(En pantalla:.*\)\s*$/gim, '')
@@ -84,7 +98,13 @@ export function sequence(script: string): Shot[] {
     let line = '';
     for (const word of paragraph.trim().split(/\s+/).filter(Boolean)) {
       if (word.length > 120) throw Error('Pasa los enlaces largos al campo de referencias.');
-      if (line.length + word.length > 165 || (line.length > 48 && /[.!?…]$/.test(line))) {
+      if (
+        (cinema &&
+          (line.split(' ').length >= 22 ||
+            (line.split(' ').length >= 12 && /[,;:…!? .]$/.test(line)))) ||
+        line.length + word.length > 165 ||
+        (line.length > 48 && /[.!?…]$/.test(line))
+      ) {
         parts.push(line);
         line = '';
       }
@@ -101,7 +121,7 @@ export function sequence(script: string): Shot[] {
     const subject = line.split(' ').slice(0, 6).join(' ').slice(0, 90);
     const cue = number || subject;
     return {
-      id: 's-' + i,
+      id: (cinema ? 'c-' : 's-') + i,
       line,
       seconds: Math.max(2, Math.ceil(line.split(' ').length / 2.5)),
       heading: subject,
@@ -171,4 +191,41 @@ export function cutPlan(shots: Shot[], resume: boolean, existing: Set<string>) {
   }
   const images = jobs.filter((j) => j.kind === 'art').length;
   return { jobs, text, images, voices: jobs.length - images, total: text + jobs.length };
+}
+
+export function productionRows(shots: Shot[], files: Record<string, string>, base: string) {
+  return shots.map((shot, i) => {
+    const key = base + shot.id;
+    const video = !!files[key + 'art']?.startsWith('video/');
+    const voice = !!files[key + 'voice'];
+    const approved = !!(shot.mediaApproved && video && voice && !shot.pendingClip);
+    return {
+      i,
+      video,
+      voice,
+      approved,
+      stage: shot.pendingClip
+        ? 'Recuperar clip'
+        : shot.source !== 'OpenAI'
+          ? 'Falta plano'
+          : !shot.review
+            ? 'Falta revisión'
+            : !voice
+              ? 'Probar voz'
+              : !video
+                ? 'Crear clip'
+                : !approved
+                  ? 'Ver muestra'
+                  : 'Aprobada',
+    };
+  });
+}
+export function reviewCount(parts: Shot[], resume: boolean) {
+  let n = resume ? 0 : 1;
+  for (let i = 0; i < parts.length; i += blocksOf) {
+    const block = parts.slice(i, i + blocksOf);
+    if (!resume || block.some((x) => x.source !== 'OpenAI')) n += 2;
+    else if (block.some((x) => !x.review)) n++;
+  }
+  return n;
 }
