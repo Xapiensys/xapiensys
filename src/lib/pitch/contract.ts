@@ -152,6 +152,8 @@ export interface ThemeProps {
   mode: 'pagina' | 'pitch';
   /** Destino del botón principal (WhatsApp del negocio en `pagina`, ancla en `pitch`). */
   ctaHref: string;
+  /** Fotos reales del negocio (URL), la primera es la portada. Sin fotos, el tema dibuja su arte. */
+  photos?: string[];
 }
 
 /** Escenas del reproductor (docs/PITCH_PLAN.md §1.4), en orden. */

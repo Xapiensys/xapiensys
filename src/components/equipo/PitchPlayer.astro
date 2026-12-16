@@ -5,7 +5,7 @@
  * → / Espacio / AvPág siguiente · ← / RePág anterior · 1–8 saltar · F pantalla completa ·
  * P pausa · N notas · M modo · Esc salir. Lo usan /equipo/pitch/[id] y las muestras.
  */
-import PhoneChat from './PhoneChat.astro';
+import SalesStage from './pitch/SalesStage.astro';
 import RubroArt from '@/components/demo-themes/RubroArt.astro';
 import '@/components/demo-themes/palettes.css';
 import { themeFor } from '@/components/demo-themes/registry';
@@ -35,8 +35,10 @@ interface Props {
   backHref: string;
   /** Ficha del objetivo para activar el enlace (no existe en las muestras). */
   fichaHref: string | null;
+  /** Fotos reales del negocio (la primera es la portada). */
+  photos?: string[];
 }
-const { data, demoId, draft, link, backHref, fichaHref } = Astro.props;
+const { data, demoId, draft, link, backHref, fichaHref, photos = [] } = Astro.props;
 const b = data.business;
 const Theme = themeFor(b.rubro);
 const sceneParam = Astro.url.searchParams.get('escena');
@@ -99,34 +101,50 @@ const config = JSON.stringify({
   durations: sceneDurations,
   scenes: sceneIds,
   back: backHref,
+  photos,
 }).replace(/</g, '\\u003c');
 ---
 
 <div class="player" data-player data-palette={data.brand.palette}>
   <h1 class="sr">Presentación para {b.name}</h1>
   <script type="application/json" id="pitch-config" set:html={config} />
+  <div class="cinema" aria-hidden="true">
+    {photos[0] && <img class="cinema-still" src={photos[0]} alt="" />}
+    <canvas data-cinema></canvas>
+    <div class="cinema-shade"></div>
+  </div>
   <div class="stage">
     <!-- 1. Apertura -->
     <section class="scene s-apertura" data-scene="apertura" aria-label="Apertura">
-      <div class="ap-art" aria-hidden="true">
-        <RubroArt rubro={b.rubro} monogram={data.brand.monogram} />
+      <div class="ap-hud" aria-hidden="true">
+        <span>Xapiensys · Propuesta privada</span>
+        <span>{today}</span>
       </div>
       <div class="ap-text">
-        <p class="kicker">Preparado para</p>
+        <p class="kicker ap-kicker">
+          <i aria-hidden="true"></i>Preparado para
+        </p>
         <p class="ap-name" aria-label={b.name}>
-          {words.map((w) => (
+          {words.map((w, wi) => (
             <span class="wd" aria-hidden="true">
-              {w.map((ch) => (
-                <span class="ch">{ch}</span>
+              {w.map((ch, ci) => (
+                <span class="ch" style={`--i:${wi * 4 + ci}`}>
+                  {ch}
+                </span>
               ))}
             </span>
           ))}
         </p>
         <p class="ap-meta">
           {rubroLabels[b.rubro]}
-          {b.district ? ` · ${b.district}` : ''} · {today}
+          {b.district ? ` · ${b.district}` : ''}
         </p>
       </div>
+      {photos.length > 0 && (
+        <p class="ap-credit" aria-hidden="true">
+          Fotos de tu negocio
+        </p>
+      )}
     </section>
 
     <!-- 2. Hoy -->
@@ -146,40 +164,70 @@ const config = JSON.stringify({
 
     <!-- 3. La web -->
     <section class="scene s-web" data-scene="web" aria-label="Página web propuesta">
-      <div class="laptop">
-        <div class="lp-screen">
-          <div class="lp-bar" aria-hidden="true">
-            <i></i>
-            <i></i>
-            <i></i>
-            <span>{domain}</span>
+      <div class="devices">
+        <div class="laptop">
+          <div class="lp-screen">
+            <div class="lp-bar" aria-hidden="true">
+              <i></i>
+              <i></i>
+              <i></i>
+              <span>{domain}</span>
+            </div>
+            <div class="lp-view" data-web-view>
+              <div class="lp-page" data-web-page>
+                <Theme data={data} mode="pitch" ctaHref="#" photos={photos} />
+              </div>
+            </div>
           </div>
-          <div class="lp-view" data-web-view>
-            <div class="lp-page" data-web-page>
-              <Theme data={data} mode="pitch" ctaHref="#" />
+          <div class="lp-base" aria-hidden="true"></div>
+        </div>
+        <div class="mob" data-palette={data.brand.palette} aria-hidden="true">
+          <div class="mob-screen">
+            <div class="mob-island"></div>
+            <div class="mob-page">
+              <div class="mob-scroll" data-mob-page>
+                <div class:list={['mob-hero', { 'has-photo': photos[0] }]}>
+                  {photos[0] ? (
+                    <img src={photos[0]} alt="" />
+                  ) : (
+                    <RubroArt rubro={b.rubro} monogram={data.brand.monogram} />
+                  )}
+                </div>
+                <div class="mob-body">
+                  <p class="mob-brand">
+                    <span>{data.brand.monogram}</span>
+                    {b.name}
+                  </p>
+                  <p class="mob-title">{data.copy.heroTitle}</p>
+                  <span class="mob-btn">{data.copy.ctaLabel}</span>
+                  <ul class="mob-list">
+                    {data.copy.services.slice(0, 4).map((sv) => (
+                      <li>
+                        <b>{sv.title}</b>
+                        <small>{sv.text}</small>
+                      </li>
+                    ))}
+                  </ul>
+                  {photos.slice(1, 3).map((src) => (
+                    <img class="mob-photo" src={src} alt="" loading="lazy" />
+                  ))}
+                  {b.address && <p class="mob-addr">{b.address}</p>}
+                </div>
+              </div>
+              <span class="mob-wa">WhatsApp</span>
             </div>
           </div>
         </div>
-        <div class="lp-base" aria-hidden="true"></div>
       </div>
       <p class="caption">
-        Tu web: tu nombre, tu dirección, tu horario. Lista en días, no en meses.
+        <span class="kicker">Tu web</span>
+        Tu nombre, tus fotos, tu dirección. En la computadora y en el celular.
       </p>
     </section>
 
     <!-- 4. X-Sales -->
     <section class="scene s-sales" data-scene="x-sales" aria-label="Asistente X-Sales AI">
-      <div class="split">
-        <div class="copy">
-          <p class="kicker">X-Sales AI · {data.apps.sales.time}</p>
-          <h2 class="s-title">Tu local está cerrado. Tu WhatsApp, no.</h2>
-          <p class="s-lede">
-            El asistente responde con tus datos, resuelve la duda y te deja el cliente anotado para
-            mañana.
-          </p>
-        </div>
-        <PhoneChat data={data} id="pitch-chat" />
-      </div>
+      <SalesStage data={data} />
     </section>
 
     <!-- 5. X-Quote -->
@@ -405,7 +453,8 @@ const config = JSON.stringify({
 </div>
 
 <script>
-  import { playChat } from '@/components/equipo/chatPlayer';
+  import { startCinema, type Cinema, type Mood } from '@/components/equipo/pitch/cinema';
+  import { startSales } from '@/components/equipo/pitch/salesPlayer';
   import { blip } from '@/components/equipo/sfx';
 
   type Scene =
@@ -418,6 +467,7 @@ const config = JSON.stringify({
     scenes: Scene[];
     durations: Record<'express' | 'completo', Record<Scene, number>>;
     back: string;
+    photos: string[];
   }
 
   const cfgEl = document.getElementById('pitch-config');
@@ -438,6 +488,32 @@ const config = JSON.stringify({
     libre: 'Libre',
   };
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Fondo cinematográfico: uno solo para todas las escenas; cada escena pide su ánimo.
+  const sceneMood: Record<Scene, Mood> = {
+    apertura: 'hero',
+    hoy: 'deep',
+    web: 'deep',
+    'x-sales': 'stage',
+    'x-quote': 'deep',
+    'x-studio': 'deep',
+    sistema: 'deep',
+    cierre: 'stage',
+  };
+  const cinemaEl = player.querySelector<HTMLElement>('.cinema')!;
+  const canvas = player.querySelector<HTMLCanvasElement>('[data-cinema]')!;
+  const weak = (navigator.hardwareConcurrency ?? 4) < 4;
+  let cinema: Cinema | null = null;
+  try {
+    cinema = startCinema(canvas, {
+      photos: cfg.photos ?? [],
+      accent: getComputedStyle(player).getPropertyValue('--d-accent'),
+      still: reduced || weak,
+    });
+  } catch {
+    cinema = null;
+  }
+  cinemaEl.classList.toggle('is-gl', Boolean(cinema));
 
   let mode: Mode = cfg.mode;
   let current: Scene = cfg.start;
@@ -486,11 +562,37 @@ const config = JSON.stringify({
               fill: 'forwards',
             },
           );
-      return () => anim?.cancel();
+      const mob = el.querySelector<HTMLElement>('[data-mob-page]');
+      const mobDist = mob
+        ? Math.max(0, mob.scrollHeight - (mob.parentElement?.clientHeight ?? 0))
+        : 0;
+      const mobAnim =
+        reduced || !mob
+          ? null
+          : mob.animate(
+              [
+                { translate: '0 0' },
+                { translate: '0 0', offset: 0.3 },
+                { translate: `0 -${mobDist}px` },
+              ],
+              {
+                duration: Math.max(8000, secs * 1000 - 1500),
+                easing: 'cubic-bezier(.45,0,.25,1)',
+                fill: 'forwards',
+              },
+            );
+      return () => {
+        anim?.cancel();
+        mobAnim?.cancel();
+      };
     },
     'x-sales'(el, secs) {
-      const phone = el.querySelector<HTMLElement>('[data-chat]')!;
-      return playChat(phone, mode === 'express' ? Math.max(1, 18 / Math.max(10, secs)) * 1.3 : 1);
+      const root = el.querySelector<HTMLElement>('[data-xs]')!;
+      return startSales(root, {
+        speed: mode === 'express' ? Math.max(1, 22 / Math.max(10, secs)) * 1.25 : 1,
+        auto: mode !== 'express',
+        reduced,
+      });
     },
     'x-quote'(el) {
       const lines = [...el.querySelectorAll<HTMLElement>('.q-line')];
@@ -551,6 +653,8 @@ const config = JSON.stringify({
       .forEach((n) => (n.hidden = n.dataset.notesFor !== next));
     const secs = mode === 'libre' ? 60 : cfg.durations[mode][next];
     cleanup = effects[next]?.(el, secs) ?? null;
+    cinema?.setMood(sceneMood[next]);
+    player.dataset.scene = next;
     if (mode !== 'libre' && secs > 0) timer = window.setTimeout(() => step(1), secs * 1000);
     blip('focus');
     history.replaceState(null, '', `?escena=${next}&modo=${mode}`);
@@ -697,15 +801,53 @@ const config = JSON.stringify({
   .stage {
     position: absolute;
     inset: 0;
+  }
+  /* Fondo cinematográfico persistente (cinema.ts). Sin WebGL2: foto fija o degradado. */
+  .cinema {
+    position: absolute;
+    inset: 0;
     background:
       radial-gradient(70rem 40rem at 85% 10%, var(--color-cyan-a06), transparent 60%),
-      radial-gradient(60rem 40rem at 0% 100%, var(--color-violet-a12), transparent 60%);
+      radial-gradient(60rem 40rem at 0% 100%, var(--color-violet-a12), transparent 60%),
+      var(--color-bg);
+  }
+  .cinema canvas,
+  .cinema-still {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cinema-still {
+    filter: brightness(0.5) saturate(0.9);
+    transition: filter 1.2s var(--ease-enter);
+  }
+  .cinema.is-gl .cinema-still {
+    display: none;
+  }
+  .player:not([data-scene='apertura']) .cinema-still {
+    filter: brightness(0.22) blur(14px) saturate(0.6);
+  }
+  .cinema-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, rgb(0 0 0 / 0.55), transparent 55%),
+      linear-gradient(0deg, rgb(0 0 0 / 0.6), transparent 45%);
+    opacity: 0;
+    transition: opacity 1.2s var(--ease-enter);
+  }
+  .player[data-scene='apertura'] .cinema-shade {
+    opacity: 1;
   }
   .scene {
     position: absolute;
     inset: 0;
     padding: clamp(28px, 5vh, 64px) clamp(24px, 5vw, 88px) 96px;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: center;
     opacity: 0;
     visibility: hidden;
@@ -763,60 +905,119 @@ const config = JSON.stringify({
     }
   }
 
-  /* 1 · Apertura */
+  /* 1 · Apertura: nombre gigante sobre el fondo cinematográfico */
   .s-apertura {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
-    gap: 48px;
-    align-items: center;
+    align-content: end;
+    padding-bottom: clamp(110px, 16vh, 170px);
   }
-  .ap-art {
-    order: 2;
-    border-radius: 28px;
-    overflow: hidden;
-    border: 1px solid var(--color-border-strong);
-    transform: perspective(1200px) rotateY(-10deg);
-    box-shadow: 0 50px 120px -40px var(--color-cyan-a42);
+  .ap-hud {
+    position: absolute;
+    top: clamp(24px, 4vh, 40px);
+    inset-inline: clamp(24px, 5vw, 88px);
+    display: flex;
+    justify-content: space-between;
+    font: 500 12px var(--font-mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-text-soft);
+    opacity: 0;
+  }
+  .s-apertura.is-active .ap-hud {
+    animation: fade 1.2s var(--ease-enter) 1.2s forwards;
+  }
+  .ap-kicker {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    opacity: 0;
+  }
+  .ap-kicker i {
+    width: 56px;
+    height: 1px;
+    background: var(--color-cyan);
+    transform-origin: left;
+  }
+  .s-apertura.is-active .ap-kicker {
+    animation: fade 0.8s var(--ease-enter) 0.2s forwards;
+  }
+  .s-apertura.is-active .ap-kicker i {
+    animation: grow 1.4s var(--ease-enter) 0.2s both;
   }
   .ap-name {
     margin: 0;
-    font: 600 clamp(44px, 7vw, 112px) / 0.98 var(--font-heading);
-    letter-spacing: -0.03em;
+    font: 600 clamp(52px, 9.6vw, 176px) / 0.92 var(--font-heading);
+    letter-spacing: -0.045em;
+    max-width: 14ch;
+    text-shadow: 0 4px 60px rgb(0 0 0 / 0.45);
   }
   .wd {
     display: inline-block;
     white-space: nowrap;
-    margin-right: 0.24em;
+    margin-right: 0.22em;
+    overflow: clip;
+    overflow-clip-margin: 0.12em;
+    padding-bottom: 0.06em;
+    vertical-align: top;
   }
   .ch {
     display: inline-block;
-    opacity: 0;
+    transform: translateY(110%);
   }
   .s-apertura.is-active .ch {
-    animation: rise var(--dur-reveal) var(--ease-enter) forwards;
+    animation: rise 1.25s var(--ease-enter) both;
+    animation-delay: calc(350ms + var(--i) * 38ms);
   }
   @keyframes rise {
     from {
+      transform: translateY(110%) rotate(6deg);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes fade {
+    from {
       opacity: 0;
-      transform: translateY(0.4em);
-      filter: blur(6px);
+      transform: translateY(10px);
     }
     to {
       opacity: 1;
       transform: none;
-      filter: none;
+    }
+  }
+  @keyframes grow {
+    from {
+      transform: scaleX(0);
     }
   }
   .ap-meta {
-    margin: 22px 0 0;
-    color: var(--color-text-dim);
-    font-size: 18px;
+    margin: 26px 0 0;
+    color: var(--color-text-soft);
+    font-size: clamp(16px, 1.4vw, 20px);
+    opacity: 0;
   }
-  @media (max-width: 860px) {
-    .s-apertura {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .ap-art {
-      display: none;
+  .s-apertura.is-active .ap-meta {
+    animation: fade 1s var(--ease-enter) 1s forwards;
+  }
+  .ap-credit {
+    position: absolute;
+    right: clamp(24px, 5vw, 88px);
+    bottom: clamp(110px, 16vh, 170px);
+    margin: 0;
+    font: 500 12px var(--font-mono);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-text-dim);
+    writing-mode: vertical-rl;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ch,
+    .ap-kicker,
+    .ap-meta,
+    .ap-hud {
+      transform: none;
+      opacity: 1;
+      animation: none !important;
     }
   }
 
@@ -849,15 +1050,187 @@ const config = JSON.stringify({
     color: var(--color-text-soft);
   }
 
-  /* 3 · Web */
+  /* 3 · Web: laptop y celular entran en 3D */
   .s-web {
     justify-items: center;
     gap: 22px;
   }
+  .devices {
+    position: relative;
+    width: min(100%, 1240px, calc((100dvh - 210px) * 1.62));
+    perspective: 2200px;
+  }
   .laptop {
-    width: min(100%, 1180px, calc((100dvh - 230px) * 1.6));
-    transform: perspective(1600px) rotateX(4deg);
+    width: 88%;
     transform-origin: 50% 100%;
+    transform: rotateX(4deg);
+  }
+  .s-web.is-active .laptop {
+    animation: lap-in 1.6s var(--ease-enter) both;
+  }
+  @keyframes lap-in {
+    from {
+      transform: rotateX(28deg) rotateY(-14deg) translateY(80px) scale(0.86);
+      opacity: 0;
+    }
+  }
+  .mob {
+    position: absolute;
+    right: 0;
+    bottom: -2%;
+    width: 22%;
+    transform: rotateY(-16deg) rotateX(4deg);
+    filter: drop-shadow(0 50px 60px rgb(0 0 0 / 0.65));
+  }
+  .s-web.is-active .mob {
+    animation: mob-in 1.6s var(--ease-enter) 0.35s both;
+  }
+  @keyframes mob-in {
+    from {
+      transform: rotateY(-50deg) translate(120px, 60px) scale(0.8);
+      opacity: 0;
+    }
+  }
+  .mob-screen {
+    position: relative;
+    aspect-ratio: 9 / 19;
+    border-radius: 34px;
+    padding: 8px;
+    background: linear-gradient(
+      160deg,
+      var(--pitch-bezel-hi),
+      var(--pitch-device) 40%,
+      var(--pitch-bezel-lo)
+    );
+    box-shadow: inset 0 0 0 1px var(--color-border-strong);
+    overflow: hidden;
+  }
+  .mob-island {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    width: 30%;
+    height: 14px;
+    translate: -50% 0;
+    border-radius: 10px;
+    background: var(--pitch-island);
+    z-index: 3;
+  }
+  .mob-page {
+    position: relative;
+    height: 100%;
+    border-radius: 27px;
+    overflow: hidden;
+    background: var(--d-bg);
+    color: var(--d-ink);
+    font-family: var(--font-body);
+  }
+  .mob-hero {
+    aspect-ratio: 4 / 4.2;
+    overflow: hidden;
+    background: var(--d-surface);
+  }
+  .mob-hero img,
+  .mob-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .mob-body {
+    padding: 12px 12px 60px;
+    display: grid;
+    gap: 9px;
+  }
+  .mob-brand {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font: 600 10px var(--font-heading);
+  }
+  .mob-brand span {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    font-size: 7px;
+    background: var(--d-accent);
+    color: var(--d-on-accent);
+  }
+  .mob-title {
+    margin: 0;
+    font: 700 15px / 1.08 var(--font-heading);
+  }
+  .mob-btn {
+    justify-self: start;
+    padding: 6px 10px;
+    border-radius: 7px;
+    font: 600 9px var(--font-body);
+    background: var(--d-accent);
+    color: var(--d-on-accent);
+  }
+  .mob-list {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .mob-list li {
+    display: grid;
+    padding: 8px;
+    border-radius: 8px;
+    background: var(--d-surface);
+    border: 1px solid var(--d-line);
+  }
+  .mob-list b {
+    font-size: 9.5px;
+  }
+  .mob-list small {
+    font-size: 8px;
+    color: var(--d-muted);
+    line-height: 1.35;
+  }
+  .mob-photo {
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: 8px;
+  }
+  .mob-addr {
+    margin: 0;
+    font-size: 8.5px;
+    color: var(--d-muted);
+  }
+  .mob-wa {
+    position: absolute;
+    right: 10px;
+    bottom: 12px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    font: 600 9px var(--font-body);
+    background: var(--color-whatsapp);
+    color: var(--color-on-whatsapp);
+    box-shadow: 0 8px 20px -6px rgb(0 0 0 / 0.5);
+    z-index: 2;
+  }
+  /* En celular se muestra la web donde la verá su cliente: en el celular */
+  @media (max-width: 760px) {
+    .devices {
+      width: 100%;
+    }
+    .laptop {
+      display: none;
+    }
+    .mob {
+      position: relative;
+      right: auto;
+      bottom: auto;
+      width: min(270px, 66vw, calc((100dvh - 230px) * 0.47));
+      margin: 0 auto;
+      transform: rotateY(-10deg) rotateX(3deg);
+    }
   }
   .lp-screen {
     background: var(--pitch-device);
@@ -904,8 +1277,14 @@ const config = JSON.stringify({
   }
   .caption {
     margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
     color: var(--color-text-soft);
     font-size: 17px;
+  }
+  .caption .kicker {
+    margin: 0;
   }
 
   /* 5 · Quote */

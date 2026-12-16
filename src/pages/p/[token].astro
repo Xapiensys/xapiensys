@@ -8,6 +8,7 @@ import DemoLayout from '@/layouts/DemoLayout.astro';
 import PhoneChat from '@/components/equipo/PhoneChat.astro';
 import { themeFor } from '@/components/demo-themes/registry';
 import { demoByToken } from '@/lib/server/equipo';
+import { listPhotos } from '@/lib/server/photos';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import { log } from '@/lib/server/http';
 
@@ -38,6 +39,13 @@ const msLeft =
     : null;
 const daysLeft = msLeft !== null ? Math.max(1, Math.ceil(msLeft / 86_400_000)) : null;
 const Theme = result && !result.expired ? themeFor(result.data.business.rubro) : null;
+let photos: string[] = [];
+if (result && !result.expired)
+  try {
+    photos = (await listPhotos(result.row.prospectId)).map((ph) => ph.url);
+  } catch {
+    photos = [];
+  }
 ---
 
 <DemoLayout title={name ? `${name} · Propuesta` : 'Propuesta · Xapiensys'}>
@@ -57,7 +65,7 @@ const Theme = result && !result.expired ? themeFor(result.data.business.rubro) :
           Quiero esta web
         </a>
       </aside>
-      <Theme data={result.data} mode="pagina" ctaHref="#chat" />
+      <Theme data={result.data} mode="pagina" ctaHref="#chat" photos={photos} />
       <div class="chat" id="chat">
         <button
           class="chat-btn"

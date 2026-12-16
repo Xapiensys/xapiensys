@@ -45,3 +45,11 @@ Pedido de Jefferson: Contenido debía ser solo un registro rápido de guiones po
 - «Producir ▶» abre `WebStudio` a pantalla completa con ese guion; «← Guiones» o «Ficha del video» vuelven. Mismos datos (`/api/equipo/videos`) y mismas filas de producción.
 - Se borraron `Board.tsx`, `board.css` y `scriptScore.ts` (tablero, puntaje y calendario). `Production.tsx` (motor local) ya no se monta en ninguna pantalla; no se borró.
 - Si Codex retoma contenido: entrar al estudio desde «Producir ▶»; no volver a poner tablero, puntaje ni calendario sin pedido de Jefferson.
+
+## Turno de Claude Code (2026-12-16, tarde) · PITCH con fotos del cliente
+
+Pedido de Jefferson: rediseñar PITCH a nivel premium; que el dueño vea su negocio con sus fotos, la web en 3D y X-Sales actuando por casos. Hecho (rama `claude/sleepy-mccarthy-ortbzm`):
+- Fotos reales: tabla `pitch_photos` (migración `0008_fotos`, solo agrega), `src/lib/server/photos.ts`, `/api/equipo/fotos` (admin) y `/api/equipo/foto/[key]` (público, inmutable). Se suben desde la ficha (`PhotoManager.astro`, sección «Fotos del negocio»), máx. 8, se reducen a 1600 px en el navegador. La primera es la portada. Pedir permiso al dueño antes de usar sus fotos.
+- Contrato: `ThemeProps` suma `photos?: string[]` (opcional, solo TS). **Codex:** los temas pueden usarlo; `Base.astro` ya pinta portada y galería.
+- Reproductor: fondo cinematográfico WebGL2 propio (`pitch/cinema.ts`: paralaje, dolly, barrido de luz, grano; relieve procedural si no hay fotos), apertura con el nombre gigante, web en laptop + celular en 3D (en celular solo el teléfono), X-Sales en `SalesStage.astro` + `salesPlayer.ts` con 4 casos (`src/lib/pitch/salesCases.ts`: de noche, precio, ubicación, pide una persona) y panel «Entiende/Consulta/Hace/Resultado». Precios de ejemplo etiquetados. `PhoneChat.astro`/`chatPlayer.ts` quedan sin uso en PITCH.
+- fal no se usó: no hay `STUDIO_FAL_KEY` en Vercel y el gasto requiere autorización. Ensayos con fixtures quedan sin fotos (no hay stock).

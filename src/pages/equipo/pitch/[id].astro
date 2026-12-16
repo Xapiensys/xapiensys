@@ -5,6 +5,7 @@ import PitchPlayer from '@/components/equipo/PitchPlayer.astro';
 import { isAdmin } from '@/lib/server/adminAuth';
 import { getDemo } from '@/lib/server/equipo';
 import { log } from '@/lib/server/http';
+import { listPhotos } from '@/lib/server/photos';
 
 export const prerender = false;
 
@@ -23,6 +24,12 @@ try {
 }
 if (!found) return Astro.redirect('/equipo/pitch?error=demo');
 const { data, demo, prospect } = found;
+let photos: string[] = [];
+try {
+  photos = (await listPhotos(prospect.id)).map((ph) => ph.url);
+} catch (error) {
+  log('equipo.pitch.fotos', error);
+}
 const link =
   demo.expiresAt && demo.expiresAt.getTime() > Date.now()
     ? `${Astro.url.origin}/p/${demo.token}`
@@ -32,6 +39,7 @@ const link =
 <EquipoLayout title={`Pitch · ${data.business.name}`} variant="pitch">
   <PitchPlayer
     data={data}
+    photos={photos}
     demoId={demo.id}
     draft={demo.status !== 'aprobada'}
     link={link}

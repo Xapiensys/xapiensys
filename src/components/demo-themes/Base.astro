@@ -23,7 +23,9 @@ const variants: Partial<Record<RubroId, 'obra' | 'taller' | 'clinica' | 'mercado
   profesional: 'estudio',
   educacion: 'estudio',
 };
-const { data, mode, ctaHref } = Astro.props;
+const { data, mode, ctaHref, photos = [] } = Astro.props;
+const cover = photos[0];
+const gallery = photos.slice(1, 5);
 const { business: b, copy: c, brand } = data;
 const external = ctaHref.startsWith('http');
 const variant = variants[b.rubro] ?? 'base';
@@ -80,8 +82,12 @@ const [TitleTag, SectionTag, CardTag] =
         </p>
       )}
     </div>
-    <div class="d-hero-art">
-      <RubroArt rubro={b.rubro} monogram={brand.monogram} />
+    <div class:list={['d-hero-art', { 'has-photo': cover }]}>
+      {cover ? (
+        <img class="d-photo" src={cover} alt={`${b.name}`} loading="eager" decoding="async" />
+      ) : (
+        <RubroArt rubro={b.rubro} monogram={brand.monogram} />
+      )}
       {variant === 'obra' && (
         <div class="d-chip-card" aria-hidden="true">
           <p class="d-cc-h">Cotiza en un mensaje</p>
@@ -137,6 +143,18 @@ const [TitleTag, SectionTag, CardTag] =
       <li>{h}</li>
     ))}
   </ul>
+
+  {gallery.length > 0 && (
+    <section class="d-section d-gallery-wrap" aria-label={`Fotos de ${b.name}`}>
+      <ul class:list={['d-gallery', `n-${gallery.length}`]}>
+        {gallery.map((src) => (
+          <li>
+            <img src={src} alt="" loading="lazy" decoding="async" />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
 
   <section class="d-section" id="servicios">
     <SectionTag class="d-h">Lo que hacemos</SectionTag>
@@ -382,6 +400,55 @@ const [TitleTag, SectionTag, CardTag] =
     border-radius: 24px;
     overflow: hidden;
     border: 1px solid var(--d-line);
+  }
+  .d-hero-art.has-photo {
+    aspect-ratio: 4 / 3.4;
+  }
+  .d-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .d-gallery {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .d-gallery.n-1 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .d-gallery.n-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .d-gallery.n-3 {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+  .d-gallery li {
+    aspect-ratio: 4 / 3;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--d-line);
+  }
+  .d-gallery.n-1 li {
+    aspect-ratio: 21 / 9;
+  }
+  .d-gallery img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  @media (max-width: 700px) {
+    .d-gallery,
+    .d-gallery.n-3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
   .d-highlights {
     list-style: none;

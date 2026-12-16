@@ -123,6 +123,11 @@
   --pitch-wa-muted: #8696a0;
   --pitch-device: #0d0e12;
   --pitch-device-edge: #2a2c33;
+  --pitch-wa-tick: #53bdeb;
+  --pitch-bezel-hi: #2a2d35;
+  --pitch-bezel-lo: #1d1f25;
+  --pitch-island: #000000;
+  --pitch-glass: rgb(17 20 25 / 0.78);
 
   /* Movimiento de /equipo (docs/PITCH_PLAN.md §2): tres curvas y tres duraciones. */
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);

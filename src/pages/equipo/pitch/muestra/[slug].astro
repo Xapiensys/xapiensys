@@ -13,11 +13,16 @@ Astro.response.headers.set('cache-control', 'no-store');
 Astro.response.headers.set('x-robots-tag', 'noindex');
 if (!Object.hasOwn(fixtures, slug)) return Astro.redirect('/equipo/pitch');
 const data = fixtures[slug as keyof typeof fixtures];
+// Solo en desarrollo: `?fotos=/a.jpg,/b.jpg` para revisar el pitch con fotos (las muestras no tienen).
+const photos = import.meta.env.DEV
+  ? (Astro.url.searchParams.get('fotos') ?? '').split(',').filter((u) => u.startsWith('/'))
+  : [];
 ---
 
 <EquipoLayout title={`Ensayo · ${data.business.name}`} variant="pitch">
   <PitchPlayer
     data={data}
+    photos={photos}
     demoId={null}
     draft={true}
     link={null}

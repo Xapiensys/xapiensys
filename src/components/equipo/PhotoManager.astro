@@ -1,0 +1,259 @@
+---
+/**
+ * Fotos del negocio en la ficha del objetivo. Se toman con la cámara del celular (o se eligen de
+ * la galería), se redimensionan aquí mismo a 1600 px y se suben una por una. La primera es la
+ * portada: abre el PITCH y encabeza la web de la demo.
+ */
+import type { PhotoRef } from '@/lib/server/photos';
+
+interface Props {
+  prospectId: number;
+  photos: PhotoRef[];
+  max: number;
+}
+const { prospectId, photos, max } = Astro.props;
+---
+
+<section class="eq-section" id="fotos" data-photos data-prospect={prospectId} data-max={max}>
+  <h2 class="eq-h2">Fotos del negocio</h2>
+  <p class="eq-muted hint">
+    Fachada, mostrador, productos, equipo. Con permiso del dueño. La primera abre el pitch y su web.
+  </p>
+  <ul class="grid" data-grid>
+    {photos.map((ph, i) => (
+      <li data-id={ph.id}>
+        <img src={ph.url} alt="" width={ph.width} height={ph.height} loading="lazy" />
+        {i === 0 && <span class="cover">Portada</span>}
+        <div class="acts">
+          {i > 0 && (
+            <button type="button" data-cover>
+              Portada
+            </button>
+          )}
+          <button type="button" data-remove aria-label="Quitar foto">
+            Quitar
+          </button>
+        </div>
+      </li>
+    ))}
+  </ul>
+  <label class="eq-btn is-primary add" data-add hidden={photos.length >= max}>
+    <input type="file" accept="image/*" multiple data-input />+ Agregar fotos
+  </label>
+  <p class="status" role="status" aria-live="polite" data-status></p>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-photos]');
+  if (root) {
+    const prospectId = Number(root.dataset.prospect);
+    const max = Number(root.dataset.max);
+    const grid = root.querySelector<HTMLUListElement>('[data-grid]')!;
+    const input = root.querySelector<HTMLInputElement>('[data-input]')!;
+    const add = root.querySelector<HTMLElement>('[data-add]')!;
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    type Photo = { id: number; url: string; width: number; height: number };
+    const say = (t: string) => (status.textContent = t);
+
+    function render(list: Photo[]) {
+      grid.replaceChildren(
+        ...list.map((ph, i) => {
+          const li = document.createElement('li');
+          li.dataset.id = String(ph.id);
+          const img = Object.assign(document.createElement('img'), {
+            src: ph.url,
+            alt: '',
+            width: ph.width,
+            height: ph.height,
+          });
+          li.append(img);
+          if (i === 0)
+            li.append(
+              Object.assign(document.createElement('span'), {
+                className: 'cover',
+                textContent: 'Portada',
+              }),
+            );
+          const acts = Object.assign(document.createElement('div'), { className: 'acts' });
+          if (i > 0) {
+            const b = Object.assign(document.createElement('button'), {
+              type: 'button',
+              textContent: 'Portada',
+            });
+            b.dataset.cover = '';
+            acts.append(b);
+          }
+          const r = Object.assign(document.createElement('button'), {
+            type: 'button',
+            textContent: 'Quitar',
+          });
+          r.dataset.remove = '';
+          r.setAttribute('aria-label', 'Quitar foto');
+          acts.append(r);
+          li.append(acts);
+          return li;
+        }),
+      );
+      add.hidden = list.length >= max;
+    }
+
+    async function call(
+      body: object,
+    ): Promise<{ photos?: Photo[]; photo?: Photo; error?: string }> {
+      const res = await fetch('/api/equipo/fotos', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (res.status === 401)
+        location.assign(`/admin/login?next=${encodeURIComponent(location.pathname)}`);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || 'No se pudo guardar.');
+      return data;
+    }
+
+    /** Redimensiona a 1600 px por lado y codifica en JPEG (WebP si el navegador lo hace mejor). */
+    async function shrink(file: File) {
+      const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const w = Math.round(bmp.width * k);
+      const h = Math.round(bmp.height * k);
+      const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
+      c.getContext('2d')!.drawImage(bmp, 0, 0, w, h);
+      bmp.close();
+      const blob = await new Promise<Blob>((ok, ko) =>
+        c.toBlob((b) => (b ? ok(b) : ko(new Error('foto'))), 'image/jpeg', 0.82),
+      );
+      const buf = new Uint8Array(await blob.arrayBuffer());
+      let bin = '';
+      for (let i = 0; i < buf.length; i += 0x8000)
+        bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+      return { mime: 'image/jpeg', width: w, height: h, data: btoa(bin) };
+    }
+
+    input.addEventListener('change', async () => {
+      const files = [...(input.files ?? [])];
+      input.value = '';
+      let done = 0;
+      for (const f of files) {
+        if (grid.children.length >= max) {
+          say(`Máximo ${max} fotos.`);
+          break;
+        }
+        say(`Subiendo ${done + 1} de ${files.length}…`);
+        try {
+          await call({ action: 'add', prospectId, ...(await shrink(f)) });
+          done++;
+          const res = await fetch(`/api/equipo/fotos?prospect=${prospectId}`, {
+            cache: 'no-store',
+          });
+          render(((await res.json()) as { photos: Photo[] }).photos);
+        } catch (e) {
+          say(e instanceof Error ? e.message : 'No se pudo subir la foto.');
+          return;
+        }
+      }
+      say(done ? `${done} ${done === 1 ? 'foto lista' : 'fotos listas'}.` : '');
+    });
+
+    grid.addEventListener('click', async (e) => {
+      const btn = (e.target as HTMLElement).closest('button');
+      const li = btn?.closest<HTMLElement>('li');
+      if (!btn || !li) return;
+      const photoId = Number(li.dataset.id);
+      const action = btn.hasAttribute('data-cover') ? 'cover' : 'remove';
+      if (action === 'remove' && !confirm('¿Quitar esta foto?')) return;
+      btn.disabled = true;
+      try {
+        render((await call({ action, prospectId, photoId })).photos ?? []);
+        say(action === 'cover' ? 'Portada actualizada.' : 'Foto quitada.');
+      } catch (err) {
+        btn.disabled = false;
+        say(err instanceof Error ? err.message : 'No se pudo guardar.');
+      }
+    });
+  }
+</script>
+
+<style>
+  .hint {
+    margin: -6px 0 14px;
+  }
+  .grid {
+    list-style: none;
+    margin: 0 0 14px;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+  }
+  .grid:empty {
+    display: none;
+  }
+  .grid li {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+  }
+  .grid img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .cover {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--color-cyan);
+    color: var(--color-on-cyan);
+  }
+  .acts {
+    position: absolute;
+    inset: auto 0 0 0;
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+    padding: 8px;
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.7));
+  }
+  .acts button {
+    font: inherit;
+    font-size: 12px;
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--color-border-cta);
+    background: rgb(0 0 0 / 0.45);
+    color: var(--color-text);
+    cursor: pointer;
+  }
+  .acts button:focus-visible,
+  .add:focus-within {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 2px;
+  }
+  .add {
+    position: relative;
+    cursor: pointer;
+  }
+  .add input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .status {
+    margin: 10px 0 0;
+    font-size: 13px;
+    color: var(--color-text-dim);
+    min-height: 1em;
+  }
+</style>
