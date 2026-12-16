@@ -42,7 +42,8 @@ function withHashes(csp, directive, hashes) {
 }
 
 function unify(dirs, logger) {
-  const files = dirs.flatMap(htmlFiles);
+  // Prompta es una aplicación independiente con su propia CSP y sin ClientRouter.
+  const files = dirs.flatMap(htmlFiles).filter((file) => !file.endsWith(join('prompta','index.html')));
   const scripts = new Set();
   const styles = new Set();
   const pages = files

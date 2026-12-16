@@ -153,6 +153,14 @@ const platformIcons: Record<(typeof p.platforms)[number]['id'], string> = {
     </div>
   </div>
 
+  {product.id === 'prompta' && (
+    <p data-prompta-renew hidden>
+      Tu acceso es anterior a Prompta para Windows y Android.
+      <button type="button" data-vip-open="renovar" class="vip-btn">
+        Renovar enlaces con mi clave
+      </button>
+    </p>
+  )}
   <div class="platforms">
     {p.platforms.map((pl) => (
       <article class="platform" data-platform={pl.id} aria-labelledby={`${product.id}-${pl.id}`}>
@@ -216,6 +224,19 @@ const platformIcons: Record<(typeof p.platforms)[number]['id'], string> = {
     ))}
   </div>
 
+  {product.id === 'prompta' && (
+    <p data-vip-unlocked hidden>
+      ¿Guardaste favoritos en el Site original?{' '}
+      <a
+        href="https://prompta.unitedkangaroo16.chatgpt.site/"
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        Volver a esa versión
+      </a>
+      . Cada instalación conserva su propia biblioteca.
+    </p>
+  )}
   <p class="phone-hint" data-phone-hint>
     <span class="mono">¿LO QUIERES EN EL CELULAR?</span>
     Abre <strong>{pageUrl}</strong> en tu teléfono y {phoneHint}

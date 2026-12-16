@@ -87,14 +87,14 @@ p {
   margin-top: 0;
 }
 
-/* Títulos ligeros y amplios, como el hero: Space Grotesk 300 con acento lavanda. */
+/* Jerarquía editorial de las páginas públicas. */
 h1,
 h2,
 h3 {
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-weight: 300;
-  letter-spacing: -0.015em;
+  font-weight: 450;
+  letter-spacing: -0.04em;
 }
 
 h1 {
@@ -441,5 +441,35 @@ body[data-home] .site-header:has(.menu-toggle[aria-expanded='true']) {
     opacity: 1;
     filter: none;
     transform: none;
+  }
+}
+
+/* Mantener visibles los accesos flotantes sin tapar precios ni enlaces del catálogo. */
+body:has(#catalogo, [data-product]) :is(.dock-text, .music-launcher-text, .wa-label) {
+  display: none;
+}
+body:has(#catalogo, [data-product]) :is(.dock-launcher, .music-launcher, .wa-float) {
+  justify-content: center;
+  width: 50px;
+  min-height: 50px;
+  height: 50px;
+  padding: 0;
+  box-shadow: none;
+  animation: none;
+}
+body:has(#catalogo, [data-product]) .dock-core {
+  width: 40px;
+  height: 40px;
+}
+body:has(#catalogo, [data-product]) .dock-launcher {
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 60px);
+}
+body:has(#catalogo, [data-product]) .wa-ring {
+  display: none;
+}
+@media (max-width: 620px) {
+  body:has(#catalogo, [data-product]) .dock-launcher {
+    right: 78px;
+    bottom: max(16px, env(safe-area-inset-bottom));
   }
 }

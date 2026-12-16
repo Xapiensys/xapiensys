@@ -52,50 +52,18 @@ const offers = comboOn
     gap: 12px;
     overflow: hidden;
     padding: 6px var(--page-gutter);
-    border-bottom: 1px solid var(--color-whatsapp-a42);
-    color: var(--color-text);
-    background: linear-gradient(
-      90deg,
-      var(--color-whatsapp-a18),
-      var(--color-bg) 35%,
-      var(--color-bg) 65%,
-      var(--color-whatsapp-a18)
-    );
-    font-size: var(--text-sm);
-  }
-
-  /* Destello que recorre la franja cada pocos segundos. */
-  .promo::after {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      100deg,
-      transparent 40%,
-      var(--color-whatsapp-a18) 50%,
-      transparent 60%
-    );
-    content: '';
-    transform: translateX(-100%);
-    animation: promo-sweep 5s ease-in-out 1.5s infinite;
-    pointer-events: none;
-  }
-
-  @keyframes promo-sweep {
-    0% {
-      transform: translateX(-100%);
-    }
-    40%,
-    100% {
-      transform: translateX(100%);
-    }
+    border-bottom: 1px solid var(--color-border);
+    color: var(--color-text-soft);
+    background: var(--color-surface);
+    font-size: 13px;
   }
 
   .promo-tag {
     flex: 0 0 auto;
     padding: 3px 8px;
     border-radius: var(--radius-sm);
-    color: var(--color-on-whatsapp);
-    background: var(--color-whatsapp);
+    color: var(--color-cyan-bright);
+    background: var(--color-cyan-a06);
     font-size: var(--text-mono);
     font-weight: 700;
   }
@@ -110,7 +78,7 @@ const offers = comboOn
 
   .promo-item i {
     margin: 0 10px;
-    color: var(--color-whatsapp);
+    color: var(--color-cyan-bright);
     font-style: normal;
   }
 
@@ -122,7 +90,7 @@ const offers = comboOn
     position: relative;
     z-index: 1;
     flex: 0 0 auto;
-    color: var(--color-whatsapp);
+    color: var(--color-cyan-bright);
     font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 4px;
@@ -145,9 +113,18 @@ const offers = comboOn
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .promo::after {
-      display: none;
+  @media (max-width: 559px) {
+    .promo {
+      gap: 8px;
+      font-size: 12px;
+      padding: 6px 12px;
+    }
+    .promo-tag {
+      font-size: 10px;
+    }
+    .promo-text {
+      white-space: normal;
+      line-height: 1.35;
     }
   }
 </style>

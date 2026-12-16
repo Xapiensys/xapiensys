@@ -1,81 +1,334 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import PageHero from '@/components/sections/PageHero.astro';
 import ProductsCatalog from '@/components/sections/ProductsCatalog.astro';
 import FinalCTA from '@/components/sections/FinalCTA.astro';
-import Button from '@/components/ui/Button.astro';
+import Icon from '@/components/ui/Icon.astro';
+import ServiceGlyph from '@/components/ui/ServiceGlyph.astro';
 import { ogPath } from '@/lib/ogPages';
-import { getProducts, getReadyProducts } from '@/lib/productos';
-
-const [products, ready] = await Promise.all([getProducts(), getReadyProducts()]);
-const lead = ready[0];
-const names = ready.map((p) => p.data.name);
-const namesText =
-  names.length > 1 ? `${names.slice(0, -1).join(', ')} y ${names.at(-1)}` : (names[0] ?? '');
+import { getOffers, offerId, offerPath, offerPlansPath } from '@/lib/ofertas';
+import { formatPen, fromAmount, storeLabels } from '@/lib/catalogPricing';
+import { xmasOfferPrice } from '@/lib/promo';
+const offers = await getOffers();
+const fields = {
+  'x-sales': 'Atención y ventas',
+  'x-quote': 'Cotizaciones',
+  'x-studio': 'Contenido y anuncios',
+  'web-express': 'Presencia digital',
+};
 ---
 
 <BaseLayout
-  title="Productos Xapiensys: apps para tu negocio y para ti"
-  description={`Apps propias de Xapiensys: ${namesText} y más en camino. Úsalas en tu celular o en tu PC.`}
+  title="Apps y soluciones para empresas | Xapiensys"
+  description="Compara X-Sales AI, X-Quote, X-Studio y Web Express. Explora Casero, Dharma y Prompta para tu negocio o tu día a día."
   path="/productos"
   ogImage={ogPath('productos')}
   breadcrumbs={[
     { name: 'Inicio', path: '/' },
-    { name: 'Productos', path: '/productos' },
+    { name: 'Apps', path: '/productos' },
   ]}
 >
-  <PageHero
-    label="PRODUCTOS"
-    title="Software propio, listo para usar"
-    lede={`En Xapiensys no solo construimos para clientes: creamos y mantenemos nuestras propias apps. Hoy tienes ${products.length} en el catálogo, agrupadas según para quién son. Elige una y empieza en minutos.`}
-    ctas={false}
-    image={lead ? { src: lead.data.cover, alt: lead.data.coverAlt } : undefined}
-  >
-    <div class="hero-actions">
-      <Button
-        href="#catalogo"
-        icon="arrow-down"
-        track="product_click"
-        trackLocation="productos_hero"
-      >
-        Ver el catálogo
-      </Button>
-      <Button
-        href="/servicios/sistemas-a-medida"
-        variant="secondary"
-        icon="arrow-right"
-        track="service_click"
-        trackLocation="productos_hero_a_medida"
-      >
-        ¿Necesitas un sistema propio?
-      </Button>
+  <section class="section-shell suite" id="catalogo" aria-labelledby="page-title" data-scene-anchor>
+    <div class="lead">
+      <div>
+        <p class="mono">XAPIENSYS &nbsp; / &nbsp; EMPRESAS</p>
+        <h1 id="page-title">
+          Apps y soluciones<span>.</span>
+        </h1>
+      </div>
+      <nav aria-label="Catálogo">
+        <a href="#herramientas">Apps de uso diario ↓</a>
+        <a
+          href="/servicios/sistemas-a-medida"
+          data-track="service_click"
+          data-track-location="productos_hero_a_medida"
+        >
+          Desarrollo a medida <Icon name="arrow-up-right" size={18} />
+        </a>
+      </nav>
     </div>
-  </PageHero>
-
-  <div id="catalogo">
+    <div class="suite-grid">
+      {offers.map((o, i) => {
+        const id = offerId(o);
+        const { name, icon, short, audience, kind } = o.data;
+        const price = xmasOfferPrice(id) ?? fromAmount(id);
+        return (
+          <article class={icon} id={id}>
+            <div class="label mono">
+              <span>0{i + 1}</span>
+              {fields[id]}
+            </div>
+            <div class="art">
+              <ServiceGlyph icon={icon} />
+            </div>
+            <h2>
+              <a href={offerPath(id)} data-track="service_click" data-track-location={'apps_' + id}>
+                {name}
+                <span aria-hidden="true">
+                  <Icon name="arrow-up-right" size={26} />
+                </span>
+              </a>
+            </h2>
+            <b>{kind}</b>
+            <p>{short}</p>
+            <details>
+              <summary>¿Para quién?</summary>
+              <p>{audience}</p>
+            </details>
+            <a
+              class="plans"
+              href={offerPlansPath(id)}
+              data-track="service_click"
+              data-track-location={'apps_planes_' + id}
+            >
+              <div>
+                {storeLabels[id].from && 'Desde '}
+                <strong>{formatPen(price)}</strong>
+                <small>{storeLabels[id].note}</small>
+              </div>
+              <span>
+                Ver planes <span class="visually-hidden">de {name}</span>→
+              </span>
+            </a>
+          </article>
+        );
+      })}
+    </div>
+    <p class="support">
+      ¿Quieres ver cómo funciona antes de elegir? <a href="/proyectos">Explorar demostraciones →</a>
+    </p>
+  </section>
+  <div id="herramientas">
     <ProductsCatalog
-      index="01"
-      label="CATÁLOGO"
-      title="Elige según"
-      titleAccent="lo que necesitas."
-      intro="Cada producto tiene su página con capturas, para qué sirve y cómo instalarlo en tu celular o en tu PC."
+      index="02"
+      label="APLICACIONES"
+      title="Herramientas para"
+      titleAccent="el día a día."
+      intro="Compara las plataformas disponibles. Si ya compraste una aplicación, abre su ficha e ingresa tu clave de acceso."
       grouped
       trackLocation="productos_catalogo"
     />
   </div>
-
-  <FinalCTA index="02" waIntent="sistema" />
+  <FinalCTA index="03" waIntent="sistema" />
 </BaseLayout>
-
 <style>
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-3);
-    margin-top: var(--space-8);
+  .suite {
+    padding-top: clamp(32px, 3.8vw, 78px);
   }
-
-  #catalogo {
-    scroll-margin-top: 80px;
+  #catalogo,
+  #herramientas,
+  article {
+    scroll-margin-top: 120px;
+  }
+  .lead,
+  nav,
+  .label,
+  h2 a,
+  .plans {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .lead {
+    align-items: flex-end;
+    flex-wrap: wrap;
+    margin-bottom: clamp(30px, 3vw, 48px);
+  }
+  .lead p {
+    margin-bottom: 16px;
+    color: var(--color-text-dim);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+  }
+  h1 {
+    margin: 0;
+    letter-spacing: -0.06em;
+    font-size: clamp(40px, 5.8vw, 92px);
+    font-weight: 500;
+  }
+  h1 span,
+  .support a {
+    color: var(--color-cyan-bright);
+  }
+  nav {
+    flex-wrap: wrap;
+    font-size: 14px;
+    gap: 10px 22px;
+  }
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--color-border-strong);
+    color: var(--color-text-soft);
+  }
+  .suite-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+  article {
+    --tint: var(--color-cyan-bright);
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(18px, 1.8vw, 30px);
+    border-radius: 20px;
+    background: linear-gradient(
+      140deg,
+      color-mix(in srgb, var(--tint) 6%, var(--color-surface)),
+      var(--color-surface) 58%
+    );
+    border: 1px solid var(--color-border-strong);
+    transition: border-color 0.3s;
+  }
+  article.quote {
+    --tint: var(--color-violet-pale);
+  }
+  article.play {
+    --tint: var(--color-danger);
+  }
+  article.web {
+    --tint: var(--color-text-soft);
+  }
+  .label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    justify-content: flex-start;
+    color: var(--color-text-soft);
+  }
+  .label span {
+    color: var(--tint);
+    border-right: 1px solid var(--color-border-strong);
+    padding-right: 12px;
+  }
+  .art {
+    position: relative;
+    color: var(--tint);
+    height: clamp(138px, 11.5vw, 200px);
+    margin: 12px 0;
+    transition: transform 0.55s cubic-bezier(0.22, 0.7, 0.28, 1);
+  }
+  .art:before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(
+      ellipse,
+      color-mix(in srgb, currentColor 15%, transparent),
+      transparent 70%
+    );
+  }
+  article:focus-within,
+  article:hover {
+    border-color: var(--tint);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    article:hover .art {
+      transform: translateY(-6px) rotate(3deg);
+    }
+  }
+  h2 {
+    font-size: clamp(25px, 2.15vw, 38px);
+    font-weight: 500;
+    margin: 0 0 10px;
+    letter-spacing: -0.045em;
+  }
+  h2 span {
+    color: var(--tint);
+    font-size: 19px;
+  }
+  b {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--tint);
+  }
+  article p,
+  .support {
+    font-size: 14px;
+    line-height: 1.65;
+    margin: 14px 0;
+    color: var(--color-text-soft);
+  }
+  details {
+    margin-top: auto;
+    font-size: 13px;
+    color: var(--color-text-dim);
+  }
+  summary {
+    padding: 10px 0;
+    cursor: pointer;
+  }
+  summary:hover,
+  nav a:hover {
+    color: var(--color-text);
+  }
+  .plans {
+    margin-top: 12px;
+    border-top: 1px solid var(--color-border);
+    padding-top: 20px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .plans span {
+    color: var(--tint);
+    white-space: nowrap;
+  }
+  strong {
+    font-size: 20px;
+    letter-spacing: -0.04em;
+    font-weight: 500;
+  }
+  small {
+    display: block;
+    margin-top: 5px;
+    color: var(--color-text-dim);
+    font-size: 12px;
+  }
+  .support {
+    margin: 26px 0 0;
+    text-align: center;
+  }
+  @media (max-width: 1100px) {
+    .suite-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 620px) {
+    .suite-grid {
+      grid-template-columns: 1fr;
+    }
+    article {
+      padding: 22px;
+    }
+    .art {
+      position: absolute;
+      right: 12px;
+      top: 26px;
+      width: 94px;
+      height: 80px;
+      margin: 0;
+    }
+    h2 {
+      margin: 26px 0 6px;
+      max-width: 65%;
+    }
+    b {
+      max-width: 70%;
+    }
+    nav {
+      font-size: 13px;
+      gap: 14px;
+    }
+    .label {
+      font-size: 10px;
+    }
+    .support {
+      text-align: left;
+    }
   }
 </style>

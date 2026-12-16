@@ -1,5 +1,11 @@
 # Xapiensys Content Engine V4 · xapiensys
 
+Agente activo: Codex · catálogo público y Prompta
+Rama de trabajo: codex/ecosistema desde 9efa668. Se preservan Pitch y Contenido en la rama de Claude.
+Estado: portada y catálogo público de cuatro soluciones antes de las apps. Prompta 1.0.0 web, APK firmado y EXE portátil de Windows x64 desde el Site original. Instrucciones en scripts/prompta/README.md.
+Validación: 43 pruebas, check y build, acceso VIP local con clave efímera, flujos de Prompta y navegación en Chromium. Verificados firma del APK e integridad de los paquetes. Sin dispositivo Android ni Windows real. La publicación de los archivos directos sigue el modelo de Koti por decisión del propietario. Sin cambios de funcionalidad en Pitch o Contenido.
+
+## Historial de producción
 Agente activo: Codex · producción por escena
 Fase actual: coordinación y seguimiento
 Tarea asignada: control creativo, movimiento y voces

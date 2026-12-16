@@ -79,6 +79,24 @@
       ]
     },
     {
+      "source": "/prompta/(.*)",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/prompta/Prompta-1.0.0.apk",
+      "headers": [
+        { "key": "Content-Type", "value": "application/vnd.android.package-archive" },
+        { "key": "Content-Disposition", "value": "attachment; filename=Prompta-1.0.0.apk" }
+      ]
+    },
+    {
+      "source": "/prompta/Prompta-1.0.0.exe",
+      "headers": [
+        { "key": "Content-Type", "value": "application/octet-stream" },
+        { "key": "Content-Disposition", "value": "attachment; filename=Prompta-1.0.0.exe" }
+      ]
+    },
+    {
       "source": "/koti/(.*)",
       "headers": [
         {

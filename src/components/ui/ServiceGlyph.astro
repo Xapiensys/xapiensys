@@ -1,0 +1,62 @@
+---
+interface Props {
+  icon: 'chat' | 'quote' | 'play' | 'web';
+}
+const { icon } = Astro.props;
+const key = 'glass-' + icon;
+const outlines = {
+  chat: 'M53 30H146Q164 30 164 48V93Q164 112 146 112H92L61 135V112H53Q35 112 35 94V48Q35 30 53 30Z',
+  quote: 'M61 14H122L151 43V127Q151 141 137 141H61Q47 141 47 127V28Q47 14 61 14Z',
+  play: 'M60 29Q60 11 76 20L165 68Q181 77 165 87L76 136Q60 145 60 126Z',
+  web: 'M43 28H157Q172 28 172 43V115Q172 130 157 130H43Q28 130 28 115V43Q28 28 43 28Z',
+};
+---
+
+<svg aria-hidden="true" viewBox="0 0 250 182">
+  <defs>
+    <linearGradient id={key} x2=".85" y2="1">
+      <stop stop-color="var(--color-text)" stop-opacity=".76" />
+      <stop offset=".19" stop-color="currentColor" stop-opacity=".36" />
+      <stop offset=".49" stop-color="var(--color-surface)" stop-opacity=".55" />
+      <stop offset=".8" stop-color="currentColor" stop-opacity=".18" />
+      <stop offset="1" stop-color="currentColor" stop-opacity=".72" />
+    </linearGradient>
+    <linearGradient id={key + '-edge'} x2=".4" y2="1">
+      <stop stop-color="var(--color-text)" />
+      <stop offset=".46" stop-color="currentColor" stop-opacity=".5" />
+      <stop offset=".7" stop-color="currentColor" />
+      <stop offset="1" stop-color="var(--color-text)" />
+    </linearGradient>
+  </defs>
+  <g transform="translate(22 33) skewY(-10)" stroke={`url(#${key}-edge)`} stroke-linejoin="round">
+    {[4, 3, 2, 1, 0].map((i) => (
+      <path
+        d={outlines[icon]}
+        transform={`translate(${i * 4} ${i * 2})`}
+        fill={`url(#${key})`}
+        stroke-opacity={i ? 0.52 : 1}
+        stroke-width={i ? 1 : 1.8}
+      />
+    ))}
+    <g stroke-width="3" fill="none" stroke-linecap="round">
+      {icon === 'chat' &&
+        [71, 100, 129].map((x) => <circle cx={x} cy="70" r="5" fill="var(--color-text)" />)}
+      {icon === 'quote' && <path d="M120 15V45H149 M68 62H106 M68 79H127 M68 96H99 M108 119H129" />}
+      {icon === 'web' && (
+        <>
+          <path d="M29 56H171 M46 42h1m8 0h1m8 0h1 M48 79h55 M48 92h32 M48 108h21" />
+          <rect x="118" y="76" rx="3" width="34" height="33" fill="url(#glass-web)" />
+        </>
+      )}
+      {icon === 'play' && <path d="M87 55L129 78L87 102Z" fill="url(#glass-play)" />}
+    </g>
+  </g>
+</svg>
+<style>
+  svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 12px 18px color-mix(in srgb, currentColor 22%, transparent));
+  }
+</style>

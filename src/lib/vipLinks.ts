@@ -131,6 +131,10 @@ export function applyVip(links: VipLinks | null, root: ParentNode = document): v
       a.hidden = true;
     }
   });
+  // Quien ya tenía acceso web puede mantenerlo y renovar los nuevos enlaces sin cerrar sesión.
+  root.querySelectorAll<HTMLElement>('[data-prompta-renew]').forEach((el) => {
+    el.hidden = !links?.prompta || links.prompta.some((item) => item.platform === 'windows');
+  });
   root.querySelectorAll<HTMLElement>('[data-vip-locked]').forEach((el) => {
     el.hidden = Boolean(links);
   });

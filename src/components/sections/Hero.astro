@@ -12,8 +12,8 @@ import androide from '@/assets/marca/evolucion/etapa-4-androide.webp';
 /**
  * Hero "evolution.run()": el primate evoluciona con el tiempo hasta un androide, frente a un
  * planeta 3D que se arrastra con el mouse. Las imágenes son retratos generados para la marca
- * (no stock). Solo la primera etapa se pide al cargar; las demás, en segundo plano.
- * La primera etapa es el LCP en móvil: sin decoding="async" para que se pinte en el mismo
+ * (no stock). Solo el androide se pide al cargar; las demás, en segundo plano.
+ * El androide es el LCP en móvil: sin decoding="async" para que se pinte en el mismo
  * cuadro que el texto. `sizes` sigue el ancho real de .evo (alto × 1600/1536) en cada tramo.
  */
 const sizes = '(max-width: 599px) min(136vw, 61vh), (max-width: 900px) min(100vw, 59vh), 108vh';
@@ -48,7 +48,7 @@ const offers = await getOffers();
 
   <figure class="evo" data-evolution aria-hidden="true">
     {stages.map((stage, i) =>
-      i === 0 ? (
+      i === stages.length - 1 ? (
         <img
           class="evo-layer is-active"
           data-stage
@@ -81,19 +81,15 @@ const offers = await getOffers();
   <div class="hero-shade" aria-hidden="true"></div>
 
   <div class="hero-copy">
-    <p class="terminal mono">
-      <span class="prompt" aria-hidden="true">
-        ›
-      </span>
-      evolution.run()<i class="caret" aria-hidden="true"></i>
-    </p>
+    <p class="terminal mono">Software y estrategia digital</p>
     <h1 id="hero-title">
-      Software, automatización y contenido que <em>impulsan tu negocio.</em>
+      Tecnología para
+      <br />
+      <em>tu equipo comercial.</em>
     </h1>
     <p class="lede">
-      <strong>Xapiensys</strong> te ayuda a vender más: un asistente comercial con IA, un sistema de
-      cotizaciones, producción creativa y tu landing comercial. Planes de entrada en soles, con
-      alcance y precio por escrito antes de empezar.
+      Automatizamos consultas y cotizaciones. Diseñamos tu web y producimos videos y anuncios para
+      tu marca.
     </p>
     <div class="hero-actions">
       <Button href="/cotizar#solicitud" track="cta_quote_click" trackLocation="hero">
@@ -111,7 +107,7 @@ const offers = await getOffers();
   <div class="evo-hud" data-evolution-hud>
     <p class="hud-head mono">
       <span>EVOLUCIÓN</span>
-      <span data-stage-count>01 / 05</span>
+      <span data-stage-count>05 / 05</span>
     </p>
     <ol class="hud-track" aria-label="Etapas de la evolución">
       {stages.map((stage, i) => (
@@ -119,21 +115,21 @@ const offers = await getOffers();
           <button
             type="button"
             data-stage-go
-            data-done={i === 0 ? '' : undefined}
-            aria-current={i === 0 ? 'step' : 'false'}
+            data-done={i === stages.length - 1 ? '' : undefined}
+            aria-current={i === stages.length - 1 ? 'step' : 'false'}
             aria-label={`Ver etapa ${i + 1}: ${stage.name}`}
           />
         </li>
       ))}
     </ol>
     <p class="hud-foot">
-      <strong data-stage-label>Primate</strong>
+      <strong data-stage-label>Androide</strong>
       <button
         type="button"
         class="hud-toggle"
         data-evo-toggle
-        data-state="pause"
-        aria-label="Pausar la evolución"
+        data-state="replay"
+        aria-label="Repetir la evolución"
       >
         <svg viewBox="0 0 16 16" aria-hidden="true">
           <path class="i-pause" d="M5 3.5v9M11 3.5v9"></path>
@@ -447,21 +443,6 @@ const offers = await getOffers();
     color: var(--color-text);
     font-size: clamp(14px, 1.05vw, 17px);
     letter-spacing: 0.04em;
-  }
-
-  .prompt {
-    font-family: var(--font-body);
-    font-size: 1.7em;
-    font-weight: 300;
-    line-height: 0.6;
-  }
-
-  .caret {
-    width: 0.5em;
-    height: 1.2em;
-    margin-left: -10px;
-    background: var(--color-text);
-    animation: caret-blink 1.05s step-end infinite;
   }
 
   h1 {
@@ -984,6 +965,116 @@ const offers = await getOffers();
 
     .evo-layer {
       transition: none;
+    }
+  }
+
+  .hero-evo {
+    background:
+      radial-gradient(ellipse at 30% 56%, var(--color-cyan-a06), transparent 48%), var(--color-bg);
+  }
+  .terminal {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--color-text-soft);
+  }
+  .terminal::before {
+    content: '';
+    width: 36px;
+    height: 1px;
+    background: var(--color-cyan);
+  }
+  h1 {
+    font-weight: 500;
+    letter-spacing: -0.057em;
+    line-height: 1.04;
+    text-wrap: balance;
+  }
+  h1 em {
+    color: var(--color-text);
+    background: linear-gradient(
+      112deg,
+      var(--color-text),
+      var(--color-violet-pale) 64%,
+      var(--color-cyan-bright)
+    );
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .lede {
+    font-weight: 400;
+    max-width: 32em;
+    line-height: 1.63;
+  }
+  .hero-shade {
+    height: 48%;
+  }
+  @media (min-width: 901px) {
+    .hero-evo {
+      grid-template-columns: 49% minmax(0, 1fr);
+    }
+    .evo {
+      height: min(100%, 61vw);
+      left: -2vw;
+      mask-image: linear-gradient(90deg, #000 61%, transparent 83%);
+    }
+    h1 {
+      font-size: clamp(41px, min(4.85vw, 8.6svh), 82px);
+    }
+    .hero-copy {
+      max-width: 820px;
+    }
+    .hero-actions :global(.button) {
+      border-radius: 9px;
+    }
+    .capabilities {
+      margin-top: clamp(36px, 7svh, 80px);
+    }
+  }
+  @media (max-width: 900px) {
+    .hero-evo {
+      padding-top: calc(var(--header-height) + min(40svh, 84vw));
+    }
+    .evo {
+      height: min(48svh, 103vw);
+      left: 10vw;
+      mask-image: linear-gradient(180deg, #000 63%, transparent 89%);
+    }
+    .evo-hud {
+      position: absolute;
+      top: calc(var(--header-height) + min(26svh, 54vw));
+      left: var(--page-gutter);
+      width: 125px;
+      text-shadow: 0 1px 4px var(--color-bg);
+    }
+    h1 {
+      font-size: clamp(28px, 9.5vw, 58px);
+    }
+    .hud-head {
+      font-size: 9px;
+      letter-spacing: 0.1em;
+    }
+    .evo-hud::before {
+      content: '';
+      position: absolute;
+      inset: -16px -32px -16px -20px;
+      background: radial-gradient(ellipse at left, var(--color-bg-a96), transparent);
+      z-index: -1;
+      pointer-events: none;
+    }
+    .terminal {
+      margin-bottom: 13px;
+      font-size: 10px;
+    }
+    .lede {
+      font-size: 15px;
+      margin-bottom: 20px;
+    }
+  }
+  @media (forced-colors: active) {
+    h1 em {
+      -webkit-text-fill-color: currentColor;
     }
   }
 </style>

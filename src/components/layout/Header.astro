@@ -2,6 +2,7 @@
 import { AUTH_SECRET, DATABASE_URL } from 'astro:env/server';
 import { mainNav } from '@/lib/site';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
+import Icon from '../ui/Icon.astro';
 import Logo from './Logo.astro';
 import MobileMenu from './MobileMenu.astro';
 
@@ -74,7 +75,10 @@ const isHome = current === '/';
       data-track="cta_whatsapp_click"
       data-track-location="header"
     >
-      WhatsApp <span aria-hidden="true">↗</span>
+      WhatsApp{' '}
+      <span aria-hidden="true">
+        <Icon name="arrow-up-right" size={20} />
+      </span>
     </a>
     <a
       class="nav-cta"
@@ -85,7 +89,7 @@ const isHome = current === '/';
     >
       Cotizar proyecto
       <span class="nav-cta-arrow" aria-hidden="true">
-        ↗
+        <Icon name="arrow-up-right" size={20} />
       </span>
     </a>
     <button
@@ -290,6 +294,19 @@ const isHome = current === '/';
   :global(body[data-home]) .nav-group summary {
     color: var(--color-text);
   }
+  @media (max-width: 480px) {
+    .site-header :global(.brand) {
+      font-size: 13px;
+      gap: 7px;
+      letter-spacing: 0.15em;
+    }
+    .site-header :global(.brand-mark) {
+      width: 26px;
+    }
+  }
+  .site-header {
+    border-bottom: 1px solid var(--color-border);
+  }
 </style>
 
 <style>
@@ -442,16 +459,15 @@ const isHome = current === '/';
     }
   }
 
-  /* Dirección de arte común a todo el sitio (la del hero): logo en texto, menú centrado y CTA
-     contorneado blanco. El símbolo del logo se oculta en la cabecera; sigue en el footer y el favicon. */
   .site-header :global(.brand-mark) {
-    display: none;
+    display: block;
+    width: 32px;
   }
 
   .site-header :global(.brand) {
-    font-size: 17px;
-    font-weight: 500;
-    letter-spacing: 0.42em;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.23em;
   }
 
   #main-nav .nav-cta {
@@ -612,5 +628,18 @@ const isHome = current === '/';
 
   .site-header > :global(.brand:has(+ .team-link)) {
     margin-right: 0;
+  }
+  @media (max-width: 480px) {
+    .site-header :global(.brand) {
+      font-size: 13px;
+      gap: 7px;
+      letter-spacing: 0.15em;
+    }
+    .site-header :global(.brand-mark) {
+      width: 26px;
+    }
+  }
+  .site-header {
+    border-bottom: 1px solid var(--color-border);
   }
 </style>

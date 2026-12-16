@@ -18,9 +18,13 @@ export function mountEvolution(root: HTMLElement, signal: AbortSignal): void {
   if (layers.length < 2) return;
 
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let current = 0;
+  // Portada en su etapa final. El visitante puede reproducir la evolución desde el inicio.
+  let current = Math.max(
+    0,
+    layers.findIndex((layer) => layer.classList.contains('is-active')),
+  );
   let timer = 0;
-  let playing = !reduced;
+  let playing = !reduced && current < layers.length - 1;
   const last = layers.length - 1;
 
   const loadLayer = (img: HTMLImageElement): Promise<void> => {
@@ -146,7 +150,9 @@ export function mountEvolution(root: HTMLElement, signal: AbortSignal): void {
   // Precarga de las etapas siguientes cuando el navegador está libre.
   const preload = () => {
     if (signal.aborted) return;
-    void Promise.all(layers.slice(1).map(loadLayer)).then(() => root.classList.add('is-loaded'));
+    void Promise.all(layers.filter((_, i) => i !== current).map(loadLayer)).then(() =>
+      root.classList.add('is-loaded'),
+    );
   };
   if ('requestIdleCallback' in window) requestIdleCallback(preload, { timeout: 2500 });
   else setTimeout(preload, 800);
