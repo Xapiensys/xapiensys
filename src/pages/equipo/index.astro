@@ -30,11 +30,18 @@ try {
 } catch (error) {
   log('equipo.hub.videos', error);
 }
-const toRecord = videos?.filter((v) => v.stage === 'grabar').length ?? 0;
-const inScript = videos?.filter((v) => v.stage === 'guion').length ?? 0;
-const nextVideo = videos
-  ?.filter((v) => v.stage !== 'publicado' && v.date)
-  .sort((a, b) => a.date.localeCompare(b.date))[0];
+const todayIso = limaToday();
+const scriptCount =
+  videos?.reduce((n, v) => n + Math.max(v.drafts.length, v.script ? 1 : 0), 0) ?? 0;
+const nextVideo =
+  videos
+    ?.filter((v) => v.date && v.date >= todayIso)
+    .sort((a, b) => a.date.localeCompare(b.date))[0] ??
+  videos?.filter((v) => v.date).sort((a, b) => b.date.localeCompare(a.date))[0];
+const shortDate = (iso: string) =>
+  new Intl.DateTimeFormat('es-PE', { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
+    new Date(`${iso}T12:00:00Z`),
+  );
 const noDb = facets === null;
 const stops = route ?? [];
 const pending = stops.filter((s) => ['nuevo', 'en_ruta'].includes(s.status)).length;
@@ -49,8 +56,8 @@ const maxLat = Math.max(...pts.map((p) => p.lat));
 const minLng = Math.min(...pts.map((p) => p.lng));
 const maxLng = Math.max(...pts.map((p) => p.lng));
 const proj = (p: { lat: number; lng: number }) => ({
-  x: 120 + ((p.lng - minLng) / (maxLng - minLng || 1)) * 560,
-  y: 380 - ((p.lat - minLat) / (maxLat - minLat || 1)) * 300,
+  x: 30 + ((p.lng - minLng) / (maxLng - minLng || 1)) * 340,
+  y: 150 - ((p.lat - minLat) / (maxLat - minLat || 1)) * 120,
 });
 const mapPts = pts.map((p) => ({ ...proj(p), done: p.done }));
 const fecha = new Intl.DateTimeFormat('es-PE', {
@@ -59,79 +66,35 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
   day: 'numeric',
   month: 'long',
 }).format(new Date());
+const hour = Number(
+  new Intl.DateTimeFormat('es-PE', {
+    timeZone: 'America/Lima',
+    hour: 'numeric',
+    hour12: false,
+  }).format(new Date()),
+);
+const greeting = hour < 12 ? 'Buenos días' : hour < 19 ? 'Buenas tardes' : 'Buenas noches';
+const kpis = [
+  { n: noDb ? '—' : String(facets!.visitsToday), l: 'visitas hoy' },
+  { n: noDb ? '—' : String(facets!.priorityA), l: 'objetivos A' },
+  { n: noDb ? '—' : String(pending), l: 'paradas por visitar' },
+  { n: demos === null ? '—' : String(demos.length), l: 'demos listas' },
+  { n: videos === null ? '—' : String(scriptCount), l: scriptCount === 1 ? 'guion' : 'guiones' },
+];
 ---
 
 <EquipoLayout title="Inicio">
   <div class="hub" data-hub data-focus="admin">
-    <div class="bg" aria-hidden="true">
-      <svg class="bg-art bg-admin" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
-        <g class="contours">
-          <path d="M-20 120 C120 100 220 160 360 130 S600 60 820 110"></path>
-          <path d="M-20 200 C140 180 260 240 420 210 S640 150 820 190"></path>
-          <path d="M-20 300 C160 270 300 330 460 300 S660 250 820 280"></path>
-          <path d="M-20 400 C180 370 320 430 480 400 S680 350 820 380"></path>
-          <path d="M120 -10 C140 120 110 260 160 520"></path>
-          <path d="M300 -10 C330 140 280 300 320 520"></path>
-          <path d="M500 -10 C470 150 540 300 500 520"></path>
-          <path d="M660 -10 C690 160 640 320 700 520"></path>
-        </g>
-        {mapPts.length > 1 && (
-          <polyline class="route" points={mapPts.map((p) => `${p.x},${p.y}`).join(' ')} />
-        )}
-        {mapPts.map((p) => (
-          <circle class:list={['stop', { done: p.done }]} cx={p.x} cy={p.y} r="7" />
-        ))}
-      </svg>
-      <svg class="bg-art bg-pitch" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
-        <g class="laptop">
-          <rect x="200" y="90" width="400" height="250" rx="14" class="lp-body"></rect>
-          <rect x="214" y="104" width="372" height="222" rx="4" class="lp-screen"></rect>
-          <rect x="232" y="130" width="160" height="16" rx="3" class="lp-line strong"></rect>
-          <rect x="232" y="158" width="220" height="10" rx="3" class="lp-line"></rect>
-          <rect x="232" y="176" width="190" height="10" rx="3" class="lp-line"></rect>
-          <rect x="232" y="204" width="90" height="26" rx="13" class="lp-cta"></rect>
-          <rect x="420" y="130" width="146" height="120" rx="10" class="lp-art"></rect>
-          <path d="M160 340 L640 340 L668 362 L132 362Z" class="lp-base"></path>
-        </g>
-        <g class="phone-mini">
-          <rect x="600" y="190" width="96" height="190" rx="16" class="pm-body"></rect>
-          <rect x="608" y="226" width="56" height="18" rx="6" class="pm-in"></rect>
-          <rect x="626" y="252" width="62" height="28" rx="6" class="pm-out"></rect>
-          <rect x="608" y="288" width="50" height="18" rx="6" class="pm-in"></rect>
-          <rect x="620" y="314" width="68" height="34" rx="6" class="pm-out"></rect>
-        </g>
-      </svg>
-      <svg class="bg-art bg-contenido" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
-        <g class="film">
-          <rect x="-20" y="150" width="840" height="170"></rect>
-          {Array.from({ length: 22 }, (_, k) => (
-            <>
-              <rect class="hole" x={-10 + k * 40} y="160" width="18" height="12" rx="3"></rect>
-              <rect class="hole" x={-10 + k * 40} y="298" width="18" height="12" rx="3"></rect>
-            </>
-          ))}
-          {Array.from({ length: 6 }, (_, k) => (
-            <rect class="frame" x={20 + k * 135} y="184" width="120" height="102" rx="8"></rect>
-          ))}
-          <path class="play" d="M378 212 L378 258 L418 235 Z"></path>
-          <path
-            class="wave"
-            d="M0 400 C80 370 120 430 200 400 S320 370 400 400 S520 430 600 400 S720 370 800 400"
-          ></path>
-        </g>
-      </svg>
-      <div class="vignette"></div>
+    <div class="cinema" aria-hidden="true">
+      <canvas data-cinema></canvas>
+      <div class="shade"></div>
     </div>
 
     <header class="hud">
       <span class="brand">
         XAPIENSYS <i>//</i> COMMAND
       </span>
-      <span class="status" data-hud-status>
-        {noDb
-          ? 'Sin base de datos: configura DATABASE_URL'
-          : `${fecha} · ${facets!.visitsToday} visitas hoy · ${demos?.length ?? 0} demos listas`}
-      </span>
+      <span class="status">{noDb ? 'Sin base de datos: configura DATABASE_URL' : fecha}</span>
       <button class="sound" type="button" data-sound aria-pressed="false" title="Sonido (S)">
         Sonido
       </button>
@@ -139,8 +102,50 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
 
     <main class="stage">
       <h1 class="sr">Xapiensys Command</h1>
+      <section class="hero" aria-label="Resumen del día">
+        <p class="hero-k">
+          <span></span>
+          {fecha}
+        </p>
+        <p class="hero-t">{greeting}.</p>
+        <dl class="kpis">
+          {kpis.map((k, i) => (
+            <div style={`--i:${i}`}>
+              <dt>{k.l}</dt>
+              <dd>{k.n}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
       <nav class="tiles" aria-label="Módulos">
-        <a class="tile" href="/equipo/admin" data-tile="admin">
+        <a class="tile" href="/equipo/admin" data-tile="admin" style="--i:0">
+          <span class="t-idx">01</span>
+          <svg class="t-art" viewBox="0 0 400 180" aria-hidden="true">
+            <g class="grid">
+              {Array.from({ length: 9 }, (_, k) => (
+                <path d={`M${k * 50} 0V180`} />
+              ))}
+              {Array.from({ length: 4 }, (_, k) => (
+                <path d={`M0 ${k * 50 + 15}H400`} />
+              ))}
+            </g>
+            {mapPts.length > 1 ? (
+              <>
+                <polyline class="route" points={mapPts.map((p) => `${p.x},${p.y}`).join(' ')} />
+                {mapPts.map((p) => (
+                  <circle class:list={['stop', { done: p.done }]} cx={p.x} cy={p.y} r="6" />
+                ))}
+              </>
+            ) : (
+              <g class="radar">
+                <circle cx="200" cy="90" r="30" />
+                <circle cx="200" cy="90" r="60" />
+                <circle cx="200" cy="90" r="90" />
+                <path class="sweep" d="M200 90 L200 0 A90 90 0 0 1 278 45 Z" />
+              </g>
+            )}
+          </svg>
           <span class="t-name">ADMIN</span>
           <span class="t-sub">Radar · objetivos · ruta · resultados</span>
           <span class="t-live">
@@ -148,46 +153,106 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
               'Configura la base de datos para empezar'
             ) : (
               <>
-                <b>{facets!.priorityA}</b> objetivos A · ruta de hoy: <b>{stops.length}</b> paradas
-                {stops.length ? ` · ${pending} por visitar` : ''}
+                Ruta de hoy: <b>{stops.length}</b> paradas
+                {stops.length ? (
+                  <>
+                    {' '}
+                    · <b>{pending}</b> por visitar
+                  </>
+                ) : (
+                  ''
+                )}
               </>
             )}
           </span>
+          <span class="t-go" aria-hidden="true">
+            →
+          </span>
         </a>
-        <a class="tile" href="/equipo/pitch" data-tile="pitch">
+
+        <a class="tile" href="/equipo/pitch" data-tile="pitch" style="--i:1">
+          <span class="t-idx">02</span>
+          <svg class="t-art" viewBox="0 0 400 180" aria-hidden="true">
+            <g class="lap">
+              <rect x="70" y="22" width="220" height="132" rx="10" />
+              <rect class="scr" x="80" y="32" width="200" height="112" rx="3" />
+              <rect class="ln strong" x="94" y="48" width="84" height="10" rx="2" />
+              <rect class="ln" x="94" y="66" width="116" height="6" rx="2" />
+              <rect class="ln" x="94" y="78" width="100" height="6" rx="2" />
+              <rect class="cta" x="94" y="94" width="50" height="16" rx="8" />
+              <rect class="pic" x="200" y="48" width="66" height="62" rx="6" />
+              <path class="base" d="M48 154 H312 L326 166 H34 Z" />
+            </g>
+            <g class="ph">
+              <rect x="290" y="62" width="62" height="112" rx="12" />
+              <rect class="in" x="298" y="84" width="34" height="11" rx="5" />
+              <rect class="out" x="310" y="101" width="34" height="16" rx="5" />
+              <rect class="in" x="298" y="123" width="28" height="11" rx="5" />
+              <rect class="out" x="306" y="140" width="38" height="18" rx="5" />
+            </g>
+          </svg>
           <span class="t-name">PITCH</span>
           <span class="t-sub">Demos listas · presentar · cerrar</span>
           <span class="t-live">
             {nextDemo ? (
               <>
-                <b>{nextDemo.name}</b> · {rubroLabels[nextDemo.rubro as RubroId] ?? nextDemo.rubro}{' '}
-                · lista
+                Siguiente: <b>{nextDemo.name}</b> ·{' '}
+                {rubroLabels[nextDemo.rubro as RubroId] ?? nextDemo.rubro}
               </>
             ) : (
               'Aún no hay demos aprobadas'
             )}
           </span>
+          <span class="t-go" aria-hidden="true">
+            →
+          </span>
         </a>
-        <a class="tile" href="/equipo/contenido" data-tile="contenido">
+
+        <a class="tile" href="/equipo/contenido" data-tile="contenido" style="--i:2">
+          <span class="t-idx">03</span>
+          <svg class="t-art" viewBox="0 0 400 180" aria-hidden="true">
+            {[0, 1, 2].map((k) => (
+              <g class="doc" style={`--k:${k}`}>
+                <rect x={90 + k * 26} y={20 + k * 14} width="190" height="126" rx="10" />
+                <rect
+                  class="ln strong"
+                  x={108 + k * 26}
+                  y={38 + k * 14}
+                  width="70"
+                  height="8"
+                  rx="2"
+                />
+                <rect class="ln" x={108 + k * 26} y={56 + k * 14} width="150" height="5" rx="2" />
+                <rect class="ln" x={108 + k * 26} y={67 + k * 14} width="130" height="5" rx="2" />
+                <rect class="ln" x={108 + k * 26} y={78 + k * 14} width="140" height="5" rx="2" />
+                <rect class="tag" x={226 + k * 26} y={36 + k * 14} width="38" height="12" rx="6" />
+              </g>
+            ))}
+          </svg>
           <span class="t-name">CONTENIDO</span>
-          <span class="t-sub">Ideas · guiones · grabar · publicar</span>
+          <span class="t-sub">Guiones por proyecto y fecha · producir</span>
           <span class="t-live">
             {videos === null ? (
-              'Tus videos, de la idea a publicados'
+              'Tus guiones, ordenados por fecha'
             ) : (
               <>
-                <b>{inScript}</b> en guion · <b>{toRecord}</b> por grabar
+                <b>{videos.length}</b> {videos.length === 1 ? 'video' : 'videos'} ·{' '}
+                <b>{scriptCount}</b> {scriptCount === 1 ? 'guion' : 'guiones'}
                 {nextVideo && (
                   <>
                     {' '}
-                    · próximo: <b>{nextVideo.title}</b>
+                    · {shortDate(nextVideo.date)}: <b>{nextVideo.title}</b>
                   </>
                 )}
               </>
             )}
           </span>
+          <span class="t-go" aria-hidden="true">
+            →
+          </span>
         </a>
       </nav>
+
       <nav class="quick" aria-label="Accesos rápidos">
         <a href="/equipo/admin#ruta">Ruta de hoy</a>
         {nextDemo && <a href={`/equipo/pitch/${nextDemo.id}`}>Presentar última demo</a>}
@@ -204,12 +269,31 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
 
 <script>
   import { blip, soundOn, toggleSound } from '@/components/equipo/sfx';
+  import { startCinema, type Cinema, type Mood } from '@/components/equipo/pitch/cinema';
 
   const hub = document.querySelector<HTMLElement>('[data-hub]');
   const tiles = [...document.querySelectorAll<HTMLAnchorElement>('[data-tile]')];
   const soundBtn = document.querySelector<HTMLButtonElement>('[data-sound]');
   const paint = () => soundBtn?.setAttribute('aria-pressed', String(soundOn()));
   paint();
+
+  // Fondo vivo: el mismo motor del pitch, sin fotos (relieve procedural en cian).
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-cinema]');
+  let cinema: Cinema | null = null;
+  if (canvas && hub) {
+    try {
+      cinema = startCinema(canvas, {
+        photos: [],
+        accent: getComputedStyle(hub).getPropertyValue('--color-cyan'),
+        still: reduced || (navigator.hardwareConcurrency ?? 4) < 4,
+      });
+    } catch {
+      cinema = null;
+    }
+    hub.classList.toggle('has-gl', Boolean(cinema));
+  }
+  const moods: Record<string, Mood> = { admin: 'deep', pitch: 'stage', contenido: 'deep' };
 
   const focusTile = (i: number) => {
     const t = tiles[(i + tiles.length) % tiles.length];
@@ -219,6 +303,7 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
     t.addEventListener('focus', () => {
       if (hub && hub.dataset.focus !== t.dataset.tile) {
         hub.dataset.focus = t.dataset.tile ?? 'admin';
+        cinema?.setMood(moods[hub.dataset.focus] ?? 'deep');
         blip('focus');
       }
     });
@@ -240,7 +325,8 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
       paint();
     }
   });
-  focusTile(0);
+  cinema?.setMood('deep');
+  if (matchMedia('(min-width: 981px)').matches) focusTile(0);
   requestAnimationFrame(() => hub?.classList.add('is-ready'));
 </script>
 
@@ -253,99 +339,49 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
     overflow: hidden;
     isolation: isolate;
   }
-  .bg,
-  .bg-art,
-  .vignette {
+
+  /* Fondo cinematográfico (pitch/cinema.ts); sin WebGL2 queda el degradado */
+  .cinema {
     position: absolute;
     inset: 0;
-  }
-  .bg {
     z-index: -1;
-    background: var(--color-bg);
+    background:
+      radial-gradient(90% 70% at 75% 20%, var(--color-cyan-a12), transparent 60%), var(--color-bg);
   }
-  .bg-art {
+  .cinema canvas {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     opacity: 0;
-    transform: scale(1.04);
-    transition:
-      opacity var(--dur-reveal) var(--ease-enter),
-      transform var(--dur-reveal) var(--ease-enter);
+    transition: opacity 1.6s var(--ease-enter);
   }
-  .hub[data-focus='admin'] .bg-admin,
-  .hub[data-focus='pitch'] .bg-pitch,
-  .hub[data-focus='contenido'] .bg-contenido {
-    opacity: 1;
-    transform: none;
+  .hub.has-gl .cinema canvas {
+    opacity: 0.75;
   }
-  .contours path {
-    fill: none;
-    stroke: var(--color-cyan-a12);
-    stroke-width: 1;
-  }
-  .route {
-    fill: none;
-    stroke: var(--color-cyan);
-    stroke-width: 2;
-    stroke-dasharray: 6 7;
-  }
-  .stop {
-    fill: var(--color-cyan);
-  }
-  .stop.done {
-    fill: var(--color-violet-soft);
-  }
-  .lp-body,
-  .pm-body {
-    fill: var(--color-surface-strong);
-  }
-  .lp-screen {
-    fill: var(--color-surface);
-  }
-  .lp-line {
-    fill: var(--color-border-strong);
-  }
-  .lp-line.strong {
-    fill: var(--color-text-dim);
-  }
-  .lp-cta {
-    fill: var(--color-cyan);
-  }
-  .lp-art {
-    fill: var(--color-violet-a25);
-  }
-  .lp-base {
-    fill: var(--color-surface-raised);
-  }
-  .pm-in {
-    fill: var(--pitch-wa-in);
-  }
-  .pm-out {
-    fill: var(--pitch-wa-out);
-  }
-  .vignette {
+  .shade {
+    position: absolute;
+    inset: 0;
     background:
-      radial-gradient(
-        70% 60% at 50% 40%,
-        transparent 0%,
-        var(--color-bg-a78) 70%,
-        var(--color-bg) 100%
+      linear-gradient(
+        180deg,
+        rgb(5 6 8 / 0.55),
+        transparent 30%,
+        transparent 55%,
+        rgb(5 6 8 / 0.9)
       ),
-      linear-gradient(to top, var(--color-bg) 0%, transparent 45%);
+      linear-gradient(90deg, rgb(5 6 8 / 0.7), transparent 60%);
   }
+
   .hud {
     display: flex;
     align-items: center;
     gap: 20px;
     padding: 22px clamp(20px, 4vw, 56px);
-    font-size: 13px;
-    color: var(--color-text-dim);
-    font-variant-numeric: tabular-nums;
   }
   .brand {
     font: 600 14px var(--font-heading);
     letter-spacing: 0.08em;
-    color: var(--color-text);
   }
   .brand i {
     font-style: normal;
@@ -353,7 +389,8 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
   }
   .status {
     margin-left: auto;
-    text-align: right;
+    color: var(--color-text-dim);
+    font-size: 13px;
   }
   .status::first-letter {
     text-transform: uppercase;
@@ -364,18 +401,26 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
     border-radius: 999px;
     border: 1px solid var(--color-border-strong);
     background: transparent;
-    color: var(--color-text-dim);
+    color: var(--color-text);
     font: 500 13px var(--font-body);
     cursor: pointer;
   }
   .sound[aria-pressed='true'] {
+    border-color: var(--color-cyan);
     color: var(--color-cyan);
-    border-color: var(--color-cyan-a42);
   }
+  .sound:focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 3px;
+  }
+
   .stage {
-    align-self: end;
+    display: grid;
+    align-content: end;
+    gap: clamp(28px, 4vh, 48px);
     padding: 0 clamp(20px, 4vw, 56px) 20px;
   }
+
   .sr {
     position: absolute;
     width: 1px;
@@ -383,147 +428,378 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
     overflow: hidden;
     clip: rect(0 0 0 0);
   }
-  .tiles {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(14px, 2vw, 28px);
-    max-width: 1440px;
+
+  /* Saludo y números del día */
+  .hero-k {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    color: var(--color-cyan);
+    font: 500 12px var(--font-mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
   }
-  @media (max-width: 980px) {
-    .tiles {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  .hero-k span {
+    width: 40px;
+    height: 1px;
+    background: var(--color-cyan);
+  }
+  .hero-t {
+    margin: 14px 0 0;
+    font: 300 clamp(48px, 7.4vw, 120px) / 0.95 var(--font-heading);
+    letter-spacing: -0.035em;
+    opacity: 0;
+    transform: translateY(30px);
+    transition:
+      opacity 1s var(--ease-enter),
+      transform 1.2s var(--ease-enter);
+  }
+  .hub.is-ready .hero-t {
+    opacity: 1;
+    transform: none;
+  }
+  .kpis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 0;
+    margin: clamp(20px, 3vh, 34px) 0 0;
+  }
+  .kpis div {
+    display: grid;
+    gap: 6px;
+    padding: 0 clamp(18px, 2.4vw, 36px);
+    border-left: 1px solid var(--color-border-strong);
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 0.8s var(--ease-enter),
+      transform 0.8s var(--ease-enter);
+    transition-delay: calc(300ms + var(--i) * 90ms);
+  }
+  .kpis div:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .hub.is-ready .kpis div {
+    opacity: 1;
+    transform: none;
+  }
+  .kpis dt {
+    order: 2;
+    color: var(--color-text-dim);
+    font-size: 13px;
+  }
+  .kpis dd {
+    margin: 0;
+    font: 300 clamp(30px, 3vw, 46px) / 1 var(--font-heading);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Módulos: paneles de vidrio; el elegido se abre */
+  .tiles {
+    display: flex;
+    gap: 14px;
+    min-height: clamp(300px, 40vh, 380px);
   }
   .tile {
     position: relative;
+    flex: 1 1 0;
+    min-width: 0;
     display: grid;
-    gap: 6px;
-    padding: clamp(22px, 3vw, 40px);
-    min-height: clamp(180px, 26vh, 280px);
-    align-content: end;
-    border-radius: 20px;
-    background: var(--color-surface-a90);
-    border: 1px solid var(--color-border-strong);
+    grid-template-rows: auto 1fr auto auto auto;
+    padding: 22px 26px 24px;
+    border-radius: 26px;
+    background: var(--pitch-glass);
+    border: 1px solid var(--color-border);
+    backdrop-filter: blur(18px) saturate(130%);
     color: var(--color-text);
     text-decoration: none;
     overflow: hidden;
-    transform: translateY(16px);
     opacity: 0;
+    transform: translateY(40px);
     transition:
-      transform var(--dur-base) var(--ease-spring),
-      border-color var(--dur-base) var(--ease-enter),
-      box-shadow var(--dur-base) var(--ease-enter),
-      opacity var(--dur-reveal) var(--ease-enter);
+      flex-grow 0.7s var(--ease-enter),
+      border-color 0.4s var(--ease-enter),
+      box-shadow 0.4s var(--ease-enter),
+      opacity 0.9s var(--ease-enter),
+      transform 0.9s var(--ease-enter);
+    transition-delay: 0s, 0s, 0s, calc(450ms + var(--i) * 120ms), calc(450ms + var(--i) * 120ms);
   }
   .hub.is-ready .tile {
-    transform: none;
     opacity: 1;
+    transform: none;
   }
-  .hub.is-ready .tile + .tile {
-    transition-delay: 0s, 0s, 0s, 120ms;
-  }
-  .hub.is-ready .tile + .tile + .tile {
-    transition-delay: 0s, 0s, 0s, 240ms;
-  }
-  .film {
-    opacity: 0.5;
-  }
-  .film rect {
-    fill: var(--color-surface-strong);
-  }
-  .film .hole {
-    fill: var(--color-bg);
-  }
-  .film .frame {
-    fill: var(--color-surface-raised);
-    stroke: var(--color-border-strong);
-  }
-  .film .play {
-    fill: var(--color-cyan);
-  }
-  .film .wave {
-    fill: none;
-    stroke: var(--color-violet-a25);
-    stroke-width: 3;
-  }
-  .tile::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      105deg,
-      transparent 35%,
-      var(--color-cyan-a12) 50%,
-      transparent 65%
-    );
-    transform: translateX(-100%);
-    pointer-events: none;
-  }
-  .tile:focus-visible,
   .tile:focus {
     outline: none;
-    transform: scale(1.03);
-    border-color: var(--color-cyan);
+  }
+  .tile:focus,
+  .tile:focus-visible {
+    flex-grow: 1.7;
+    border-color: var(--color-cyan-a42);
     box-shadow:
-      0 0 0 1px var(--color-cyan),
-      0 24px 70px -20px var(--color-cyan-a42);
+      0 0 0 1px var(--color-cyan-a25),
+      0 40px 90px -40px var(--color-cyan-a42);
   }
-  .tile:focus::after {
-    animation: sweep var(--dur-reveal) var(--ease-enter);
+  .tile:focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 4px;
   }
-  @keyframes sweep {
-    to {
-      transform: translateX(100%);
-    }
+  .t-idx {
+    font: 500 12px var(--font-mono);
+    color: var(--color-muted);
+  }
+  .tile:focus .t-idx {
+    color: var(--color-cyan);
+  }
+  .t-art {
+    align-self: center;
+    justify-self: center;
+    width: min(100%, 420px);
+    height: auto;
+    max-height: 170px;
+    opacity: 0.5;
+    transform: scale(0.94);
+    transition:
+      opacity 0.6s var(--ease-enter),
+      transform 0.8s var(--ease-enter);
+    fill: none;
+    stroke: var(--color-text-dim);
+    stroke-width: 1.4;
+  }
+  .tile:focus .t-art {
+    opacity: 1;
+    transform: none;
   }
   .t-name {
-    font: 600 clamp(34px, 3.6vw, 60px) / 1 var(--font-heading);
+    font: 600 clamp(30px, 3vw, 50px) / 1 var(--font-heading);
     letter-spacing: 0.02em;
   }
   .t-sub {
+    margin-top: 8px;
     color: var(--color-text-dim);
-    font-size: 15px;
+    font-size: 14px;
   }
   .t-live {
-    margin-top: 14px;
+    margin-top: 16px;
     padding-top: 14px;
     border-top: 1px solid var(--color-border);
     color: var(--color-text-soft);
-    font-size: 15px;
+    font-size: 14px;
     font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .t-live b {
     color: var(--color-cyan);
     font-weight: 600;
   }
+  .t-go {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text-dim);
+    transition:
+      transform 0.5s var(--ease-enter),
+      background-color 0.4s,
+      color 0.4s,
+      border-color 0.4s;
+  }
+  .tile:focus .t-go {
+    transform: rotate(-45deg);
+    background: var(--color-cyan);
+    border-color: var(--color-cyan);
+    color: var(--color-bg);
+  }
+
+  /* Arte de cada módulo */
+  .grid path {
+    stroke: var(--color-border);
+    stroke-width: 1;
+  }
+  .route {
+    stroke: var(--color-cyan);
+    stroke-width: 2;
+    stroke-dasharray: 6 6;
+    animation: dash 1.6s linear infinite;
+  }
+  @keyframes dash {
+    to {
+      stroke-dashoffset: -24;
+    }
+  }
+  .stop {
+    fill: var(--color-cyan);
+    stroke: var(--color-bg);
+    stroke-width: 2;
+  }
+  .stop.done {
+    fill: var(--color-muted);
+  }
+  .radar circle {
+    stroke: var(--color-cyan-a25);
+  }
+  .radar .sweep {
+    fill: var(--color-cyan-a12);
+    stroke: none;
+    transform-origin: 200px 90px;
+    animation: sweep 4s linear infinite;
+  }
+  @keyframes sweep {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .lap .scr {
+    fill: var(--color-surface);
+  }
+  .lap .ln,
+  .doc .ln {
+    fill: var(--color-border-strong);
+    stroke: none;
+  }
+  .lap .ln.strong,
+  .doc .ln.strong {
+    fill: var(--color-text-dim);
+  }
+  .lap .cta,
+  .doc .tag {
+    fill: var(--color-cyan);
+    stroke: none;
+  }
+  .lap .pic {
+    fill: var(--color-violet);
+    stroke: none;
+    opacity: 0.55;
+  }
+  .ph rect:first-child {
+    fill: var(--color-bg);
+  }
+  .ph .in {
+    fill: var(--color-border-strong);
+    stroke: none;
+  }
+  .ph .out {
+    fill: var(--color-whatsapp-a42);
+    stroke: none;
+  }
+  .tile:focus .ph {
+    animation: ph-bob 3s ease-in-out infinite alternate;
+  }
+  @keyframes ph-bob {
+    to {
+      transform: translateY(-6px);
+    }
+  }
+  .doc rect:first-child {
+    fill: var(--color-surface);
+  }
+  .doc .tag {
+    opacity: 0;
+  }
+  .doc:last-child .tag {
+    opacity: 1;
+  }
+  .doc {
+    transition: transform 0.7s var(--ease-enter);
+  }
+  .tile:focus .doc {
+    transform: translateX(calc((var(--k) - 1) * 14px));
+  }
+
   .quick {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 22px;
+    gap: 8px;
   }
   .quick a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-    padding: 0 18px;
-    border-radius: 12px;
-    background: var(--color-fill-faint);
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
     border: 1px solid var(--color-border);
+    background: var(--color-bg-a78);
     color: var(--color-text-soft);
-    text-decoration: none;
     font-size: 14px;
-    transition: border-color var(--dur-fast) var(--ease-enter);
+    text-decoration: none;
+    transition:
+      border-color 0.3s,
+      color 0.3s;
   }
   .quick a:hover,
   .quick a:focus-visible {
     border-color: var(--color-cyan-a42);
     color: var(--color-text);
   }
+  .quick a:focus-visible {
+    outline: 2px solid var(--color-cyan);
+    outline-offset: 3px;
+  }
   .keys {
     margin: 0;
-    padding: 12px clamp(20px, 4vw, 56px) 20px;
+    padding: 0 clamp(20px, 4vw, 56px) 18px;
     color: var(--color-muted);
     font-size: 12px;
+  }
+
+  @media (max-width: 980px) {
+    .hub {
+      overflow: visible;
+    }
+    .stage {
+      align-content: start;
+      padding-top: 8vh;
+    }
+    .tiles {
+      flex-direction: column;
+      min-height: 0;
+    }
+    .tile {
+      flex: none;
+      grid-template-rows: auto auto auto auto;
+      padding: 20px 22px;
+    }
+    .status {
+      display: none;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px 12px;
+    }
+    .kpis div,
+    .kpis div:first-child {
+      padding: 10px 0 0;
+      border-left: 0;
+      border-top: 1px solid var(--color-border-strong);
+    }
+    .t-art {
+      display: none;
+    }
+    .tile:focus,
+    .tile:focus-visible {
+      flex-grow: 1;
+    }
+    .t-live {
+      white-space: normal;
+    }
+    .keys {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hub *,
+    .hub *::before {
+      animation: none !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 </style>
