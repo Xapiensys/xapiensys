@@ -1,0 +1,205 @@
+---
+import script from './guion.json';
+---
+
+<section id="piloto">
+  <div>
+    <small>PILOTO 01 · VERTICAL · 60 S</small>
+    <h2>¿Cobrarías este pedido?</h2>
+  </div>
+  <button type="button" aria-haspopup="dialog" id="ver-piloto">
+    ▶ Ver piloto
+  </button>
+  <dialog aria-label="¿Cobrarías este pedido?" data-script={JSON.stringify(script)}>
+    <header>
+      <strong>El pedido de la ferretería</strong>
+      <button type="button" id="cerrar-piloto">
+        Cerrar
+      </button>
+    </header>
+    <p role="status"></p>
+    <canvas width="720" height="1280" aria-label="Piloto vertical con subtítulos"></canvas>
+    <audio controls preload="none" aria-label="Reproducción del piloto"></audio>
+    <div class="chapters">
+      <button type="button" data-start="0">
+        Inicio
+      </button>
+      <button type="button" data-start="22.6">
+        Mensaje
+      </button>
+      <button type="button" data-start="29.1">
+        Cambio
+      </button>
+      <button type="button" data-start="44">
+        Total
+      </button>
+      <button type="button" data-start="55.1">
+        Reto
+      </button>
+    </div>
+    <details>
+      <summary>Guion y respuesta del reto</summary>
+      {script.map(([, line]) => (
+        <p>{line}</p>
+      ))}
+      <strong>Sin la brocha quedan S/ 146.</strong>
+    </details>
+  </dialog>
+</section>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#piloto dialog')!;
+  const canvas = dialog.querySelector('canvas')!;
+  const audio = dialog.querySelector('audio')!;
+  const status = dialog.querySelector('p')!;
+  let film: ReturnType<typeof import('./film.mjs').createFilm> | undefined;
+  let raf = 0;
+  let session = 0;
+  function draw() {
+    cancelAnimationFrame(raf);
+    film?.frame(audio.currentTime);
+    if (!audio.paused && film) raf = requestAnimationFrame(draw);
+  }
+  audio.onplay = audio.onpause = audio.onseeked = draw;
+  audio.onplaying = () => {
+    status.textContent = '';
+    draw();
+  };
+  audio.onerror = () => {
+    if (dialog.open && audio.hasAttribute('src'))
+      status.textContent = 'No se pudo reproducir la pista de audio.';
+  };
+  dialog.querySelectorAll<HTMLButtonElement>('[data-start]').forEach((button) => {
+    button.onclick = () => {
+      if (film) {
+        audio.currentTime = Number(button.dataset.start);
+        draw();
+      }
+    };
+  });
+  document.querySelector<HTMLButtonElement>('#cerrar-piloto')!.onclick = () => dialog.close();
+  dialog.onclose = () => {
+    session++;
+    cancelAnimationFrame(raf);
+    film?.dispose();
+    film = undefined;
+    audio.pause();
+    if (audio.src) URL.revokeObjectURL(audio.src);
+    audio.removeAttribute('src');
+    audio.load();
+    dialog.querySelector('details')!.open = false;
+  };
+  document.querySelector<HTMLButtonElement>('#ver-piloto')!.onclick = async () => {
+    const id = ++session;
+    canvas.hidden = true;
+    status.textContent = 'Preparando el piloto…';
+    dialog.showModal();
+    try {
+      const [module, blob] = await Promise.all([
+        import('./film.mjs'),
+        fetch('/api/equipo/piloto').then((r) => {
+          if (!r.ok || !r.headers.get('content-type')?.startsWith('audio/')) throw new Error();
+          return r.blob();
+        }),
+        document.fonts.load('700 64px "Space Grotesk"'),
+      ]);
+      if (id !== session || !dialog.open) return;
+      film = module.createFilm(canvas, JSON.parse(dialog.dataset.script!));
+      film.frame(0);
+      canvas.hidden = false;
+      audio.src = URL.createObjectURL(blob);
+      status.textContent = '';
+      await audio.play().catch(() => {
+        if (id === session) status.textContent = 'Pulsa reproducir para empezar.';
+      });
+    } catch {
+      if (id === session)
+        status.textContent =
+          'No se pudo cargar el piloto. Comprueba tu sesión y vuelve a intentarlo.';
+    }
+  };
+</script>
+<style>
+  #piloto {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    border: 1px solid #377872;
+    background: linear-gradient(110deg, #123636, #0a171d);
+    padding: 18px 22px;
+    border-radius: 18px;
+    margin: 24px 0;
+    color: #fff9e8;
+    scroll-margin-top: 92px;
+  }
+  small {
+    letter-spacing: 0.13em;
+    color: #72f1d3;
+    font-size: 11px;
+  }
+  h2 {
+    font: 500 23px var(--font-heading);
+    margin: 4px 0 0;
+  }
+  button {
+    border: none;
+    cursor: pointer;
+    border-radius: 30px;
+    padding: 10px 14px;
+    background: #1b3b40;
+    color: inherit;
+    font: inherit;
+  }
+  #ver-piloto,
+  button:hover {
+    background: #62efd0;
+    color: #08181b;
+  }
+  dialog {
+    background: #071518;
+    color: #fff9e8;
+    border: 1px solid #377872;
+    border-radius: 20px;
+    width: min(455px, 96vw);
+    max-height: 96dvh;
+    margin: auto;
+    padding: 12px;
+    font-size: 14px;
+  }
+  dialog::backdrop {
+    background: #02090bea;
+  }
+  header,
+  .chapters {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .chapters button {
+    font-size: 13px;
+    padding: 10px 7px;
+    flex: auto;
+  }
+  canvas:not([hidden]) {
+    display: block;
+    width: min(100%, max(155px, calc((94dvh - 230px) * 0.5625)));
+    margin: 8px auto;
+    border-radius: 10px;
+  }
+  audio {
+    width: 100%;
+    display: block;
+    margin: 8px 0;
+  }
+  summary {
+    cursor: pointer;
+    padding: 10px 0;
+    color: #72f1d3;
+  }
+  p:empty {
+    display: none;
+  }
+</style>

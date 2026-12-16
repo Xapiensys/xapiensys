@@ -6,6 +6,7 @@
 import EquipoLayout from '@/layouts/EquipoLayout.astro';
 import EqNav from '@/components/equipo/EqNav.astro';
 import '@/components/equipo/eq.css';
+import Piloto from '@/components/equipo/piloto/Piloto.astro';
 import Board from '@/components/equipo/videos/Board';
 import { isAdmin } from '@/lib/server/adminAuth';
 
@@ -22,6 +23,7 @@ Astro.response.headers.set('x-robots-tag', 'noindex');
     <p class="eq-lede">
       Elige un proyecto, prepara la secuencia y monta el video aquí. Cada versión conserva su propia producción.
     </p>
+    <Piloto />
     <Board client:load />
     <p class="adv">
       <a href="/equipo/contenido/avanzado">Estudio avanzado</a> · investigación, versiones A/B,

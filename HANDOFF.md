@@ -1,9 +1,13 @@
 # Xapiensys Content Engine V4 · xapiensys
 
-Agente activo: Codex · primer corte automático en Contenido
-Fase actual: reducir pasos manuales y verificar recuperación sin facturación
-Tarea asignada: del guion al video desde el navegador, con presupuesto explícito y revisión
-Rama de trabajo: codex/primer-corte. Restauración: 9c47187.
+Agente activo: Codex · piloto vertical original
+Fase actual: demo de un minuto sin consultas a proveedores
+Tarea asignada: identidad visual, animación de producto, voz, mezcla y reproducción en estudio privado
+Rama de trabajo: codex/piloto-vertical. Restauración: 1a85702.
+Piloto 01 terminado · /equipo/contenido#piloto. Guion de 17 entradas, animación Three.js bajo demanda, narración Piper es_MX-ald-medium y mezcla original en /api/equipo/piloto con sesión de administrador. El MP4 1080 × 1920 de 60 s queda fuera del despliegue. Sin WebGL se muestran fichas de texto. Piloto dirigido manualmente, independiente del generador con proveedores.
+Validación del piloto · 38 pruebas, check, build, Chromium a 390 y 1280 px, inicio de sesión local, salto, pausa, cierre, reapertura y bloqueo 401 anónimo. Verificación completa de 1440 fotogramas y audio a −16 LUFS.
+
+## Estudio previo
 Estado: continuación del estudio solicitado dentro de Contenido. Despliegue web, sin contratación ni publicación en redes. Primer corte desde Dirección, límite, reanudación y mediciones manuales en Entregas.
 Validación: 37 pruebas, check, build y lint dirigido. Chromium con base PGlite aislada, proveedores simulados y archivos locales. Límite insuficiente sin consultas, interrupción al generar voz, reanudación de tres recursos sin repetir el resto, video recuperado al recargar, apertura y métricas. Prueba de montaje sin IA. No usar dos ensayos que editen a la vez la misma base de ejemplo, ya que se rechaza la edición obsoleta con 409.
 Limitaciones: producción real con dos proveedores requiere claves válidas y saldo. No se han usado cuentas reales. El formato de la copia depende del navegador. Los medios solo viven en IndexedDB. La generación automática usa imágenes estáticas y voz. No hay garantías de audiencia. Detalles en docs/ESTUDIO_WEB.md.
