@@ -99,3 +99,5 @@ Reutiliza activos existentes y trátalos como ilustraciones conceptuales, nunca 
 Codex en codex/content-v4. Alcance, turnos y pruebas en [HANDOFF.md](../HANDOFF.md). Conserva Command, FORJA, PITCH y agenda.
 
 MVP probado localmente en 06cc261. Sin push ni despliegue. Véanse [pruebas y límites](CONTENT_ENGINE.md). El turno de edición queda libre.
+
+**2026-12-16 — SEO de marca (Claude Code).** Google mostraba «xapiensys.com» como nombre del sitio y la portada salía 4.ª al buscar «xapiensys» (encima: Xapiens de Indonesia y del MIT). Cambios: se quitó `xapiensys.com` de `alternateNames` (`src/lib/site.ts`), logo de Schema en PNG 512×512, title de portada «Xapiensys | Software, IA y páginas web para empresas en Perú» y la marca en el texto visible del hero. Pendiente (Jefferson): en Search Console, inspeccionar `https://xapiensys.com/` y solicitar indexación; el nombre del sitio tarda días o semanas en actualizarse.
