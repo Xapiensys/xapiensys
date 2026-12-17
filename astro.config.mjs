@@ -5,6 +5,7 @@ import preact from '@astrojs/preact';
 import sitemap from '@astrojs/sitemap';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import pitch from './integrations/pitch.mjs';
 import cspUnion from './integrations/csp-union.mjs';
 
 /**
@@ -32,6 +33,7 @@ export default defineConfig({
   build: { inlineStylesheets: 'always' },
   adapter: vercel({ maxDuration: 30 }),
   integrations: [
+    pitch(),
     preact(),
     sitemap({
       filter: (page) =>
@@ -61,6 +63,7 @@ export default defineConfig({
         optional: true,
       }),
       STUDIO_ANTHROPIC_KEY: envField.string({context:'server',access:'secret',optional:true}),
+      FAL_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       STUDIO_FAL_KEY: envField.string({context:'server',access:'secret',optional:true}),
       STUDIO_OPENAI_KEY: envField.string({context:'server',access:'secret',optional:true}),
       DATABASE_URL: envField.string({ context: 'server', access: 'secret', optional: true }),

@@ -1,3 +1,6 @@
+## Codex · Pitch público 2.1.0
+Rama codex/pitch-v2.1.0 desde e61e5d6. Integración de la cinemática de 42 segundos en /pitch y accesos desde el listado de PITCH y la ficha. Conserva FORJA, el reproductor privado y los contratos existentes. Código y notas de versión en apps/pitch.
+
 # Xapiensys Content Engine V4 · xapiensys
 
 Agente activo: Codex · catálogo público y Prompta

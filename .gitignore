@@ -16,3 +16,6 @@ capturas/
 
 # Medios locales de Content Engine V4
 media-workspace/
+
+# Generado desde apps/pitch por la integración de Astro
+/public/pitch/

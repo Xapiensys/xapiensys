@@ -9,6 +9,7 @@ import '@/components/equipo/eq.css';
 import { isAdmin } from '@/lib/server/adminAuth';
 import { limaToday, listDemos } from '@/lib/server/equipo';
 import { log } from '@/lib/server/http';
+import { pitchLink } from '@/lib/equipo/pitchLink';
 import { fixtures } from '@/lib/pitch/fixtures';
 import { rubroLabels, type RubroId } from '@/lib/pitch/contract';
 
@@ -54,6 +55,15 @@ const samples = Object.entries(fixtures).map(([slug, d]) => ({
   <EqNav current="pitch" />
   <main class="eq-page">
     <h1 class="eq-h1">PITCH</h1>
+    <section class="eq-card pl-item">
+      <div>
+        <b>Pitch de 42 segundos</b>
+        <small class="eq-muted">Personaliza la presentación y comparte el enlace por WhatsApp.</small>
+      </div>
+      <a class="eq-btn is-primary" href="/pitch" target="_blank" rel="noopener noreferrer">
+        Abrir cinemática
+      </a>
+    </section>
     <p class="eq-lede">
       Elige el negocio y presenta en pantalla completa. Teclas: → siguiente, ← anterior, 1–8 saltar,
       F pantalla completa, N notas, M modo, Esc salir.
@@ -89,6 +99,9 @@ const samples = Object.entries(fixtures).map(([slug, d]) => ({
                 <a class="eq-btn" href={`/equipo/objetivo/${d.prospectId}`}>
                   Ficha
                 </a>
+                <a class="eq-btn" href={pitchLink(d)} target="_blank" rel="noopener noreferrer">
+                  Pitch de 42 s
+                </a>
                 <a class="eq-btn is-primary" href={`/equipo/pitch/${d.id}`}>
                   Presentar
                 </a>
@@ -114,6 +127,9 @@ const samples = Object.entries(fixtures).map(([slug, d]) => ({
               <div class="pl-actions">
                 <a class="eq-btn" href={`/equipo/objetivo/${d.prospectId}`}>
                   Ficha
+                </a>
+                <a class="eq-btn" href={pitchLink(d)} target="_blank" rel="noopener noreferrer">
+                  Pitch de 42 s
                 </a>
                 <a class="eq-btn is-primary" href={`/equipo/pitch/${d.id}`}>
                   Presentar
@@ -202,6 +218,7 @@ const samples = Object.entries(fixtures).map(([slug, d]) => ({
   }
   .pl-actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
   }
 </style>

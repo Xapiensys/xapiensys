@@ -1,0 +1,433 @@
+/* Keep the player stationary when a short screen needs scrolling. */
+.stage.s4 {
+  max-width: min(1440px, 94vw);
+  inset: clamp(64px, 10.5dvh, 116px) var(--edge) max(13dvh, 76px);
+}
+.s4 .shot {
+  display: block;
+}
+.proposal {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #a6bad244 transparent;
+  font-size: clamp(14px, min(1.44cqw, 2.85cqh), 20px);
+  line-height: 1.3;
+}
+.proposalLayout {
+  min-height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: clamp(20px, 4cqw, 64px);
+  row-gap: 0.95em;
+  padding: 0.6em 0.3em;
+  align-content: center;
+}
+.proposalHeading {
+  align-self: end;
+}
+.proposalHeading > span {
+  display: flex;
+  align-items: center;
+  gap: 0.72em;
+  text-transform: uppercase;
+  color: #8cdfff;
+  font-size: max(12px, 0.78em);
+  line-height: 1.4;
+  font-weight: 650;
+  letter-spacing: 0.125em;
+}
+.proposalHeading > span:before {
+  content: '';
+  height: 2px;
+  width: 1.9em;
+  background: linear-gradient(90deg, #488bff, #78eaff);
+}
+.proposalHeading h2 {
+  font-weight: 615;
+  font-size: clamp(25px, min(2.9cqw, 5.85cqh), 46px);
+  line-height: 1.1;
+  letter-spacing: -0.05em;
+  margin-top: 0.23em;
+  overflow-wrap: anywhere;
+}
+.proposalHeading em {
+  font-style: normal;
+  color: #e8f2ff;
+}
+.receipt {
+  display: grid;
+  align-self: start;
+  gap: 0.48em;
+  min-width: 0;
+}
+.receipt li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.85em;
+  position: relative;
+  background: linear-gradient(110deg, #19253a9e, #1623377d);
+  border: 1px solid #9cb8ef26;
+  border-radius: 0.9em;
+  padding: 0.69em 0.94em;
+}
+.itemIcon {
+  display: grid;
+  place-items: center;
+  width: 2.45em;
+  height: 2.45em;
+  border-radius: 0.7em;
+  background: #489eff1c;
+  color: #81c2ff;
+}
+.itemIcon svg {
+  width: 1.35em;
+  height: 1.35em;
+}
+.itemIcon.benefit-ai {
+  background: #24d59d1a;
+  color: #77efb4;
+}
+.itemIcon.benefit-pdf {
+  color: #fcab96;
+  background: #ff937519;
+}
+.itemIcon.benefit-cash {
+  color: #c0a2ff;
+  background: #ad8bff1f;
+}
+.itemIcon.benefit-receipts {
+  color: #80e1ff;
+  background: #60d9fe1a;
+}
+.itemIcon.benefit-writing {
+  color: #ffc87c;
+  background: #ffaa2919;
+}
+.itemText {
+  min-width: 0;
+}
+.itemText h3 {
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  font-size: 1.03em;
+}
+.itemText p {
+  color: #b1bfd3;
+  margin-top: 0.16em;
+  font-size: max(13px, 0.89em);
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+}
+.itemPrice {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.98em;
+  color: #b8c7da;
+  text-align: right;
+  min-width: 4em;
+}
+.itemPrice s,
+.anchor s {
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: #f2c0ab;
+}
+.free {
+  display: block;
+  color: #76f2c3;
+  font-size: max(12px, 0.78em);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  margin-top: 0.23em;
+}
+.giftLabel {
+  font-size: max(11px, 0.7em);
+  font-weight: 620;
+  color: #ffda85;
+  display: inline-flex;
+  vertical-align: 0.12em;
+  align-items: center;
+  gap: 0.26em;
+  padding: 0.22em 0.5em;
+  background: #ffbe3020;
+  border-radius: 0.52em;
+  white-space: nowrap;
+  margin-right: 0.6em;
+  letter-spacing: 0.01em;
+}
+.giftLabel svg {
+  width: 1.05em;
+  height: 1.05em;
+}
+.pricePanel {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  position: relative;
+  text-align: center;
+  padding: 1.7em;
+  background:
+    radial-gradient(ellipse at 50% -15%, #24487988, transparent 63%),
+    linear-gradient(145deg, #142237, #0a1221);
+  border: 1px solid #91cfff40;
+  box-shadow:
+    inset 0 1px #bee0ff17,
+    0 18px 60px #0002;
+  border-radius: 1.65em;
+}
+.anchor {
+  color: #c4cfe1;
+  font-size: 1em;
+}
+.anchor s {
+  margin-left: 0.4em;
+  font-weight: 550;
+}
+.pricePanel h3 {
+  margin-top: 1.05em;
+  font-weight: 570;
+  letter-spacing: -0.015em;
+}
+.bigPrice {
+  font-size: 5.45em;
+  line-height: 1.08;
+  letter-spacing: -0.075em;
+  font-weight: 720;
+  white-space: nowrap;
+  margin: 0.015em 0 0.18em;
+}
+.bigPrice span {
+  font-size: 0.57em;
+  letter-spacing: -0.06em;
+  vertical-align: 0.17em;
+}
+.daily {
+  background: #0d3c36;
+  color: #96f5ce;
+  border: 1px solid #62ffb62e;
+  border-radius: 3em;
+  padding: 0.64em 1.2em;
+  font-size: max(0.91em, 14px);
+  line-height: 1.34;
+  font-weight: 510;
+}
+.daily span {
+  white-space: nowrap;
+}
+.trustSeal {
+  padding: 1.32em 0 1.24em;
+  margin: 1.4em 0 1.22em;
+  border-block: 1px dashed #a6c3e744;
+}
+.trustSeal strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  color: #93f4d1;
+  font-size: 1.43em;
+  letter-spacing: -0.035em;
+  font-weight: 720;
+}
+.trustSeal strong svg {
+  width: 1.32em;
+  height: 1.32em;
+}
+.trustSeal p {
+  font-size: 1em;
+  color: #d6dfec;
+  max-width: 27em;
+  line-height: 1.42;
+  margin: 0.48em auto 0;
+  text-wrap: pretty;
+}
+.trustSeal b {
+  font-weight: 590;
+  color: white;
+}
+.reservation p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  color: #d9e4f5;
+  margin: 0 0 0.9em;
+  font-size: max(13px, 0.9em);
+}
+.reservation p svg {
+  color: #8bcfff;
+}
+.reservation a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.56em;
+  border-radius: 100px;
+  min-height: 54px;
+  padding: 0.96em 1.08em;
+  background: linear-gradient(105deg, #8dffca, #55f0a7);
+  color: #06271d;
+  font-weight: 660;
+  letter-spacing: -0.024em;
+  box-shadow:
+    0 5px 30px #2be89a21,
+    inset 0 1px #fff8;
+  font-size: 1.01em;
+}
+.reservation a svg {
+  width: 1.48em;
+  height: 1.48em;
+}
+.reservation a span:last-child {
+  font-size: 1.32em;
+  line-height: 1;
+  transition: transform 0.22s;
+}
+.reservation a:hover,
+.reservation a:focus-visible {
+  box-shadow: 0 6px 36px #30eca54d;
+  transform: translateY(-2px);
+  background: #88ffca;
+}
+.reservation a:hover span:last-child {
+  transform: translateX(3px);
+}
+.reservation a:active {
+  transform: scale(0.98);
+}
+.entry .proposalLayout {
+  grid-template-rows: 1fr 1.35fr;
+}
+.entry .receipt li {
+  padding-block: 1.18em;
+}
+.entry .proposalHeading h2 {
+  font-size: clamp(30px, 4.1cqw, 64px);
+  text-wrap: balance;
+}
+@media (min-width: 961px) and (max-height: 800px) {
+  .receipt li {
+    padding-block: 0.58em;
+  }
+  .pricePanel {
+    padding: 1.35em;
+  }
+  .pricePanel h3 {
+    margin-top: 0.64em;
+  }
+  .trustSeal {
+    padding: 1em 0;
+    margin: 1em 0;
+  }
+  .proposalLayout {
+    row-gap: 0.68em;
+    padding-block: 0.25em;
+  }
+}
+@media (max-width: 960px), (max-aspect-ratio: 1/1) {
+  .stage.s4 {
+    inset: clamp(62px, 9.7dvh, 108px) 4% max(13dvh, 72px);
+  }
+  .proposalLayout,
+  .entry .proposalLayout {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    max-width: 630px;
+    margin: auto;
+    padding: 8px 4px 24px;
+    gap: 16px;
+  }
+  .proposal {
+    font-size: 16px;
+  }
+  .proposalHeading {
+    text-align: center;
+  }
+  .proposalHeading > span {
+    justify-content: center;
+    font-size: 12px;
+  }
+  .proposalHeading > span:before {
+    display: none;
+  }
+  .proposalHeading h2,
+  .entry .proposalHeading h2 {
+    font-size: clamp(23px, 6vw, 35px);
+  }
+  .pricePanel {
+    grid-column: 1;
+    grid-row: 2;
+    padding: 1.2em 1em;
+    border-radius: 1.3em;
+  }
+  .receipt {
+    grid-row: 3;
+  }
+  .pricePanel h3 {
+    margin-top: 0.55em;
+  }
+  .bigPrice {
+    font-size: clamp(60px, 9.7dvh, 84px);
+    margin-bottom: 0.12em;
+  }
+  .daily {
+    padding: 0.5em 1em;
+    border-radius: 1.2em;
+  }
+  .trustSeal {
+    padding: 0.92em 0;
+    margin: 1em 0;
+  }
+  .trustSeal strong {
+    font-size: 1.24em;
+  }
+  .reservation p {
+    font-size: 14px;
+  }
+  .reservation a {
+    font-size: 16px;
+    line-height: 1.25;
+    padding: 0.82em 1em;
+  }
+  .receipt li {
+    padding: 0.86em;
+    column-gap: 0.7em;
+  }
+  .itemText p {
+    font-size: 14px;
+  }
+}
+@media (max-width: 530px) {
+  .itemIcon {
+    display: none;
+  }
+  .receipt li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .itemPrice {
+    min-width: 3.4em;
+    font-size: 14px;
+  }
+  .giftLabel {
+    font-size: 12px;
+  }
+  .daily span {
+    white-space: normal;
+  }
+  .trustSeal p {
+    font-size: 15px;
+  }
+  .reservation p {
+    font-size: 13px;
+  }
+}
+@media (max-height: 600px) {
+  .stage.s4 {
+    inset: 51px var(--edge) 64px;
+  }
+  .proposalLayout {
+    align-content: start;
+  }
+}

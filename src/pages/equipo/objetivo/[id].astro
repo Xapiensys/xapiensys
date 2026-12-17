@@ -7,6 +7,7 @@ import EquipoLayout from '@/layouts/EquipoLayout.astro';
 import EqNav from '@/components/equipo/EqNav.astro';
 import '@/components/equipo/eq.css';
 import { isAdmin } from '@/lib/server/adminAuth';
+import { pitchLink } from '@/lib/equipo/pitchLink';
 import { getProspect } from '@/lib/server/equipo';
 import { log } from '@/lib/server/http';
 import { waDigits } from '@/lib/phone';
@@ -124,6 +125,9 @@ const notice = params.get('lead')
         )}
 
         <div class="eq-row acts">
+          <a class="eq-btn" href={pitchLink(p)} target="_blank" rel="noopener noreferrer">
+            Pitch de 42 s
+          </a>
           {p.mapsUrl && (
             <a class="eq-btn" href={p.mapsUrl} target="_blank" rel="noopener">
               Ver en Maps
