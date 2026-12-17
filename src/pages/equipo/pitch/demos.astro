@@ -15,7 +15,7 @@ import { rubroLabels, type RubroId } from '@/lib/pitch/contract';
 
 export const prerender = false;
 
-if (!isAdmin(Astro.cookies)) return Astro.redirect('/admin/login?next=/equipo/pitch');
+if (!isAdmin(Astro.cookies)) return Astro.redirect('/admin/login?next=/equipo/pitch/demos');
 Astro.response.headers.set('cache-control', 'no-store');
 Astro.response.headers.set('x-robots-tag', 'noindex');
 
@@ -54,13 +54,15 @@ const samples = Object.entries(fixtures).map(([slug, d]) => ({
 <EquipoLayout title="PITCH · demos">
   <EqNav current="pitch" />
   <main class="eq-page">
-    <h1 class="eq-h1">PITCH</h1>
+    <h1 class="eq-h1">Mis demos</h1>
     <section class="eq-card pl-item">
       <div>
         <b>Pitch de 42 segundos</b>
-        <small class="eq-muted">Personaliza la presentación y comparte el enlace por WhatsApp.</small>
+        <small class="eq-muted">
+          Personaliza la presentación y comparte el enlace por WhatsApp.
+        </small>
       </div>
-      <a class="eq-btn is-primary" href="/pitch" target="_blank" rel="noopener noreferrer">
+      <a class="eq-btn is-primary" href="/equipo/pitch">
         Abrir cinemática
       </a>
     </section>
@@ -99,7 +101,7 @@ const samples = Object.entries(fixtures).map(([slug, d]) => ({
                 <a class="eq-btn" href={`/equipo/objetivo/${d.prospectId}`}>
                   Ficha
                 </a>
-                <a class="eq-btn" href={pitchLink(d)} target="_blank" rel="noopener noreferrer">
+                <a class="eq-btn" href={pitchLink(d)}>
                   Pitch de 42 s
                 </a>
                 <a class="eq-btn is-primary" href={`/equipo/pitch/${d.id}`}>
@@ -128,7 +130,7 @@ const samples = Object.entries(fixtures).map(([slug, d]) => ({
                 <a class="eq-btn" href={`/equipo/objetivo/${d.prospectId}`}>
                   Ficha
                 </a>
-                <a class="eq-btn" href={pitchLink(d)} target="_blank" rel="noopener noreferrer">
+                <a class="eq-btn" href={pitchLink(d)}>
                   Pitch de 42 s
                 </a>
                 <a class="eq-btn is-primary" href={`/equipo/pitch/${d.id}`}>
@@ -174,7 +176,7 @@ const samples = Object.entries(fixtures).map(([slug, d]) => ({
   // Deja guardadas la ficha y el pitch de la ruta de hoy para abrirlos sin señal.
   const state = document.querySelector<HTMLElement>('[data-offline-state]');
   const urls = [
-    '/equipo/pitch',
+    '/equipo/pitch/demos',
     ...Array.from(
       document.querySelectorAll<HTMLAnchorElement>('[data-offline-list] a[href^="/equipo/"]'),
       (a) => a.getAttribute('href')!,

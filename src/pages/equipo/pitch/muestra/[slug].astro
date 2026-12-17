@@ -8,10 +8,10 @@ import { fixtures } from '@/lib/pitch/fixtures';
 export const prerender = false;
 
 const slug = Astro.params.slug ?? '';
-if (!isAdmin(Astro.cookies)) return Astro.redirect(`/admin/login?next=/equipo/pitch`);
+if (!isAdmin(Astro.cookies)) return Astro.redirect(`/admin/login?next=/equipo/pitch/demos`);
 Astro.response.headers.set('cache-control', 'no-store');
 Astro.response.headers.set('x-robots-tag', 'noindex');
-if (!Object.hasOwn(fixtures, slug)) return Astro.redirect('/equipo/pitch');
+if (!Object.hasOwn(fixtures, slug)) return Astro.redirect('/equipo/pitch/demos');
 const data = fixtures[slug as keyof typeof fixtures];
 ---
 
@@ -21,7 +21,7 @@ const data = fixtures[slug as keyof typeof fixtures];
     demoId={null}
     draft={true}
     link={null}
-    backHref="/equipo/pitch"
+    backHref="/equipo/pitch/demos"
     fichaHref={null}
   />
 </EquipoLayout>

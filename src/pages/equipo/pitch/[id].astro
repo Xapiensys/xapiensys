@@ -13,7 +13,7 @@ if (!isAdmin(Astro.cookies))
   return Astro.redirect(`/admin/login?next=/equipo/pitch/${Number.isInteger(id) ? id : ''}`);
 Astro.response.headers.set('cache-control', 'no-store');
 Astro.response.headers.set('x-robots-tag', 'noindex');
-if (!Number.isInteger(id) || id <= 0) return Astro.redirect('/equipo/pitch');
+if (!Number.isInteger(id) || id <= 0) return Astro.redirect('/equipo/pitch/demos');
 
 let found: Awaited<ReturnType<typeof getDemo>> = null;
 try {
@@ -21,7 +21,7 @@ try {
 } catch (error) {
   log('equipo.pitch', error);
 }
-if (!found) return Astro.redirect('/equipo/pitch?error=demo');
+if (!found) return Astro.redirect('/equipo/pitch/demos?error=demo');
 const { data, demo, prospect } = found;
 const link =
   demo.expiresAt && demo.expiresAt.getTime() > Date.now()

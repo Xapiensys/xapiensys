@@ -1,4 +1,4 @@
-/** El enlace público solo lleva datos comerciales. Nunca copiar toda la ficha o su token. */
+/** El enlace interno solo lleva datos comerciales. Nunca copiar toda la ficha o su token. */
 interface PublicBusiness {
   name: string;
   rubro: string;
@@ -28,5 +28,5 @@ export function pitchLink(business: PublicBusiness) {
     if (['https:', 'http:'].includes(protocol) && hostname)
       query.set('dominio', hostname.replace(/^www\./i, ''));
   }
-  return '/pitch?' + query.toString();
+  return '/equipo/pitch?' + query.toString();
 }

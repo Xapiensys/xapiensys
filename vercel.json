@@ -1,6 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "redirects": [
+    { "source": "/pitch", "destination": "/equipo/pitch", "permanent": false },
+    { "source": "/pitch/index.html", "destination": "/equipo/pitch", "permanent": false },
     {
       "source": "/index.html",
       "destination": "/",
@@ -17,15 +19,7 @@
       "permanent": false
     }
   ],
-  "rewrites": [{ "source": "/pitch", "destination": "/pitch/index.html" }],
   "headers": [
-    {
-      "source": "/pitch",
-      "headers": [
-        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
-        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
-      ]
-    },
     {
       "source": "/(.*)",
       "headers": [

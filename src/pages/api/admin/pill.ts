@@ -1,5 +1,5 @@
 /**
- * Barra del equipo en la web pública: solo responde con datos si hay sesión de /admin.
+ * Estadísticas de la cabecera de Equipo: solo responde con datos si hay sesión de /admin.
  * Sin sesión devuelve 204 y borra la pista `xp_team` para que el navegador deje de preguntar.
  */
 import type { APIRoute } from 'astro';

@@ -132,6 +132,7 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
           ? 'Sin base de datos: configura DATABASE_URL'
           : `${fecha} · ${facets!.visitsToday} visitas hoy · ${demos?.length ?? 0} demos listas`}
       </span>
+      <div data-team-menu></div>
       <button class="sound" type="button" data-sound aria-pressed="false" title="Sonido (S)">
         Sonido
       </button>
@@ -156,7 +157,7 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
         </a>
         <a class="tile" href="/equipo/pitch" data-tile="pitch">
           <span class="t-name">PITCH</span>
-          <span class="t-sub">Demos listas · presentar · cerrar</span>
+          <span class="t-sub">Cinemática de 42 s · demos · cierre</span>
           <span class="t-live">
             {nextDemo ? (
               <>
@@ -164,7 +165,7 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
                 · lista
               </>
             ) : (
-              'Aún no hay demos aprobadas'
+              'Personaliza y comparte por WhatsApp'
             )}
           </span>
         </a>
@@ -203,6 +204,8 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
 </EquipoLayout>
 
 <script>
+  import { bootTeamPill } from '@/components/admin/teamPill';
+  bootTeamPill();
   import { blip, soundOn, toggleSound } from '@/components/equipo/sfx';
 
   const hub = document.querySelector<HTMLElement>('[data-hub]');
@@ -341,6 +344,22 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
     font-size: 13px;
     color: var(--color-text-dim);
     font-variant-numeric: tabular-nums;
+  }
+  @media (max-width: 720px) {
+    .hud {
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 16px;
+    }
+    .hud .brand {
+      flex: 1;
+      font-size: 12px;
+    }
+    .hud .status {
+      order: 1;
+      width: 100%;
+      text-align: left;
+    }
   }
   .brand {
     font: 600 14px var(--font-heading);

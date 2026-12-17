@@ -855,3 +855,12 @@ a {
     height: clamp(32px, 9.75vw, 42px);
   }
 }
+
+@media (max-width: 375px) {
+  .home .tools {
+    gap: 4px;
+  }
+  .home .brand {
+    font-size: 16px;
+  }
+}

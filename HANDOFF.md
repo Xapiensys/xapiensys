@@ -1,3 +1,6 @@
+## Codex · Pitch de Equipo 2.2.0
+Desde 88cad29. /equipo/pitch abre la cinemática con sesión o enlace firmado de solo lectura por cinco días. El listado de FORJA sigue en /equipo/pitch/demos. Vercel redirige las rutas antiguas. La barra flotante se trasladó a la cabecera privada de Equipo. Respaldo de Sites privado. Pruebas y notas en apps/pitch/README.md.
+
 ## Codex · Pitch público 2.1.0
 Rama codex/pitch-v2.1.0 desde e61e5d6. Integración de la cinemática de 42 segundos en /pitch y accesos desde el listado de PITCH y la ficha. Conserva FORJA, el reproductor privado y los contratos existentes. Código y notas de versión en apps/pitch.
 

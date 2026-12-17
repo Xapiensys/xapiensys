@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { runInNewContext } from 'node:vm';
 
-test('El worker excluye el estudio de la navegación y la precarga, y conserva PITCH', async () => {
+test('El worker excluye el estudio y la cinemática, pero conserva las demos clásicas', async () => {
   const origin = 'https://example.org';
   const events = {};
   const requests = [];
@@ -18,7 +18,13 @@ test('El worker excluye el estudio de la navegación y la precarga, y conserva P
       return new Response('ok');
     },
   });
-  for (const path of ['/equipo/contenido', '/equipo/contenido?x=1', '/api/equipo/contenido']) {
+  for (const path of [
+    '/equipo/contenido',
+    '/equipo/contenido?x=1',
+    '/api/equipo/contenido',
+    '/equipo/pitch/',
+    '/equipo/pitch?firma=abc',
+  ]) {
     events.fetch({
       request: { method: 'GET', mode: 'navigate', url: origin + path },
       respondWith: () => assert.fail('Ruta privada interceptada'),
@@ -28,7 +34,13 @@ test('El worker excluye el estudio de la navegación y la precarga, y conserva P
   events.message({
     data: {
       type: 'precache',
-      urls: ['/equipo/contenido', '/equipo/pitch/../contenido', '/equipo/pitch'],
+      urls: [
+        '/equipo/contenido',
+        '/equipo/pitch/../contenido',
+        '/equipo/pitch',
+        '/equipo/pitch?firma=a',
+        '/equipo/pitch/demos',
+      ],
     },
     ports: [],
     waitUntil: (p) => {
@@ -36,5 +48,5 @@ test('El worker excluye el estudio de la navegación y la precarga, y conserva P
     },
   });
   await done;
-  assert.deepEqual(requests, ['/equipo/pitch']);
+  assert.deepEqual(requests, ['/equipo/pitch/demos']);
 });

@@ -1,12 +1,11 @@
 ---
 import AdminLayout from '@/layouts/AdminLayout.astro';
-import { adminEnabled, isAdmin } from '@/lib/server/adminAuth';
+import { adminEnabled, isAdmin, loginDestination } from '@/lib/server/adminAuth';
 
 export const prerender = false;
 
 // Solo destinos internos del equipo (evita redirecciones abiertas).
-const nextRaw = Astro.url.searchParams.get('next') ?? '';
-const next = /^\/(equipo|admin)(\/[\w/-]*)?$/.test(nextRaw) ? nextRaw : '';
+const next = loginDestination(Astro.url.searchParams.get('next'));
 if (isAdmin(Astro.cookies)) return Astro.redirect(next || '/admin/agenda');
 const error = Astro.url.searchParams.get('error');
 const messages: Record<string, string> = {

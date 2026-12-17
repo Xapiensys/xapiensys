@@ -18,4 +18,5 @@ capturas/
 media-workspace/
 
 # Generado desde apps/pitch por la integración de Astro
-/public/pitch/
+/public/pitch-assets/
+/apps/pitch/.generated/

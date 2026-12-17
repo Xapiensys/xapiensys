@@ -114,7 +114,7 @@ export function clean(data) {
 }
 export const fromUrl = () => clean(Object.fromEntries(new URLSearchParams(location.search)));
 export function linkFor(config) {
-  const url = new URL('/pitch', location.origin);
+  const url = new URL('/equipo/pitch', location.origin);
   Object.entries(config).forEach(([key, val]) => {
     if (val) url.searchParams.set(key, val);
   });
@@ -129,16 +129,18 @@ export const scenes = [
 ];
 export const starts = [0, 8, 18, 32, 42];
 export const art = [
-  '/pitch/art0.webp',
-  '/pitch/clinic0.webp',
-  '/pitch/art1.webp',
-  '/pitch/art2.webp',
-  '/pitch/art3.webp',
+  '/pitch-assets/art0.webp',
+  '/pitch-assets/clinic0.webp',
+  '/pitch-assets/art1.webp',
+  '/pitch-assets/art2.webp',
+  '/pitch-assets/art3.webp',
 ];
 export function fallback(c, index = 0) {
-  if (c.rubro === 'Clínica') return '/pitch/clinic' + (index % 2) + '.webp';
+  if (c.rubro === 'Clínica') return '/pitch-assets/clinic' + (index % 2) + '.webp';
   const group = profiles.findIndex(([name]) => name === c.rubro);
-  return '/pitch/sector' + ((group > 0 && group < 7 ? group - 1 : 5) * 2 + (index % 2)) + '.webp';
+  return (
+    '/pitch-assets/sector' + ((group > 0 && group < 7 ? group - 1 : 5) * 2 + (index % 2)) + '.webp'
+  );
 }
 export const fmt = (t) => '00:' + String(Math.floor(t)).padStart(2, '0');
 export const isQuote = (c) => /Constr|Ferret/.test(c.rubro);

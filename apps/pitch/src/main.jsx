@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { motion, MotionConfig } from 'framer-motion';
 import {
+  FolderOpen,
   Maximize,
   Minimize,
   Share2,
@@ -45,18 +46,25 @@ import './style.css';
 import './scenes.css';
 import './offer.css';
 
+const team = document.querySelector('meta[name="pitch-audience"]')?.content === 'equipo';
 function Brand() {
-  return (
-    <a
-      href="/"
-      className="brand flex items-center"
-      aria-label="Ir a Xapiensys"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
+  const logo = (
+    <>
       <img src="/logo.svg" alt="" />
       Xapiensys
+    </>
+  );
+  return team ? (
+    <a
+      href="/equipo"
+      className="brand flex items-center"
+      aria-label="Volver a Equipo"
+      title="Volver a Equipo"
+    >
+      {logo}
     </a>
+  ) : (
+    <span className="brand flex items-center">{logo}</span>
   );
 }
 function Icon({ label, children, ...props }) {
@@ -137,10 +145,12 @@ function Cover({ c, start, modal }) {
         </div>
       </section>
       <footer className="flex items-center justify-between">
-        <button onClick={() => modal('config')}>
-          <SlidersHorizontal />
-          Configurar cliente
-        </button>
+        {team && (
+          <button onClick={() => modal('config')}>
+            <SlidersHorizontal />
+            Configurar cliente
+          </button>
+        )}
         <button onClick={() => modal('keys')}>
           <Keyboard />
           Atajos de teclado
@@ -316,31 +326,57 @@ function Config({ c, save, close }) {
 function Share({ c }) {
   const [status, message] = useState('');
   const ref = useRef(null);
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    const controller = new AbortController();
+    async function generate() {
+      try {
+        const response = await fetch('/api/equipo/pitch-enlace', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: controller.signal,
+          body: JSON.stringify(c),
+        });
+        const data = await response.json();
+        if (response.status === 401)
+          return setError('Tu sesión venció. Vuelve a ingresar a Equipo.');
+        if (data.error === 'link_too_long')
+          return setError('El enlace es demasiado largo. Usa direcciones de fotos más cortas.');
+        if (!response.ok || !data.link) throw new Error();
+        setResult({ href: new URL(data.link, location.origin).href, days: data.days });
+      } catch {
+        if (!controller.signal.aborted)
+          setError('No se pudo generar el enlace. Revisa tu conexión y vuelve a intentarlo.');
+      }
+    }
+    generate();
+    return () => controller.abort();
+  }, [c]);
   async function copy() {
     try {
-      await navigator.clipboard.writeText(linkFor(c));
+      await navigator.clipboard.writeText(result.href);
       message('Enlace copiado');
     } catch {
       ref.current.select();
       message('Selecciona y copia el enlace');
     }
   }
+  if (error) return <p role="alert">{error}</p>;
+  if (!result) return <p role="status">Preparando enlace…</p>;
   return (
     <>
-      <p>Este enlace incluye los datos y las fotos de {c.negocio}.</p>
+      <p>
+        Quien tenga el enlace podrá ver la presentación de {c.negocio} durante {result.days} días.
+        La configuración queda privada.
+      </p>
       <input
         ref={ref}
         readOnly
         aria-label="Enlace de presentación"
-        value={linkFor(c)}
+        value={result.href}
         onFocus={(e) => e.target.select()}
       />
-      {/\.preview\.chatgpt\.site$|localhost|^127\./.test(location.hostname) && (
-        <p>
-          Vista previa privada. Para compartirla con clientes, usa el enlace desde el sitio
-          publicado.
-        </p>
-      )}
       <button className="save mt-5" onClick={copy}>
         {status === 'Enlace copiado' ? <Check size={17} /> : <Link2 size={17} />}
         {status || 'Copiar enlace'}
@@ -389,7 +425,7 @@ function Dialog({ type, close, save, c }) {
             'Iniciar, pausar o continuar': 'Espacio',
             'Escena anterior o siguiente': '← →',
             'Pantalla completa': 'F',
-            'Configurar cliente': 'C',
+            ...(team ? { 'Configurar cliente': 'C' } : {}),
             'Activar o silenciar sonido': 'M',
             'Volver a la portada': 'Esc',
           }).map(([name, key]) => (
@@ -476,6 +512,7 @@ function App() {
     if (time >= 42) play(false);
   };
   function configure() {
+    if (!team) return;
     play(false);
     modal('config');
   }
@@ -502,6 +539,7 @@ function App() {
   }
   const toggle = () => (cover ? start(0, true) : t >= 42 ? start() : play(!playing));
   function save(data) {
+    if (!team) return;
     update(data);
     history.replaceState(null, '', linkFor(data) + (scene === 4 ? '&escena=5' : ''));
     modal(null);
@@ -569,16 +607,31 @@ function App() {
         <Brand />
         <div className="tools flex items-center">
           {cover ? (
-            <button className="shareLink" onClick={() => modal('share')}>
-              <Share2 />
-              Compartir
-            </button>
+            team && (
+              <>
+                <a
+                  className="shareLink"
+                  href="/equipo/pitch/demos"
+                  aria-label="Mis demos"
+                  title="Mis demos"
+                >
+                  <FolderOpen />
+                  Mis demos
+                </a>
+                <button className="shareLink" aria-label="Compartir" onClick={() => modal('share')}>
+                  <Share2 />
+                  Compartir
+                </button>
+              </>
+            )
           ) : (
             <>
               {scene !== 4 && <span className="simulation">Simulación</span>}
-              <Icon label="Configurar cliente" onClick={configure}>
-                <SlidersHorizontal />
-              </Icon>
+              {team && (
+                <Icon label="Configurar cliente" onClick={configure}>
+                  <SlidersHorizontal />
+                </Icon>
+              )}
             </>
           )}
           <Icon label={audio ? 'Silenciar' : 'Activar sonido'} onClick={mute}>
@@ -611,7 +664,9 @@ function App() {
           <Player {...{ t, playing, jump, toggle, scene, home, go }} />
         </motion.div>
       )}
-      {dialog && <Dialog type={dialog} close={() => modal(null)} {...{ c, save }} />}
+      {dialog && (team || dialog === 'keys') && (
+        <Dialog type={dialog} close={() => modal(null)} {...{ c, save }} />
+      )}
     </div>
   );
 }

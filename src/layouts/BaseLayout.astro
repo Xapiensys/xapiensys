@@ -39,7 +39,7 @@ const avatar = await getImage({ src: tommyAvatar, width: 96, height: 96, format:
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>
       (function () {
-        var root = document.documentElement;
+        const root = document.documentElement;
         root.classList.add('js');
         // Pantalla de carga: solo la primera vez en la sesión y sin "reducir movimiento".
         try {
@@ -50,7 +50,7 @@ const avatar = await getImage({ src: tommyAvatar, width: 96, height: 96, format:
             sessionStorage.setItem('xp_intro', '1');
             root.classList.add('intro');
           }
-        } catch (e) {}
+        } catch {}
       })();
     </script>
     <meta name="theme-color" content="#0a0a0f" />
@@ -111,10 +111,8 @@ const avatar = await getImage({ src: tommyAvatar, width: 96, height: 96, format:
     <script>
       import { captureAttribution, scheduleGa4, track, type AnalyticsEvent } from '@/lib/analytics';
       import { PUBLIC_GA4_ID } from 'astro:env/client';
-      import { bootTeamPill } from '@/components/admin/teamPill';
 
       captureAttribution();
-      bootTeamPill();
       scheduleGa4(PUBLIC_GA4_ID);
 
       // Visitas propias para /admin/estadisticas (sin cookies; ver src/pages/api/pv.ts).

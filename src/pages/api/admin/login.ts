@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { checkPassword, sameOrigin, startSession } from '@/lib/server/adminAuth';
+import { checkPassword, loginDestination, sameOrigin, startSession } from '@/lib/server/adminAuth';
 import { rateLimit } from '@/lib/server/rateLimit';
 import { clientIp, hashIp } from '@/lib/server/http';
 
@@ -13,15 +13,14 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
     return redirect('/admin/login?error=limite', 303);
   }
   const form = await request.formData();
+  const next = loginDestination(form.get('next'));
   const password = form.get('password');
   if (typeof password !== 'string' || !checkPassword(password)) {
-    return redirect('/admin/login?error=clave', 303);
+    return redirect(
+      '/admin/login?error=clave' + (next ? '&next=' + encodeURIComponent(next) : ''),
+      303,
+    );
   }
   startSession(cookies);
-  const next = form.get('next');
-  const safe =
-    typeof next === 'string' && /^\/(equipo|admin)(\/[\w/-]*)?$/.test(next)
-      ? next
-      : '/admin/agenda';
-  return redirect(safe, 303);
+  return redirect(next || '/admin/agenda', 303);
 };

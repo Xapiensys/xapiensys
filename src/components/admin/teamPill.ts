@@ -1,8 +1,4 @@
-/**
- * Barra sutil del equipo en la web pública. Solo existe para Jefferson con sesión abierta:
- * sin la pista `xp_team` no se hace ninguna petición, y el servidor vuelve a validar la sesión.
- * Se arma con DOM (sin style="" en línea, por la CSP).
- */
+/** Accesos y estadísticas dentro de la cabecera privada de Equipo. */
 import './teamPill.css';
 
 type Today = { visitors: number; views: number; leads: number } | null;
@@ -100,16 +96,14 @@ function render(today: Today) {
   });
 
   root.append(menu, toggle);
-  document.body.append(root);
+  document.querySelector('[data-team-menu]')?.append(root);
 }
 
 export function bootTeamPill() {
-  document.addEventListener('astro:page-load', () => {
-    if (!hasHint()) return;
-    void load()
-      .then(({ ok, today }) => {
-        if (ok) render(today);
-      })
-      .catch(() => {});
-  });
+  if (!hasHint()) return;
+  void load()
+    .then(({ ok, today }) => {
+      if (ok) render(today);
+    })
+    .catch(() => {});
 }

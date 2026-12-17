@@ -3,9 +3,10 @@
  * Alcance /equipo/ (lo registra EquipoLayout). Páginas: red primero y copia de respaldo;
  * /_astro y /fonts: caché primero (nombres con hash, inmutables). Nunca toca /api ni POST.
  */
-const VERSION = 'eq-v1';
-// El estudio necesita una sesión vigente incluso en dispositivos preparados para PITCH.
-const isStudio = (url) => url.pathname.startsWith('/equipo/contenido');
+const VERSION = 'eq-v2';
+// La cinemática y el estudio siempre necesitan validar la sesión o la firma en el servidor.
+const needsAccess = (url) =>
+  url.pathname.startsWith('/equipo/contenido') || /^\/equipo\/pitch\/*$/.test(url.pathname);
 
 self.addEventListener('install', () => self.skipWaiting());
 
@@ -13,14 +14,14 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('eq-') && k !== VERSION).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
 
 const offlinePage = () =>
   new Response(
-    '<!doctype html><html lang="es-PE"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sin conexión</title><body style="background:#050608;color:#f4f5f7;font-family:system-ui;display:grid;place-content:center;min-height:100vh;text-align:center;padding:24px"><h1 style="font-weight:300">Sin conexión</h1><p>Esta pantalla no se abrió antes con internet. Abre el pitch una vez con señal y quedará guardado.</p><p><a style="color:#00ddeb" href="/equipo/pitch">Volver a PITCH</a></p></body></html>',
+    '<!doctype html><html lang="es-PE"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sin conexión</title><body style="background:#050608;color:#f4f5f7;font-family:system-ui;display:grid;place-content:center;min-height:100vh;text-align:center;padding:24px"><h1 style="font-weight:300">Sin conexión</h1><p>Esta pantalla no se abrió antes con internet. Abre el pitch una vez con señal y quedará guardado.</p><p><a style="color:#00ddeb" href="/equipo/pitch/demos">Volver a PITCH</a></p></body></html>',
     { status: 503, headers: { 'content-type': 'text/html; charset=utf-8' } },
   );
 
@@ -28,7 +29,7 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/') || isStudio(url)) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/') || needsAccess(url)) return;
 
   if (url.pathname.startsWith('/_astro/') || url.pathname.startsWith('/fonts/')) {
     event.respondWith(
@@ -73,7 +74,7 @@ self.addEventListener('message', (event) => {
   const data = event.data;
   if (!data || data.type !== 'precache' || !Array.isArray(data.urls)) return;
   const urls = data.urls
-    .filter((u) => typeof u === 'string' && u.startsWith('/equipo/') && !isStudio(new URL(u, self.location.origin)))
+    .filter((u) => typeof u === 'string' && u.startsWith('/equipo/') && !needsAccess(new URL(u, self.location.origin)))
     .slice(0, 40);
   event.waitUntil(
     caches.open(VERSION).then(async (cache) => {

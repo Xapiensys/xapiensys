@@ -8,7 +8,7 @@ import { ADMIN_PASSWORD, IP_HASH_SALT } from 'astro:env/server';
 
 export const ADMIN_COOKIE = 'xp_admin';
 /**
- * Pista NO secreta (legible por JS) para que la web pública sepa que vale la pena preguntar
+ * Pista NO secreta (legible por JS) para que Equipo sepa que vale la pena preguntar
  * por la barra del equipo. No da acceso a nada: /api/admin/pill vuelve a validar ADMIN_COOKIE.
  * Así los visitantes normales no hacen ninguna petición extra.
  */
@@ -74,4 +74,14 @@ export function sameOrigin(request: Request): boolean {
   } catch {
     return false;
   }
+}
+
+/** Clave separada para compartir una presentación, sin emitir una sesión. */
+export const pitchKey = () => createHmac('sha256', key()).update('pitch:viewer').digest();
+
+export function loginDestination(next: unknown): string {
+  if (typeof next !== 'string') return '';
+  if (/^\/(equipo|admin)(\/[\w/-]*)?$/.test(next)) return next;
+  if (!next.startsWith('/equipo/pitch?')) return '';
+  return '/equipo/pitch?' + new URLSearchParams(next.slice('/equipo/pitch?'.length)).toString();
 }
