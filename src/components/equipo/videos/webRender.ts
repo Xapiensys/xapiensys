@@ -1,3 +1,4 @@
+import { cues } from '@/lib/content/narration';
 import type { Shot, Studio } from '@/lib/content/webStudio';
 
 async function openMedia() {
@@ -47,12 +48,12 @@ export async function media(id: string, value?: Blob | null): Promise<Blob | und
   }
 }
 
-function draw(
+export function draw(
   ctx: CanvasRenderingContext2D,
   shot: Shot,
   i: number,
   t: number,
-  footage: ImageBitmap | HTMLVideoElement | null,
+  footage: ImageBitmap | HTMLVideoElement | HTMLCanvasElement | OffscreenCanvas | null,
 ) {
   const { width: w, height: h } = ctx.canvas,
     unit = Math.min(w, h);
@@ -66,14 +67,24 @@ function draw(
   if (footage) {
     const fw = footage instanceof HTMLVideoElement ? footage.videoWidth : footage.width;
     const fh = footage instanceof HTMLVideoElement ? footage.videoHeight : footage.height;
-    const scale = Math.max(w / fw, h / fh);
-    ctx.drawImage(footage, (w - fw * scale) / 2, (h - fh * scale) / 2, fw * scale, fh * scale);
-    const shade = ctx.createLinearGradient(0, 0, 0, h);
-    shade.addColorStop(0, '#030c1920');
-    shade.addColorStop(0.58, '#030c1900');
-    shade.addColorStop(1, '#030c19ed');
-    ctx.fillStyle = shade;
-    ctx.fillRect(0, 0, w, h);
+    const fit = shot.framing !== 'fill';
+    const scale = fit
+      ? Math.min(w / fw, (h * (shot.captions === false ? 1 : 0.78)) / fh)
+      : Math.max(w / fw, h / fh);
+    const center = fit && shot.captions !== false ? h * 0.405 : h / 2;
+    ctx.drawImage(footage, (w - fw * scale) / 2, center - (fh * scale) / 2, fw * scale, fh * scale);
+    if (fit && shot.showTitle && t * shot.seconds < 1.65) {
+      ctx.fillStyle = '#051121cf';
+      ctx.fillRect(0, h * 0.14, w, h * 0.22);
+    }
+    if (!fit) {
+      const shade = ctx.createLinearGradient(0, 0, 0, h);
+      shade.addColorStop(0, '#030c1920');
+      shade.addColorStop(0.58, '#030c1900');
+      shade.addColorStop(1, '#030c19ed');
+      ctx.fillStyle = shade;
+      ctx.fillRect(0, 0, w, h);
+    }
   } else {
     ctx.save();
     ctx.translate(w * (wide ? 0.75 : 0.5), h * (wide ? 0.42 : 0.36));
@@ -119,7 +130,7 @@ function draw(
   ctx.globalAlpha = footage
     ? enter * Math.max(0, Math.min(1, (1.65 - t * shot.seconds) * 3))
     : enter;
-  if (!footage || i === 0)
+  if (shot.showTitle ?? !footage)
     phrase(
       shot.heading,
       unit * (shot.heading.length > 42 ? 0.047 : 0.071),
@@ -129,33 +140,18 @@ function draw(
       !wide,
     );
   ctx.restore();
-  const words = shot.line.split(/\s+/);
-  const group = Math.min(
-    Math.floor(t * Math.ceil(words.length / 6)),
-    Math.ceil(words.length / 6) - 1,
-  );
-  if (footage) {
-    const lines = words.slice(group * 6, group * 6 + 6).join(' ');
-    ctx.save();
-    ctx.shadowColor = '#000';
-    ctx.shadowBlur = 12;
-    ctx.shadowOffsetY = 3;
-    ctx.fillStyle = '#ffffff';
-    phrase(lines, unit * (wide ? 0.049 : 0.056), w * 0.8, w / 2, h * 0.8, true);
-    ctx.restore();
-    return;
-  }
-  ctx.fillStyle = '#061121cd';
-  ctx.fillRect(w * 0.06, h * 0.76, w * 0.88, h * 0.14);
-  ctx.fillStyle = 'white';
-  phrase(
-    words.slice(group * 6, group * 6 + 6).join(' '),
-    unit * 0.042,
-    w * 0.79,
-    w / 2,
-    h * 0.84,
-    true,
-  );
+  if (shot.captions === false) return;
+  const chunks = cues(shot.line, shot.seconds);
+  const caption = (chunks.find((c) => t * shot.seconds < c.end) ?? chunks.at(-1))?.text ?? '';
+  const y = wide ? h * 0.877 : h * 0.848;
+  ctx.fillStyle = '#040e1dee';
+  ctx.beginPath();
+  ctx.roundRect(w * 0.055, y - h * 0.067, w * 0.89, h * 0.135, unit * 0.018);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.textBaseline = 'middle';
+  phrase(caption, unit * (wide ? 0.048 : 0.055), w * 0.8, w / 2, y, true);
+  ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = accent;
   ctx.fillRect(w * 0.06, h * 0.925, w * 0.88 * t, 5);
 }
@@ -169,13 +165,14 @@ export function recordingType() {
   ].find((m) => MediaRecorder.isTypeSupported(m));
   return type;
 }
-export async function renderFilm(
+async function realtime(
   canvas: HTMLCanvasElement,
   studio: Studio,
   base: string,
   signal: AbortSignal,
   progress: (n: number) => void,
   sceneOffset = 0,
+  durations: number[] = [],
 ) {
   if (!window.MediaRecorder || !canvas.captureStream)
     throw Error('Este navegador no admite montaje. Usa Chrome o Edge actualizado.');
@@ -245,6 +242,7 @@ export async function renderFilm(
           }
           const narration = voice ? await audio.decodeAudioData(await voice.arrayBuffer()) : null;
           const seconds = Math.max(shot.seconds, narration?.duration || 0);
+          durations.push(seconds);
           const activeShot = { ...shot, seconds };
           if (clip instanceof HTMLVideoElement) {
             if (!Number.isFinite(clip.duration) || clip.duration < seconds * 0.5)
@@ -302,4 +300,21 @@ export async function renderFilm(
     stream.getTracks().forEach((t) => t.stop());
     await audio.close();
   }
+}
+
+export async function renderFilm(
+  canvas: HTMLCanvasElement,
+  studio: Studio,
+  base: string,
+  signal: AbortSignal,
+  progress: (i: number, cached?: boolean) => void,
+  sceneOffset = 0,
+  durations: number[] = [],
+) {
+  if ('VideoEncoder' in window && 'AudioEncoder' in window) {
+    const { encodeMovie } = await import('./encodeMovie');
+    const movie = await encodeMovie(canvas, studio, base, signal, progress, sceneOffset, durations);
+    if (movie) return movie;
+  }
+  return realtime(canvas, studio, base, signal, progress, sceneOffset, durations);
 }

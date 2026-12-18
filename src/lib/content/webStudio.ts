@@ -1,3 +1,4 @@
+import { narration } from './narration.ts';
 import { z } from 'zod';
 
 export const studioId = z.string().regex(/^[a-z0-9-]{1,40}$/);
@@ -26,6 +27,9 @@ export const jobId = z.string().regex(/^[a-zA-Z0-9_-]{8,100}$/);
 export const shotSchema = shotDesign.extend({
   id: studioId,
   review: critique.optional(),
+  framing: z.enum(['fit', 'fill']).optional(),
+  showTitle: z.boolean().optional(),
+  captions: z.boolean().optional(),
   pendingClip: jobId.optional(),
   performer: z.enum(performers).optional(),
   mediaApproved: z.boolean().optional(),
@@ -40,6 +44,10 @@ export const outcomeSchema = z.strictObject({
   heading: text(90),
   hours: z.int().min(1).max(87600),
   views: z.int().min(1).max(100000000000),
+  ctr: z.number().min(0).max(100).nullable().optional(),
+  avgSeconds: z.number().min(0).nullable().optional(),
+  hold30: z.number().min(0).max(100).nullable().optional(),
+  revenue: z.number().nonnegative().nullable().optional(),
   hold: z.number().min(0).max(100).nullable(),
   completion: z.number().min(0).max(100).nullable(),
   shares: z.int().min(0).max(100000000000).nullable(),
@@ -48,6 +56,16 @@ export type Outcome = z.infer<typeof outcomeSchema>;
 export const studioSchema = z.strictObject({
   performer: z.enum(performers).optional(),
   tone: text(300).optional(),
+  targetMinutes: z.int().min(1).max(60).optional(),
+  renderTimes: z.array(z.number().positive()).max(200).optional(),
+  release: z
+    .strictObject({
+      title: text(100),
+      description: text(4800),
+      cover: text(90),
+      chapters: text(3500),
+    })
+    .optional(),
   remount: z.boolean().optional(),
   audience: text(500),
   references: text(4000),
@@ -88,10 +106,7 @@ export const timecode = (seconds: number) =>
     .map((n) => String(n).padStart(2, '0'))
     .join(':');
 export function sequence(script: string, cinema = false): Shot[] {
-  const cleaned = script
-    .replace(/\[(?:INICIO|FIN) REEL \d+\]|\[(?:plano|titulo|voz|musica):[^\]\n]+\]/gi, '')
-    .replace(/^\s*\(En pantalla:.*\)\s*$/gim, '')
-    .trim();
+  const cleaned = narration(script);
   if (!cleaned) throw Error('Falta el texto de la narración.');
   const parts: string[] = [];
   for (const paragraph of cleaned.split(/\n+/)) {
@@ -124,7 +139,10 @@ export function sequence(script: string, cinema = false): Shot[] {
       id: (cinema ? 'c-' : 's-') + i,
       line,
       seconds: Math.max(2, Math.ceil(line.split(' ').length / 2.5)),
-      heading: subject,
+      heading:
+        line.split(/(?<=[?!…])\s/)[0]!.length <= 65
+          ? line.split(/(?<=[?!…])\s/)[0]!
+          : number || 'Escena ' + (i + 1),
       purpose: first
         ? 'Abrir con el resultado y dejar pendiente la explicación.'
         : last

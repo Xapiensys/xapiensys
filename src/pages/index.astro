@@ -4,6 +4,7 @@
  * Demos → Tommy → Metodología → A medida → Apps → Empresa/internacional → FAQ y contacto.
  * Los montos vienen de src/lib/catalogPricing.ts (fuente única).
  */
+import Pedido from '@/components/islands/Pedido';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Hero from '@/components/sections/Hero.astro';
 import ComboOffer from '@/components/sections/ComboOffer.astro';
@@ -68,6 +69,7 @@ const salesSteps = [
   path="/"
 >
   <Hero />
+  <Pedido client:visible />
   {comboOn && <ComboOffer index="01" />}
   <OffersCatalog index={n(1)} trackLocation="home_catalogo" />
   <SimulatorTeaser index={n(2)} />

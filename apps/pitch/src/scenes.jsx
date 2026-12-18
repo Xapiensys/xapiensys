@@ -1,3 +1,5 @@
+import { Order } from './Order';
+import { isFood } from './data';
 import { Photo } from './Photo';
 import { offerFor } from './offer';
 import { useRef, useLayoutEffect } from 'react';
@@ -14,7 +16,6 @@ import {
   EllipsisVertical,
   MapPin,
   Clock3,
-  Star,
   ArrowUpRight,
   CheckCheck,
   SendHorizontal,
@@ -162,15 +163,6 @@ function Pointer({ s, t }) {
     </div>
   );
 }
-function Stars() {
-  return (
-    <span className="stars">
-      {[1, 2, 3, 4, 5].map((n) => (
-        <Star fill="currentColor" key={n} />
-      ))}
-    </span>
-  );
-}
 function Browser({ url, children }) {
   return (
     <div className="browser">
@@ -266,7 +258,7 @@ function Google({ c, t }) {
               WhatsApp y te confirmamos el horario al instante.
             </p>
             <div className="rating">
-              4.9 <Stars /> (128) <span>·</span> <MapPin /> Google Maps <b>Abierto</b>
+              <MapPin /> {c.distrito} <span>·</span> Resultado de ejemplo
             </div>
           </div>
         </div>
@@ -284,7 +276,7 @@ function Web({ c, t, split }) {
             <span>{c.negocio[0]}</span>
             {c.negocio}
           </strong>
-          <div>Inicio　　Servicios　　Reseñas</div>
+          <div>Inicio　　Servicios　　Horarios</div>
           <b>
             Contacto <ArrowUpRight />
           </b>
@@ -323,12 +315,12 @@ function Web({ c, t, split }) {
                 </div>
               ))}
               <div className="review">
-                <Stars /> 4.9 · 128 reseñas
-                <p>“Escribí de noche y en un minuto ya tenía la confirmación.”</p>
+                Contacto directo
+                <p>Resuelve tus dudas por WhatsApp.</p>
               </div>
               <small>
                 <MapPin />
-                {c.distrito}, Lima <Clock3 /> Lun a sáb · 9 am – 7 pm
+                {c.distrito}, Lima <Clock3 /> Consulta los horarios
               </small>
             </div>
           </div>
@@ -440,7 +432,7 @@ function Chat({ t, c }) {
           <Check />
         </div>
         <div>
-          Venta cerrada a las 11:45 PM <small>mientras dormías</small>
+          Solicitud recibida a las 11:45 PM <small>mientras dormías</small>
         </div>
         <strong>+S/ {money(c.precio)}</strong>
       </div>
@@ -467,7 +459,7 @@ function Business({ t, c }) {
       : [
           [FileText, c.servicio, price],
           [CalendarCheck, 'Fecha reservada', 'Mañana, 10 am'],
-          [Wallet, 'Estado de pago', t > 5 ? 'Registrado' : 'Pendiente'],
+          [Wallet, 'Estado de pago', 'Pendiente'],
         ];
   const title = rent ? 'Cobros y recibos' : 'Cotizador en PDF';
   const product = rent
@@ -516,7 +508,7 @@ function Business({ t, c }) {
           {t >= 7.05 ? (
             <>
               <Check />
-              {rent ? 'Recibo enviado' : quote ? 'PDF exportado' : 'Cita e ingreso guardados'}
+              {rent ? 'Recibo enviado' : quote ? 'PDF exportado' : 'Solicitud registrada'}
             </>
           ) : rent ? (
             <>
@@ -576,10 +568,10 @@ function Business({ t, c }) {
         ) : (
           <>
             <h2>Caja y agenda al día.</h2>
-            <p>Registra la venta y la cita sin copiar datos dos veces.</p>
+            <p>Revisa la solicitud antes de confirmar el cobro.</p>
             <div className="finance">
               <small>
-                <Wallet /> Ingresos de hoy
+                <Wallet /> Importe pendiente
               </small>
               <b>S/ {money(price * smooth(t, 7.1, 8.25))}</b>
               <div>
@@ -611,7 +603,7 @@ const receiptIcons = {
   writing: Sparkles,
 };
 function Offer({ c }) {
-  const { entry, title, items, total, price, href } = offerFor(c);
+  const { entry, title, items, total, price, href, active } = offerFor(c);
   return (
     <section
       key={c.modo}
@@ -636,7 +628,7 @@ function Offer({ c }) {
                 </span>
                 <div className="itemText">
                   <h3>
-                    {item.gift && (
+                    {active && item.gift && (
                       <span className="giftLabel">
                         <Gift />
                         Regalo {item.gift}
@@ -647,24 +639,32 @@ function Offer({ c }) {
                   <p>{item.benefit}</p>
                 </div>
                 <div className="itemPrice">
-                  <s>S/ {item.price}</s>
-                  {item.gift && <span className="free">GRATIS</span>}
+                  {active ? <s>S/ {item.price}</s> : <>S/ {item.price}</>}
+                  {active && item.gift && <span className="free">GRATIS</span>}
                 </div>
               </li>
             );
           })}
         </ul>
         <div className="pricePanel">
-          <div className="anchor">
-            Valor regular <s>S/ {total}</s>
-          </div>
-          <h3>{entry ? 'Pago único' : 'Precio único hoy'}</h3>
+          {active && (
+            <div className="anchor">
+              Valor regular <s>S/ {total}</s>
+            </div>
+          )}
+          <h3>{active ? 'Pago único de instalación' : 'Precio de entrada'}</h3>
           <div className="bigPrice">
             <span>S/</span> {price}
           </div>
           <div className="daily">
-            Equivale a menos de S/ {entry ? '0.44' : '0.85'} al día en tu primer año{' '}
-            <span>· Sin mensualidades de agencia</span>
+            {entry
+              ? active
+                ? 'Asistente y cotizador PDF. Web aparte.'
+                : 'Asistente. Web aparte.'
+              : active
+                ? 'Web con dominio por 1 año y asistente.'
+                : 'Web y asistente. Dominio aparte.'}{' '}
+            IA y WhatsApp según consumo. {active ? 'Hasta el 10 de enero de 2027.' : ''}
           </div>
           <div className="trustSeal">
             <strong>
@@ -677,7 +677,10 @@ function Offer({ c }) {
           </div>
           <div className="reservation">
             <p>
-              <CalendarCheck /> Pide tu muestra esta semana sin adelanto.
+              <CalendarCheck />{' '}
+              {isFood(c)
+                ? 'Envía tu carta y dos zonas de reparto. Carrito a cotizar.'
+                : 'Solicita tu muestra sin adelanto.'}
             </p>
             <a href={href} target="_blank" rel="noopener noreferrer">
               <WhatsappIcon />
@@ -690,23 +693,29 @@ function Offer({ c }) {
     </section>
   );
 }
-export function Stage({ c, t, scene: s }) {
+export function Stage({ c, t, scene: s, pause }) {
   const local = t - starts[s];
   return (
     <div className={'stage s' + s}>
       <motion.div
-        key={s === 2 ? 1 : s}
+        key={isFood(c) && s >= 1 && s <= 3 ? 'food' : s === 2 ? 1 : s}
         className="shot"
         initial={{ opacity: 0, scale: 0.98, y: 12 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         transition={{ duration: 0.28, ease }}
       >
         {s === 0 && <Google c={c} t={local} />}
-        {(s === 1 || s === 2) && <Web c={c} t={t - 8} split={s === 2} />}
-        {s === 2 && <Chat c={c} t={local} />}
-        {s === 3 && <Business c={c} t={local} />}
+        {isFood(c) && s >= 1 && s <= 3 ? (
+          <Order key={c.servicio + c.precio} c={c} t={t} scene={s} pause={pause} />
+        ) : (
+          <>
+            {(s === 1 || s === 2) && <Web c={c} t={t - 8} split={s === 2} />}
+            {s === 2 && <Chat c={c} t={local} />}
+            {s === 3 && <Business c={c} t={local} />}
+          </>
+        )}
         {s === 4 && <Offer c={c} />}
-        {s < 4 && <Pointer s={s} t={local} />}
+        {(s === 0 || (!isFood(c) && s < 4)) && <Pointer s={s} t={local} />}
       </motion.div>
     </div>
   );

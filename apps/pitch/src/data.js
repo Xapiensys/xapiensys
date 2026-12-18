@@ -48,6 +48,14 @@ const profiles = [
     'Recojo en tienda',
     'Ventas al por mayor',
   ],
+  [
+    'Pollería',
+    /poller[ií]a|pollo a la brasa/,
+    59,
+    'Pollo a la brasa',
+    'Papas y ensalada',
+    'Recojo o delivery',
+  ],
   ['General', /general/, 150, 'Asesoría', 'Consultas por videollamada', 'Visitas a domicilio'],
 ];
 export const sectors = Object.fromEntries(
@@ -88,6 +96,11 @@ export function clean(data) {
   }
   c.modo = c.modo === '159' ? '159' : '299';
   c.rubro = sectorOf(c.rubro);
+  if (
+    (!data.rubro || c.rubro === 'Restaurante' || c.rubro === 'General') &&
+    sectorOf(c.negocio) === 'Pollería'
+  )
+    c.rubro = 'Pollería';
   if (!data.negocio?.trim() && c.rubro !== defaults.rubro)
     c.negocio = c.rubro.split(' /')[0] + ' ' + c.distrito;
   if (!data.servicio?.trim()) c.servicio = sectors[c.rubro][0];
@@ -136,6 +149,7 @@ export const art = [
   '/pitch-assets/art3.webp',
 ];
 export function fallback(c, index = 0) {
+  if (c.rubro === 'Pollería') return '/pitch-assets/brasa.webp';
   if (c.rubro === 'Clínica') return '/pitch-assets/clinic' + (index % 2) + '.webp';
   const group = profiles.findIndex(([name]) => name === c.rubro);
   return (
@@ -154,3 +168,9 @@ function validPhoto(value) {
     return false;
   }
 }
+
+export const isFood = (c) => ['Pollería', 'Restaurante'].includes(c.rubro);
+export const labelsFor = (c) =>
+  isFood(c)
+    ? ['Búsqueda local', 'Tu carta', 'Pedido por WhatsApp', 'Revisar el total', 'Tu propuesta']
+    : scenes;

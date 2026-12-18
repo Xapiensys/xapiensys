@@ -46,6 +46,32 @@ const offers = await getOffers();
     aria-label="Planeta Tierra en 3D con Lima marcada en cian. Arrástralo o usa las flechas para girarlo."
   ></canvas>
 
+  <div class="aura" aria-hidden="true">
+    <svg viewBox="0 0 600 600" fill="none">
+      <circle cx="300" cy="300" r="274" stroke="currentColor" opacity=".24" />
+      <circle
+        cx="300"
+        cy="300"
+        r="265"
+        stroke="currentColor"
+        stroke-dasharray="1 11"
+        stroke-width="4"
+        opacity=".54"
+      />
+      <g class="satelite">
+        <circle
+          cx="300"
+          cy="300"
+          r="274"
+          stroke="#a1fffd"
+          stroke-dasharray="72 1650"
+          stroke-width="1.6"
+        />
+        <circle cx="574" cy="300" r="4" fill="#fff" />
+      </g>
+      <path d="M17 300h20m526 0h20M300 17v20m0 526v20" stroke="currentColor" />
+    </svg>
+  </div>
   <figure class="evo" data-evolution aria-hidden="true">
     {stages.map((stage, i) =>
       i === stages.length - 1 ? (
@@ -81,25 +107,25 @@ const offers = await getOffers();
   <div class="hero-shade" aria-hidden="true"></div>
 
   <div class="hero-copy">
-    <p class="terminal mono">Software y estrategia digital</p>
+    <p class="terminal mono">Xapiensys　 /　 Lima, Perú</p>
     <h1 id="hero-title">
-      Tecnología para
+      Tu negocio,
       <br />
-      <em>tu equipo comercial.</em>
+      <em>siempre en línea.</em>
     </h1>
     <p class="lede">
-      Automatizamos consultas y cotizaciones. Diseñamos tu web y producimos videos y anuncios para
-      tu marca.
+      Creamos tu web, automatizamos las consultas por WhatsApp y producimos videos para tu marca.
+      Prueba cómo se vería un pedido con tu carta.
     </p>
     <div class="hero-actions">
-      <Button href="/cotizar#solicitud" track="cta_quote_click" trackLocation="hero">
-        Cotizar proyecto{' '}
+      <Button href="#pedido" track="service_click" trackLocation="hero">
+        Probar un pedido{' '}
         <span class="arrow" aria-hidden="true">
           →
         </span>
       </Button>
-      <Button href="#soluciones" variant="secondary" track="service_click" trackLocation="hero">
-        Explorar soluciones
+      <Button href="/simulador" variant="secondary" track="service_click" trackLocation="hero">
+        Simular mi web
       </Button>
     </div>
   </div>
@@ -1075,6 +1101,74 @@ const offers = await getOffers();
   @media (forced-colors: active) {
     h1 em {
       -webkit-text-fill-color: currentColor;
+    }
+  }
+
+  .hero-evo {
+    background:
+      radial-gradient(ellipse at 20% 45%, #06485b85, transparent 47%),
+      radial-gradient(ellipse at 86% 94%, #3524564d, transparent 48%), #04090e;
+  }
+  .aura {
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+    width: min(46vw, 80svh);
+    top: 46%;
+    left: 21%;
+    transform: translate(-50%, -50%);
+    color: #56fff2;
+    mask-image: linear-gradient(180deg, transparent 0%, black 14%, black 70%, transparent);
+    background: radial-gradient(circle, #0094ab30, transparent 72%);
+  }
+  .aura svg {
+    width: 100%;
+    display: block;
+  }
+  .satelite {
+    transform-origin: 300px 300px;
+    filter: drop-shadow(0 0 5px #32eaff);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .satelite {
+      animation: orbit 26s linear infinite;
+    }
+    .hero-copy {
+      animation: arrive 0.7s cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+  }
+  @keyframes orbit {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0.2;
+      transform: translateY(12px);
+    }
+  }
+  .hero-actions :global(a:first-child) {
+    background: #8afbe7;
+    color: #041314;
+    border-color: #8afbe7;
+    box-shadow: 0 0 34px #32eed62e;
+  }
+  .hero-actions :global(a:first-child:hover) {
+    background: white;
+    box-shadow: 0 0 38px #32eed652;
+  }
+  @media (max-width: 900px) {
+    .aura {
+      width: min(95vw, 43svh);
+      top: calc(var(--header-height) + min(22svh, 47vw));
+      left: 56%;
+    }
+  }
+  @media (max-width: 390px) {
+    .hero-actions :global(.button) {
+      font-size: 13px;
+      padding-inline: 10px;
     }
   }
 </style>

@@ -3,6 +3,7 @@
  * CONTENIDO · proyectos audiovisuales: tablero por etapas, registro de guiones con versiones y
  * puntaje, y calendario. Guardado automático. El estudio V4 completo sigue en /equipo/contenido/avanzado.
  */
+import cover from '@/assets/equipo/estudio.webp';
 import EquipoLayout from '@/layouts/EquipoLayout.astro';
 import EqNav from '@/components/equipo/EqNav.astro';
 import '@/components/equipo/eq.css';
@@ -19,11 +20,14 @@ Astro.response.headers.set('x-robots-tag', 'noindex');
 <EquipoLayout title="Contenido">
   <EqNav current="contenido" />
   <main class="eq-page">
-    <h1 class="eq-h1">Contenido</h1>
-    <p class="eq-lede">
-      Pega tu guion, dirige las escenas con Claude y OpenAI y prueba la primera toma antes de
-      producir por bloques.
-    </p>
+    <header class="studio-intro">
+      <img src={cover.src} width={cover.width} height={cover.height} alt="" />
+      <div>
+        <span>◉　 XAPIENSYS　 /　 ESTUDIO</span>
+        <h1>Contenido</h1>
+        <p>Del guion al corte final. Crea un episodio para YouTube o una historia vertical.</p>
+      </div>
+    </header>
     <Board client:load />
     <Piloto />
     <p class="adv">
@@ -34,6 +38,71 @@ Astro.response.headers.set('x-robots-tag', 'noindex');
 </EquipoLayout>
 
 <style>
+  .studio-intro {
+    display: flex;
+    align-items: center;
+    isolation: isolate;
+    position: relative;
+    min-height: clamp(225px, 23vw, 320px);
+    overflow: hidden;
+    padding: clamp(20px, 4vw, 58px);
+    border-radius: 22px;
+    border: 1px solid #36354f;
+    background: #0a1123;
+    margin: 0 0 22px;
+  }
+  .studio-intro img,
+  .studio-intro:after {
+    width: 100%;
+    height: 100%;
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    object-fit: cover;
+    object-position: center 47%;
+  }
+  .studio-intro:after {
+    content: '';
+    z-index: -1;
+    background: linear-gradient(90deg, #060c1cef, #09102888 38%, transparent 65%);
+  }
+  .studio-intro span {
+    font: 600 12px monospace;
+    letter-spacing: 0.09em;
+    color: #87fae3;
+  }
+  .studio-intro h1 {
+    font: 600 clamp(41px, 5.5vw, 81px)/1 var(--font-heading);
+    letter-spacing: -0.06em;
+    margin: 17px 0;
+    color: white;
+  }
+  .studio-intro p {
+    max-width: 34ch;
+    font-size: 16px;
+    color: #e2e9ff;
+    line-height: 1.5;
+    margin: 0;
+  }
+  @media (max-width: 720px) {
+    .studio-intro {
+      align-items: end;
+      min-height: 300px;
+    }
+    .studio-intro img {
+      object-position: 63% top;
+    }
+    .studio-intro:after {
+      background: linear-gradient(transparent 24%, #050918ee 85%);
+    }
+    .studio-intro p {
+      font-size: 14px;
+    }
+    .studio-intro span {
+      font-size: 10px;
+    }
+  }
+
   .adv {
     margin: 40px 0 0;
     color: var(--color-muted);

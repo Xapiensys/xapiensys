@@ -1,0 +1,211 @@
+.brasas {
+  scroll-margin-top: calc(var(--header-height) + 12px);
+  display: grid;
+  grid-template-columns: 1.22fr 1fr;
+  margin: clamp(30px, 6vw, 92px) auto;
+  width: min(92%, 1250px);
+  color: #fff;
+  border-radius: 26px;
+  background: #111619;
+  border: 1px solid #3d3a35;
+  overflow: hidden;
+  box-shadow: 0 24px 90px #0007;
+}
+.brasas-art {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: end;
+  padding: clamp(22px, 3.6vw, 60px);
+  min-height: 330px;
+  background: #12252b;
+}
+.brasas-art img,
+.brasas-art:after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.brasas-art:after {
+  content: '';
+  background: linear-gradient(transparent 30%, #0b0e11a8 62%, #070d11 100%);
+  z-index: -1;
+}
+.brasas-art i {
+  position: absolute;
+  bottom: 8%;
+  width: 3px;
+  height: 3px;
+  background: #ffcb73;
+  box-shadow: 0 0 9px 2px #ff7829;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brasas-art i {
+    animation: ember 6s linear infinite;
+  }
+  .br-total strong {
+    animation: br-flash 0.42s ease-out;
+  }
+}
+@keyframes ember {
+  0% {
+    transform: translate(0, 0);
+  }
+  40% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(35px, -450px);
+  }
+}
+@keyframes br-flash {
+  from {
+    color: white;
+    transform: translateY(4px);
+  }
+}
+.brasas-top,
+.br-line,
+.br-step,
+.br-zones {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.brasas-copy span,
+.brasas-top span {
+  color: #ffcc97;
+  font: 600 12px var(--font-mono, monospace);
+  letter-spacing: 0.1em;
+}
+.brasas .brasas-copy h2 {
+  color: white;
+  font: 600 clamp(36px, 5vw, 72px)/0.98 var(--font-heading);
+  letter-spacing: -0.06em;
+  margin: 16px 0;
+}
+.brasas-copy p {
+  color: #e0e5e7;
+  font-size: 18px;
+  max-width: 36ch;
+  line-height: 1.4;
+  margin: 0;
+}
+.brasas-bill {
+  display: grid;
+  gap: 12px;
+  padding: clamp(20px, 3vw, 46px);
+  background: radial-gradient(ellipse at 100% 0, #40271a77, transparent 50%);
+}
+.brasas-bill button {
+  cursor: pointer;
+  color: #eee;
+  background: transparent;
+  border: 1px solid #ffffff38;
+  border-radius: 12px;
+  padding: 0 9px;
+  font-size: 13px;
+  min-height: 42px;
+  transition: 0.2s;
+}
+.brasas-bill button:disabled {
+  opacity: 0.32;
+  cursor: default;
+}
+.brasas-bill button:hover,
+.brasas-bill button[aria-pressed='true'] {
+  background: #ffd1a222;
+  border-color: #ffd1a2;
+  color: #ffd1a2;
+}
+.br-line {
+  padding-top: 12px;
+  border-top: 1px solid #ffffff20;
+  font-size: 17px;
+}
+.br-line b {
+  min-width: 55px;
+  text-align: right;
+}
+.br-step button {
+  font-size: 22px;
+  width: 42px;
+}
+.br-step {
+  font-variant-numeric: tabular-nums;
+  gap: 14px;
+}
+.br-zones button {
+  flex: 1;
+}
+.br-total strong {
+  font: 600 32px var(--font-heading);
+  color: #ffcb8a;
+}
+.br-msg {
+  background: #15342f;
+  border-radius: 16px 16px 2px 16px;
+  padding: 14px;
+  font-size: 14px;
+  color: #d5eee9;
+}
+.br-msg b {
+  display: block;
+  color: #89e7ce;
+  margin-bottom: 4px;
+}
+.brasas-bill a {
+  background: #ffd2a2;
+  color: #23190c;
+  text-align: center;
+  font-weight: 700;
+  border-radius: 11px;
+  padding: 14px 8px;
+  transition: 0.2s;
+}
+.brasas-bill a:hover {
+  background: #ffe5c9;
+}
+.brasas-bill small {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #b7bdc4;
+}
+@media (max-width: 790px) {
+  .brasas {
+    grid-template-columns: 1fr;
+  }
+  .brasas-copy p {
+    font-size: 15px;
+  }
+  .br-line {
+    font-size: 15px;
+  }
+  .br-step {
+    gap: 7px;
+  }
+  .brasas-top span {
+    font-size: 10px;
+  }
+  .brasas-bill button {
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  .brasas-bill .br-step button {
+    font-size: 20px;
+  }
+}
+
+/* Deja los controles de la demostración libres sin cerrar paneles abiertos. */
+body.viewing-order :is(.wa-dock, .music-launcher, .dock-launcher) {
+  display: none;
+}

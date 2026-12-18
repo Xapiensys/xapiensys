@@ -1,6 +1,6 @@
 import { site } from '../../../src/lib/site.ts';
 import { fromAmount } from '../../../src/lib/catalogPricing.ts';
-import { combo, xmasPrices } from '../../../src/lib/promo.ts';
+import { combo, xmasPrices, isComboActive } from '../../../src/lib/promo.ts';
 const web = {
   id: 'web',
   price: fromAmount('web-express'),
@@ -17,7 +17,7 @@ const pdf = {
   id: 'pdf',
   price: fromAmount('x-quote'),
   title: 'Cotizador rápido en PDF con tu logo',
-  benefit: 'Prepara presupuestos en 10 segundos sin armarlos en Word.',
+  benefit: 'Prepara presupuestos con tu marca.',
   gift: 1,
 };
 const complete = [
@@ -27,42 +27,71 @@ const complete = [
   {
     id: 'cash',
     price: 39,
-    title: 'Control de caja y agenda diaria',
+    title: 'Dharma · agenda y finanzas',
     benefit: 'Revisa lo que cobraste y las citas de mañana.',
     gift: 2,
   },
   {
     id: 'receipts',
     price: 49,
-    title: 'Cobros y recibos por WhatsApp',
-    benefit: 'Envía cada recibo sin volver a copiar los montos.',
+    title: 'Casero · control de alquileres',
+    benefit: 'Organiza alquileres y calcula servicios por habitación.',
     gift: 3,
   },
   {
     id: 'writing',
     price: 29,
-    title: 'Guía para escribir con IA',
+    title: 'Prompta · escritura con IA',
     benefit: 'Convierte una idea en instrucciones claras para redactar tus anuncios.',
     gift: 4,
   },
 ];
 export function offerFor(c) {
   const entry = c.modo === '159';
-  const items = entry ? [ai, pdf] : complete;
+  const active = isComboActive();
+  const items = entry
+    ? active
+      ? [ai, pdf]
+      : [ai]
+    : active
+      ? complete
+      : [{ ...web, title: 'Web Express · página de presentación' }, ai];
   const total = items.reduce((sum, item) => sum + item.price, 0);
-  const price = entry ? xmasPrices.offers['x-sales'] : combo.price;
-  const title = entry ? 'Asistente WhatsApp IA + cotizador PDF de regalo' : 'Combo completo';
+  const price = !active
+    ? entry
+      ? ai.price
+      : total
+    : entry
+      ? xmasPrices.offers['x-sales']
+      : combo.price;
+  const title = entry
+    ? active
+      ? 'Asistente WhatsApp IA + cotizador PDF de regalo'
+      : 'Asistente WhatsApp IA'
+    : active
+      ? 'Combo completo'
+      : 'Web Express y X-Sales AI';
   const message =
     'Hola, Xapiensys. Quiero reservar mi muestra gratis y sin adelanto para ' +
     c.negocio +
     ' (rubro: ' +
     c.rubro +
     '). Me interesa ' +
-    (entry ? 'el asistente de WhatsApp con el cotizador PDF de regalo' : 'el combo completo') +
+    (entry
+      ? active
+        ? 'el asistente de WhatsApp con el cotizador PDF de regalo'
+        : 'el asistente de WhatsApp'
+      : active
+        ? 'el combo completo'
+        : 'la web y el asistente') +
     ' de S/ ' +
     price +
-    ' en un solo pago. ¿Qué fotos necesitan?';
+    ' más consumo de IA y WhatsApp. ' +
+    (['Pollería', 'Restaurante'].includes(c.rubro)
+      ? '¿Les paso mi carta y las zonas de reparto?'
+      : '¿Qué fotos necesitan?');
   return {
+    active,
     entry,
     items,
     total,

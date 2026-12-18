@@ -4,6 +4,7 @@
  * guarda versiones de su guion (v1, v2…) con puntaje 1–100; al marcar una como definitiva el
  * proyecto queda cerrado hasta que se reabra. Guardado automático.
  */
+import { narration } from '@/lib/content/narration';
 import Production from './Production';
 import WebStudio from './WebStudio';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -50,7 +51,7 @@ const api = '/api/equipo/videos';
 type Save = 'ok' | 'saving' | 'error' | 'offline';
 
 const nextStage = (s: StageId): StageId | null => stageIds[stageIds.indexOf(s) + 1] ?? null;
-const words = (t: string) => (t.trim() ? t.trim().split(/\s+/).length : 0);
+const words = (t: string) => (narration(t) ? narration(t).split(/\s+/).length : 0);
 /** Locución en español: unas 150 palabras por minuto. */
 const duration = (t: string) => {
   const s = Math.round((words(t) / 150) * 60);
@@ -579,7 +580,10 @@ function Versions({
   const d = drafts.find((x) => x.id === sel) ?? drafts[drafts.length - 1] ?? null;
   const closed = Boolean(v.finalDraft);
   const final = drafts.find((x) => x.id === v.finalDraft) ?? null;
-  const score = useMemo(() => scoreScript(d?.text ?? '', v.hook), [d?.text, v.hook]);
+  const score = useMemo(
+    () => scoreScript(d?.text ?? '', v.hook, v.platforms.includes('YouTube')),
+    [d?.text, v.hook, v.platforms],
+  );
 
   /** Aplica cambios a las versiones y mantiene `script` igual al texto que manda. */
   const apply = (
@@ -633,7 +637,8 @@ function Versions({
       {closed && final && (
         <div class="vb-final" role="status">
           <p>
-            <b>★ Guion definitivo: versión {final.n}</b> · {scoreScript(final.text, v.hook).total}
+            <b>★ Guion definitivo: versión {final.n}</b> ·{' '}
+            {scoreScript(final.text, v.hook, v.platforms.includes('YouTube')).total}
             /100. El proyecto quedó cerrado.
           </p>
           <button type="button" class="eq-btn" onClick={() => apply(drafts, null, {}, true)}>
@@ -645,7 +650,7 @@ function Versions({
       {drafts.length > 0 && (
         <div class="vb-tabs" role="group" aria-label="Versiones del guion">
           {drafts.map((x) => {
-            const n = scoreScript(x.text, v.hook).total;
+            const n = scoreScript(x.text, v.hook, v.platforms.includes('YouTube')).total;
             return (
               <button
                 type="button"
@@ -801,7 +806,7 @@ function ScoreCard({ score }: { score: ScriptScore }) {
 function DraftChip({ video: v }: { video: Video }) {
   const d = currentDraft(v);
   if (!d || !d.text.trim()) return null;
-  const n = scoreScript(d.text, v.hook).total;
+  const n = scoreScript(d.text, v.hook, v.platforms.includes('YouTube')).total;
   return (
     <span class={`chip vb-dchip t-${tier(n)}`}>
       {v.finalDraft ? '★ ' : ''}v{d.n} · {n}
@@ -902,7 +907,11 @@ function Registry({ videos, onOpen }: { videos: Video[]; onOpen: (id: string) =>
                     </span>
                     <span class="vb-trend" aria-label="Puntaje por versión">
                       {ds.map((d) => {
-                        const n = scoreScript(d.text, v.hook).total;
+                        const n = scoreScript(
+                          d.text,
+                          v.hook,
+                          v.platforms.includes('YouTube'),
+                        ).total;
                         return (
                           <span
                             key={d.id}

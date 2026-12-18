@@ -16,11 +16,13 @@ const sectors: Record<string, string> = {
 };
 export function pitchLink(business: PublicBusiness) {
   const label = [business.category, business.name].join(' ');
-  const rubro = /ferret/i.test(label)
-    ? 'Ferretería'
-    : /inmobiliaria|alquileres/i.test(label)
-      ? 'Inmobiliaria / Alquileres'
-      : (sectors[business.rubro] ?? 'General');
+  const rubro = /poller[ií]a|pollo a la brasa/i.test(label)
+    ? 'Pollería'
+    : /ferret/i.test(label)
+      ? 'Ferretería'
+      : /inmobiliaria|alquileres/i.test(label)
+        ? 'Inmobiliaria / Alquileres'
+        : (sectors[business.rubro] ?? 'General');
   const query = new URLSearchParams({ negocio: business.name, rubro });
   if (business.district) query.set('distrito', business.district);
   if (business.website && URL.canParse(business.website)) {

@@ -1,3 +1,9 @@
+## Codex · Experiencia audiovisual y producción
+Rama codex/xapiensys-experiencia desde 908b81b. Trabajo local sobre portada, Pitch y Content. Pruebas con datos ficticios, sin activación de proveedores ni publicación.
+Pitch 2.3.0 en apps/pitch. Guía de producción web en docs/ESTUDIO_WEB.md. Se añadieron mediabunny y fflate al paquete raíz. No se requieren migraciones nuevas.
+Validación local en Chromium con sesión de prueba. Episodio sintético de 60 escenas y 540 segundos sin locución, 16 200 fotogramas WebM a 30 fps. Verificación de ZIP con locución breve, miniatura y SRT. Las capturas y el video de la demo comercial son ilustrativos.
+Pasaron 51 pruebas y la compilación y el chequeo de tipos con Node 22. El lint global sigue detectando incidencias en bundles públicos y componentes anteriores.
+
 ## Codex · Pitch de Equipo 2.2.0
 Desde 88cad29. /equipo/pitch abre la cinemática con sesión o enlace firmado de solo lectura por cinco días. El listado de FORJA sigue en /equipo/pitch/demos. Vercel redirige las rutas antiguas. La barra flotante se trasladó a la cabecera privada de Equipo. Respaldo de Sites privado. Pruebas y notas en apps/pitch/README.md.
 

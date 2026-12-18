@@ -1,6 +1,7 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import { getCollection, getEntries, getEntry, type CollectionEntry } from 'astro:content';
+import Pedido from '@/components/islands/Pedido';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/sections/PageHero.astro';
 import ProblemGrid from '@/components/sections/ProblemGrid.astro';
@@ -51,6 +52,7 @@ const topic = d.title.toLowerCase();
     waTopic={topic}
     image={sectorVisuals[entry.id]}
   />
+  {entry.id === 'comercios' && <Pedido client:visible />}
   <ProblemGrid
     index={idx()}
     label="LO QUE VIVES HOY"

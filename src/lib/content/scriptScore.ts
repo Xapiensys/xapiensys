@@ -1,3 +1,4 @@
+import { narration } from './narration.ts';
 /**
  * Puntaje de un guion de 1 a 100 con una rúbrica fija y visible: gancho, duración, estructura,
  * llamado a la acción, claridad, trato directo y datos concretos. No predice vistas: mide oficio
@@ -36,8 +37,13 @@ const sentences = (t: string) =>
 export const gradeOf = (n: number) =>
   n >= 80 ? 'Listo para grabar' : n >= 60 ? 'Bueno' : n >= 40 ? 'Le falta trabajo' : 'Borrador';
 
-export function scoreScript(text: string, hook = ''): ScriptScore {
-  const body = text.trim();
+export function scoreScript(
+  text: string,
+  hook = '',
+  horizontal = false,
+  minutes?: number,
+): ScriptScore {
+  const body = narration(text);
   const all = words(body);
   const n = all.length;
   const lines = sentences(body);
@@ -58,9 +64,33 @@ export function scoreScript(text: string, hook = ''): ScriptScore {
           : '';
 
   // 2. Duración (15): 90–220 palabras ≈ 35 s a 1 min 30 s, lo que rinde en video corto.
-  const durPts = n < 15 ? 0 : n >= 90 && n <= 220 ? 15 : n >= 50 && n <= 320 ? 9 : 4;
-  const durTip =
-    durPts === 15
+  const long = horizontal || n > 320;
+  const target = minutes ? minutes * 150 : 0;
+  const near = target > 0 && Math.abs(n - target) <= target * 0.2;
+  const durPts = long
+    ? target
+      ? near
+        ? 15
+        : 9
+      : n >= 90
+        ? 15
+        : n > 0
+          ? 6
+          : 0
+    : n < 15
+      ? 0
+      : n >= 90 && n <= 220
+        ? 15
+        : n >= 50 && n <= 320
+          ? 9
+          : 4;
+  const durTip = long
+    ? target && !near
+      ? 'A 150 palabras/min, el objetivo es de unas ' +
+        target +
+        ' palabras. Ajusta el ritmo o la duración prevista.'
+      : ''
+    : durPts === 15
       ? ''
       : n < 90
         ? `Desarrolla más: ${n} palabras; lo ideal es 90 a 220.`
@@ -68,9 +98,23 @@ export function scoreScript(text: string, hook = ''): ScriptScore {
 
   // 3. Estructura (15): bloques o escenas separadas (inicio, problema, solución, cierre).
   const blocks = body.split(/\n\s*\n|\n(?=\s*\d+[.)])/).filter((b) => words(b).length > 2).length;
-  const structPts = blocks >= 4 ? 15 : blocks === 3 ? 12 : blocks === 2 ? 7 : n ? 3 : 0;
+  const structPts = long
+    ? Math.min(15, blocks * 3)
+    : blocks >= 4
+      ? 15
+      : blocks === 3
+        ? 12
+        : blocks === 2
+          ? 7
+          : n
+            ? 3
+            : 0;
   const structTip =
-    structPts === 15 ? '' : 'Sepáralo en 4 bloques: gancho, problema, solución, cierre.';
+    structPts === 15
+      ? ''
+      : long
+        ? 'Separa la apertura, el problema, la prueba, el resultado y el cierre en párrafos.'
+        : 'Sepáralo en 4 bloques: gancho, problema, solución, cierre.';
 
   // 4. Llamado a la acción (15): mejor al final.
   const tail = body.slice(Math.floor(body.length * 0.7));
@@ -111,7 +155,13 @@ export function scoreScript(text: string, hook = ''): ScriptScore {
 
   const criteria: Criterion[] = [
     { id: 'hook', label: 'Gancho', pts: hookPts, max: 20, tip: hookTip },
-    { id: 'dur', label: 'Duración', pts: durPts, max: 15, tip: durTip },
+    {
+      id: 'dur',
+      label: long ? 'Duración del episodio' : 'Duración',
+      pts: durPts,
+      max: 15,
+      tip: durTip,
+    },
     { id: 'struct', label: 'Estructura', pts: structPts, max: 15, tip: structTip },
     { id: 'cta', label: 'Llamado a la acción', pts: ctaPts, max: 15, tip: ctaTip },
     { id: 'clarity', label: 'Claridad', pts: clarityPts, max: 15, tip: clarityTip },

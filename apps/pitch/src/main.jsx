@@ -34,12 +34,14 @@ import {
   fromUrl,
   linkFor,
   photos,
-  scenes,
+  labelsFor,
+  isFood,
   sectors,
   starts,
 } from './data';
 import { sound, chime } from './sound';
 import { Photo, useClientPhotos } from './Photo';
+import { offerFor } from './offer';
 import { Stage } from './scenes';
 import '@fontsource-variable/inter/index.css';
 import './style.css';
@@ -76,9 +78,10 @@ function Icon({ label, children, ...props }) {
 }
 
 function Cover({ c, start, modal }) {
+  const scenes = labelsFor(c);
   return (
     <motion.div
-      className="cover"
+      className={'cover' + (isFood(c) ? ' food-cover' : '')}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
 
@@ -99,9 +102,9 @@ function Cover({ c, start, modal }) {
           Presentación personalizada
         </div>
         <h1>
-          Tu negocio en
+          {isFood(c) ? 'Tu carta.' : 'Tu negocio en'}
           <br />
-          <span>piloto automático.</span>
+          <span>{isFood(c) ? 'Un pedido claro.' : 'piloto automático.'}</span>
         </h1>
         <div className="details flex items-center">
           <span>
@@ -162,6 +165,8 @@ function Cover({ c, start, modal }) {
 
 function Config({ c, save, close }) {
   const [form, set] = useState(c);
+  const low = offerFor({ ...form, modo: '159' }),
+    full = offerFor({ ...form, modo: '299' });
   const [features, featuresSet] = useState({});
   const [pending, busy] = useState('');
   const [error, warn] = useState('');
@@ -174,6 +179,11 @@ function Config({ c, save, close }) {
   }, []);
   function change(k, v) {
     const next = { ...form, [k]: v };
+    if (k === 'negocio' && /poller[ií]a|pollo a la brasa/i.test(v) && form.rubro !== 'Pollería') {
+      next.rubro = 'Pollería';
+      if (form.servicio === sectors[form.rubro][0]) next.servicio = sectors[next.rubro][0];
+      if (form.precio === samplePrice(form.rubro)) next.precio = samplePrice(next.rubro);
+    }
     if (k === 'rubro' && form.servicio === sectors[form.rubro][0]) next.servicio = sectors[v][0];
     if (k === 'rubro' && form.precio === samplePrice(form.rubro)) next.precio = samplePrice(v);
     if (k === 'negocio' && form.dominio === domainFor(form.negocio)) next.dominio = domainFor(v);
@@ -238,17 +248,17 @@ function Config({ c, save, close }) {
       <fieldset disabled={!!pending}>
         <label className="modeSwitch">
           <span>
-            Modo Entrada Baja (S/ 159)
+            Modo Entrada Baja (S/ {low.price})
             <small>
               {form.modo === '159'
-                ? 'WhatsApp 24/7 y cotizador PDF de regalo'
-                : 'Combo completo de S/ 299 con cuatro regalos'}
+                ? low.title
+                : full.title + ' de S/ ' + full.price + (full.active ? ' con cuatro regalos' : '')}
             </small>
           </span>
           <input
             type="checkbox"
             role="switch"
-            aria-label="Modo Entrada Baja (S/ 159)"
+            aria-label={'Modo Entrada Baja (S/ ' + low.price + ')'}
             checked={form.modo === '159'}
             onChange={(e) => change('modo', e.target.checked ? '159' : '299')}
           />
@@ -439,7 +449,7 @@ function Dialog({ type, close, save, c }) {
     </dialog>
   );
 }
-function Player({ t, playing, jump, toggle, scene, home, go }) {
+function Player({ scenes, t, playing, jump, toggle, scene, home, go }) {
   return (
     <div className="dock">
       <div className="segments flex gap-1.5">
@@ -660,8 +670,8 @@ function App() {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.18 }}
         >
-          <Stage {...{ c, t, scene }} />
-          <Player {...{ t, playing, jump, toggle, scene, home, go }} />
+          <Stage pause={() => play(false)} {...{ c, t, scene }} />
+          <Player scenes={labelsFor(c)} {...{ t, playing, jump, toggle, scene, home, go }} />
         </motion.div>
       )}
       {dialog && (team || dialog === 'keys') && (

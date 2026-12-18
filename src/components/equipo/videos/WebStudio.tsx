@@ -1,3 +1,5 @@
+import ReleasePanel from './Release';
+import { ScriptPlan, Estimate } from './Runway';
 import { useState, useEffect, useRef } from 'preact/hooks';
 import { currentDraft, newDraft, MAX_DRAFTS, type Video, type Draft } from '@/lib/content/videos';
 import {
@@ -151,6 +153,9 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
     s.fingerprint,
     s.shots[index]?.seconds,
     s.shots[index]?.heading,
+    s.shots[index]?.framing,
+    s.shots[index]?.captions,
+    s.shots[index]?.showTitle,
     s.shots[index]?.review?.motion,
   ]);
   useEffect(
@@ -160,11 +165,20 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
     [sample],
   );
   const [film, play] = useState('');
+  const [movie, setMovie] = useState<Blob>();
+  const [player, setPlayer] = useState<HTMLVideoElement | null>(null);
+  const [rendering, render] = useState(false);
+  const goToCut = useRef(false);
+  useEffect(() => {
+    if (player && !rendering && goToCut.current) {
+      goToCut.current = false;
+      player.scrollIntoView({ block: 'center' });
+    }
+  }, [player, film, rendering]);
   const [art, show] = useState(''),
     [voice, listen] = useState('');
   const screen = useRef<HTMLCanvasElement>(null);
   const stop = useRef<AbortController | null>(null);
-  const [rendering, render] = useState(false);
   const shot = s.shots[index];
   const base = storage + s.fingerprint + ':';
   const available = {
@@ -206,6 +220,7 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
     let valid = true;
     if (!s.fingerprint) return;
     play('');
+    setMovie(undefined);
     void inventory(base)
       .then((entries) => {
         if (valid) list((f) => ({ ...entries, ...f }));
@@ -213,7 +228,10 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
       .catch(() => warn('No se pudo consultar el inventario local.'));
     void media(base + 'film')
       .then((b) => {
-        if (valid) play(b ? URL.createObjectURL(b) : '');
+        if (valid) {
+          setMovie(b);
+          play(b ? URL.createObjectURL(b) : '');
+        }
       })
       .catch(() => warn('El navegador bloqueó el almacenamiento de medios.'));
     return () => {
@@ -410,7 +428,7 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
       }
       let plan: ReturnType<typeof cutPlan> | undefined;
       if (cut) {
-        if (!recordingType())
+        if (!recordingType() && !('VideoEncoder' in window && 'AudioEncoder' in window))
           throw Error('Este navegador no puede montar el video. No se hicieron consultas.');
         const existing = new Set<string>();
         say('Comprobando qué recursos ya tienes…');
@@ -461,7 +479,9 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
             approved: false,
             fingerprint: hash,
           },
-          'Secuencia inicial sin IA · ' + parts.length + ' escenas',
+          'Secuencia inicial sin IA · ' +
+            parts.length +
+            (parts.length === 1 ? ' escena' : ' escenas'),
         );
         if (cut && !failed.current) await finish(signal);
         return;
@@ -822,23 +842,43 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
   }
   async function finish(signal: AbortSignal) {
     signal.throwIfAborted();
-    if (document.hidden)
-      throw Error('Los recursos están guardados. Vuelve a Montaje con la pestaña visible.');
+
     const project = ref.current;
     const prefix = storage + project.fingerprint + ':';
     render(true);
     say('Preparando montaje…');
-    const b = await renderFilm(screen.current!, project, prefix, signal, (i) =>
-      say('Montando escena ' + (i + 1) + ' de ' + project.shots.length),
+    const renderTimes: number[] = [];
+    const b = await renderFilm(
+      screen.current!,
+      project,
+      prefix,
+      signal,
+      (i, cached) =>
+        say(
+          (cached ? 'Recuperando escena ' : 'Montando escena ') +
+            (i + 1) +
+            ' de ' +
+            project.shots.length,
+        ),
+      0,
+      renderTimes,
     );
     signal.throwIfAborted();
     await media(prefix + 'film', b);
+    goToCut.current = true;
+    setMovie(b);
     play(URL.createObjectURL(b));
     await patch(
-      { step: 4, remount: false, approved: false, renderedTitle: project.shots[0]?.heading ?? '' },
+      {
+        step: 4,
+        renderTimes,
+        remount: false,
+        approved: false,
+        renderedTitle: project.shots[0]?.heading ?? '',
+      },
       'Montaje web generado · ' +
         project.shots.length +
-        ' escenas · ' +
+        (project.shots.length === 1 ? ' escena · ' : ' escenas · ') +
         project.format +
         ' · ' +
         (b.type === 'video/mp4' ? 'MP4' : 'WebM'),
@@ -889,7 +929,10 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
   }, [s.fingerprint, s.audience, s.format, s.style, s.references, d.text]);
   const outdated = s.shots.length > 0 && (d.text !== s.script || stale);
   const planned = s.shots.filter((x) => x.source === 'OpenAI').length;
-  const total = s.shots.reduce((n, x) => n + x.seconds, 0);
+  const total =
+    !s.remount && s.renderTimes?.length === s.shots.length
+      ? s.renderTimes.reduce((n, x) => n + x, 0)
+      : s.shots.reduce((n, x) => n + x.seconds, 0);
   const rows = productionRows(s.shots, files, base);
   const firstPending = rows.find((x) => !x.approved);
   const reviewed = s.shots.filter((x) => x.review).length;
@@ -1007,7 +1050,7 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
           Producción v{d.n} · {sync}
         </span>
         <span>
-          {s.shots.length} escenas · {timecode(total)}
+          {s.shots.length} {s.shots.length === 1 ? 'escena' : 'escenas'} · {timecode(total)}
         </span>
       </div>
       {!!s.shots.length && (
@@ -1091,6 +1134,46 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
       <fieldset disabled={busy || !loaded.current} class="ws-body">
         {s.step === 0 && (
           <>
+            <div class="ws-formats">
+              <button
+                type="button"
+                aria-pressed={s.format === '16:9'}
+                onClick={() => void patch({ format: '16:9', approved: false })}
+              >
+                ▰　YouTube · 16:9
+              </button>
+              <button
+                type="button"
+                aria-pressed={s.format === '9:16'}
+                onClick={() => void patch({ format: '9:16', approved: false })}
+              >
+                ▯　Shorts y Reels · 9:16
+              </button>
+              {s.format === '16:9' && (
+                <label>
+                  Objetivo
+                  <select
+                    value={s.targetMinutes ?? 0}
+                    onChange={(e) =>
+                      void patch({ targetMinutes: Number(e.currentTarget.value) || undefined })
+                    }
+                  >
+                    <option value="0">Duración libre</option>
+                    {[5, 8, 9, 10, 12, 15, 20].map((n) => (
+                      <option key={n} value={n}>
+                        {n} minutos
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
+            <ScriptPlan
+              text={d.text}
+              wide={s.format === '16:9'}
+              minutes={s.targetMinutes}
+              scenes={count}
+            />
             <div class="ws-row">
               <h2>¿Qué historia vas a contar?</h2>
               <span>{count} escenas estimadas</span>
@@ -1122,19 +1205,13 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
                 />
               </label>
               <label>
-                Formato
-                <select
-                  value={s.format}
-                  onChange={(e) =>
-                    void patch({
-                      format: e.currentTarget.value as Studio['format'],
-                      approved: false,
-                    })
-                  }
-                >
-                  <option value="9:16">Vertical · Reels, Shorts y TikTok</option>
-                  <option value="16:9">Horizontal · YouTube</option>
-                </select>
+                Estilo visual
+                <input
+                  maxLength={1600}
+                  value={s.style}
+                  placeholder="Ej. documental nocturno, cámara al hombro"
+                  onInput={(e) => void patch({ style: e.currentTarget.value })}
+                />
               </label>
             </div>
             <button
@@ -1144,6 +1221,14 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
               onClick={() => step(1)}
             >
               Continuar a dirección →
+            </button>
+            <button
+              class="eq-btn"
+              type="button"
+              disabled={!count || !saved || sync !== 'Guardado'}
+              onClick={() => generate(false)}
+            >
+              Ir directo a edición sin IA →
             </button>
           </>
         )}
@@ -1172,6 +1257,7 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
                 />
               </label>
             </div>
+            <Estimate count={count} />
             {costs}
             <div class="ws-grid">
               <article>
@@ -1459,6 +1545,59 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
             </label>
             <p class="ws-quote">{shot.line}</p>
             <p>{shot.visual}</p>
+            <article>
+              <h3>Encuadre y subtítulos</h3>
+              <div class="ws-grid">
+                <label>
+                  Ajuste del plano
+                  <select
+                    value={shot.framing ?? 'fit'}
+                    onChange={(e) =>
+                      void updateShot({
+                        framing: e.currentTarget.value as 'fit' | 'fill',
+                        mediaApproved: false,
+                      })
+                    }
+                  >
+                    <option value="fit">Mostrar completo</option>
+                    <option value="fill">Rellenar y recortar</option>
+                  </select>
+                </label>
+                <label>
+                  Rótulo
+                  <select
+                    value={shot.showTitle === undefined ? 'auto' : shot.showTitle ? 'on' : 'off'}
+                    onChange={(e) =>
+                      void updateShot({
+                        showTitle:
+                          e.currentTarget.value === 'auto'
+                            ? undefined
+                            : e.currentTarget.value === 'on',
+                        mediaApproved: false,
+                      })
+                    }
+                  >
+                    <option value="auto">Solo en gráficos</option>
+                    <option value="on">Mostrar</option>
+                    <option value="off">Ocultar</option>
+                  </select>
+                </label>
+              </div>
+              <label class="ws-check">
+                <input
+                  type="checkbox"
+                  checked={shot.captions !== false}
+                  onChange={(e) =>
+                    void updateShot({ captions: e.currentTarget.checked, mediaApproved: false })
+                  }
+                />{' '}
+                Integrar subtítulos en la imagen
+              </label>
+              <button type="button" class="eq-btn" disabled={outdated} onClick={scenePreview}>
+                Previsualizar esta escena
+              </button>
+              {sample && <video controls playsInline src={sample} />}
+            </article>
             {costs}
             {authorization}
             {casting}
@@ -1555,10 +1694,6 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
                 </div>
                 {rows[index]?.video && rows[index]?.voice && !shot.pendingClip && (
                   <>
-                    <button class="eq-btn" type="button" onClick={scenePreview}>
-                      Ver muestra con voz y subtítulos
-                    </button>
-                    {sample && <video controls playsInline src={sample} />}
                     {(sample || rows[index]?.approved) && (
                       <button
                         class="eq-btn"
@@ -1653,7 +1788,10 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
             <p>
               Los planos sin archivo usan gráficos y texto. Para escuchar narración, añade voz a
               cada escena. Los clips se usan sin su audio original. Música, medios y video se
-              conservan solo en este navegador. Mantén la pestaña visible mientras se monta.
+              conservan solo en este navegador. Guarda una copia al terminar.{' '}
+              {'VideoEncoder' in window && 'AudioEncoder' in window
+                ? 'El motor por fotogramas reutiliza escenas terminadas si el códec es compatible.'
+                : 'Mantén la pestaña visible para la grabación en tiempo real.'}
             </p>
             <button class="eq-btn is-primary" type="button" disabled={outdated} onClick={assemble}>
               Generar video · {s.format}
@@ -1666,7 +1804,13 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
             <h2>Entregas e historial</h2>
             {film ? (
               <>
-                <video controls src={film} playsInline />
+                <video
+                  ref={setPlayer}
+                  style={{ aspectRatio: s.format === '16:9' ? '16/9' : '9/16' }}
+                  controls
+                  src={film}
+                  playsInline
+                />
                 <a
                   class="eq-btn"
                   href={film}
@@ -1674,7 +1818,7 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
                     'Xapiensys-v' +
                     d.n +
                     '.' +
-                    (recordingType()?.startsWith('video/mp4') ? 'mp4' : 'webm')
+                    (movie?.type.startsWith('video/mp4') ? 'mp4' : 'webm')
                   }
                 >
                   Guardar una copia del video
@@ -1684,6 +1828,15 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
                     ? 'Corte anterior. Vuelve a montar para aprobar los cambios.'
                     : 'Último montaje de este navegador.'}
                 </small>
+                {movie && !s.remount && !outdated && (
+                  <ReleasePanel
+                    name={v.title}
+                    movie={movie}
+                    video={player}
+                    studio={s}
+                    save={(release) => void patch({ release })}
+                  />
+                )}
               </>
             ) : (
               <p>Todavía no hay un video de esta secuencia en este navegador.</p>
@@ -1724,6 +1877,7 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
               </button>
             )}
             <Results
+              wide={s.format === '16:9'}
               title={s.renderedTitle ?? s.shots[0]?.heading ?? ''}
               entries={s.outcomes ?? []}
               save={(entry) =>
@@ -1758,19 +1912,28 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
 }
 
 function Results({
+  wide,
   title,
   entries,
   save,
 }: {
+  wide: boolean;
   title: string;
   entries: Outcome[];
   save: (entry: Outcome) => void;
 }) {
-  const [platform, setPlatform] = useState<Outcome['platform']>('TikTok');
+  const [platform, setPlatform] = useState<Outcome['platform']>(wide ? 'YouTube' : 'TikTok');
   const [hours, setHours] = useState('24');
   const [heading, setHeading] = useState(title);
   const [views, setViews] = useState('');
   const [hold, setHold] = useState('');
+  const [stats, statsSet] = useState({ ctr: '', hold30: '', avgSeconds: '', revenue: '' });
+  const fields = {
+    ctr: 'Clics por impresión (%)',
+    hold30: 'Retención a 30 s (%)',
+    avgSeconds: 'Duración media en segundos',
+    revenue: 'Ingresos estimados en S/',
+  };
   const [complete, setComplete] = useState('');
   const [shares, setShares] = useState('');
   const [message, note] = useState('');
@@ -1783,6 +1946,9 @@ function Results({
       heading,
       views: Number(views),
       hold: optional(hold),
+      ...(platform === 'YouTube'
+        ? Object.fromEntries(Object.entries(stats).map(([k, r]) => [k, optional(r)]))
+        : {}),
       completion: optional(complete),
       shares: optional(shares),
     });
@@ -1793,6 +1959,7 @@ function Results({
     save(data.data);
     setViews('');
     setHold('');
+    statsSet({ ctr: '', hold30: '', avgSeconds: '', revenue: '' });
     setComplete('');
     setShares('');
     note('Medición añadida al registro.');
@@ -1838,6 +2005,19 @@ function Results({
             onInput={(e) => setViews(e.currentTarget.value)}
           />
         </label>
+        {platform === 'YouTube' &&
+          (Object.keys(fields) as (keyof typeof fields)[]).map((k) => (
+            <label key={k}>
+              {fields[k]}
+              <input
+                type="number"
+                min={0}
+                step="any"
+                value={stats[k]}
+                onInput={(e) => statsSet({ ...stats, [k]: e.currentTarget.value })}
+              />
+            </label>
+          ))}
         <label>
           Retención a los 3 s (%)
           <input
@@ -1882,6 +2062,10 @@ function Results({
           <strong>{x.heading || 'Sin rótulo'}</strong>
           <p>
             {x.views.toLocaleString('es-PE')} vistas{' '}
+            {x.hold30 != null && ' · ' + x.hold30 + '% a los 30 s'}
+            {x.ctr != null && ' · CTR ' + x.ctr + '%'}
+            {x.avgSeconds != null && ' · ' + timecode(x.avgSeconds) + ' de media'}
+            {x.revenue != null && ' · S/ ' + x.revenue.toFixed(2)}
             {x.hold !== null && ' · ' + x.hold + '% a los 3 s'}
             {x.completion !== null && ' · ' + x.completion + '% completado'}
             {x.shares !== null &&

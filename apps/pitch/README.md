@@ -2,14 +2,20 @@
 
 La URL estable para presentar y compartir es [xapiensys.com/equipo/pitch](https://xapiensys.com/equipo/pitch). El número de versión se guarda en este directorio, en el campo `version` de `package.json`, en el metadato HTML `xapiensys-pitch-version` y en la etiqueta Git del lanzamiento. La copia anterior en Sites se conserva como respaldo privado.
 
+## Versión 2.3.0 · Pollerías
+
+En **Configurar**, selecciona **Pollería**, ajusta el plato y el precio y usa imágenes autorizadas del local. El arte por defecto es ilustrativo. En la cuarta escena invita al cliente a cambiar la cantidad de gaseosas y la zona. La primera interacción pausa la reproducción. Con **Reproducir** se llega a la propuesta. La carta de S/ 59 y dos gaseosas con reparto de S/ 5 da S/ 76. Al quitar una bebida da S/ 70. Son los mismos importes de la demo pública en `/#pedido`.
+
+La cotización se calcula con el catálogo y la vigencia de la campaña. Los modos 159 y 299 en enlaces existentes identifican el tipo de oferta. Los consumos, las integraciones y el carrito se deben aclarar antes de cerrar. El ejemplo de pedido y el botón final para consultar una muestra tienen funciones distintas.
+
 ## Para ventas
 
 Abre **Equipo → PITCH** o usa **Pitch de 42 s** en una ficha. Desde la ficha se copian nombre, rubro, distrito y dominio si se conoce. Revisa los ejemplos de servicio y precio y agrega fotos antes de presentar. No se copian notas, contactos, tokens o identificadores.
 
 Pulsa **C** para configurar, **Espacio** para pausar y las flechas para cambiar de escena. **Compartir → Copiar enlace** genera un enlace firmado de solo lectura válido por cinco días. Cualquier persona con el enlace podrá abrir la presentación sin iniciar sesión. Para enviar otra oferta, cambia los datos y genera un enlace nuevo. Lleva en claro los datos comerciales y los enlaces a las fotos. Usa únicamente fotos públicas autorizadas. Las escenas ilustran una venta simulada. Las operaciones de los ejemplos no envían mensajes ni crean pedidos.
 
-- [Combo de S/ 299](https://xapiensys.com/equipo/pitch?modo=299&escena=5)
-- [Entrada baja de S/ 159](https://xapiensys.com/equipo/pitch?modo=159&escena=5)
+- [Oferta completa](https://xapiensys.com/equipo/pitch?modo=299&escena=5)
+- [Oferta de entrada](https://xapiensys.com/equipo/pitch?modo=159&escena=5)
 - [Ejemplo desde la portada](https://xapiensys.com/equipo/pitch?negocio=Taller+Pardo&rubro=Taller&distrito=San+Isidro&servicio=Cambio+de+aceite&precio=180)
 
 Elimina `escena=5` para arrancar desde la portada. El resto de los parámetros opcionales son `dominio`, `foto1`, `foto2` y `foto3`. La mejora de fotos usa la API de pago de fal.ai solo al pulsar el botón. Se requiere la variable de servidor FAL_KEY y una sesión de administrador. La clave de Contenido no se comparte.
