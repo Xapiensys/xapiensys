@@ -38,7 +38,7 @@ export default defineConfig({
     sitemap({
       filter: (page) =>
         !/^\/(api|gracias|og|admin|ingresar|cuenta|equipo|p)(\/|$)/.test(new URL(page).pathname),
-      lastmod: new Date(),
+      // Sin lastmod: poner la fecha del build en todas las URL le enseña a Google a ignorarlo.
     }),
     // Debe ir al final: unifica la CSP de todas las páginas tras compilar.
     cspUnion(),

@@ -18,6 +18,7 @@
     "db:migrate": "node scripts/db-migrate.mjs",
     "vercel-build": "node scripts/db-migrate.mjs && astro build",
     "maps": "node scripts/maps/capturar.mjs",
+    "indexnow": "node scripts/indexnow.mjs",
     "pitch:build": "vite build --config apps/pitch/vite.config.mjs"
   },
   "dependencies": {

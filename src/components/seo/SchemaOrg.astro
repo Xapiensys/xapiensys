@@ -47,7 +47,8 @@ const graph: Record<string, unknown>[] = [
     legalName: site.legalName,
     slogan: site.tagline,
     url: `${site.url}/`,
-    logo: { '@type': 'ImageObject', url: absoluteUrl('/logo.svg') },
+    // Logo cuadrado en PNG: Google pide un formato de Google Imágenes y mínimo 112×112 px.
+    logo: { '@type': 'ImageObject', url: absoluteUrl('/icon-512.png'), width: 512, height: 512 },
     image: absoluteUrl('/og-image.png'),
     description: site.description,
     category: site.category,
