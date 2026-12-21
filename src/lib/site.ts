@@ -6,6 +6,8 @@ export const site = {
   name: 'Xapiensys',
   legalName: 'Xapiensys', // TODO(xapiensys): razón social y RUC para /privacidad y Schema.
   alternateNames: ['Xapiens', 'Xapiensis', 'Xapiensys Perú', 'xapiensys.com'],
+  /** alternateName del bloque WebSite: sin el dominio, para que Google muestre "Xapiensys" como nombre del sitio. */
+  websiteAlternateNames: ['Xapiensys Perú'],
   url: 'https://xapiensys.com',
   tagline: 'Software, automatización y contenido que impulsan tu negocio.',
   /** Categoría con la que queremos que buscadores e IA nos describan. */
