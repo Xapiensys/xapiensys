@@ -33,8 +33,11 @@ export async function openBoard(): Promise<{ board: Board; revision: number; con
 }
 
 /** Concurrencia optimista: devuelve la nueva revisión o `null` si otra pestaña guardó antes. */
-export async function saveBoard(board: Board, revision: number): Promise<number | null> {
-  const db = getDb();
+export async function saveBoard(
+  board: Board,
+  revision: number,
+  db: Pick<NonNullable<ReturnType<typeof getDb>>, 'insert' | 'update'> | null = getDb(),
+): Promise<number | null> {
   if (!db) throw new Error('sin base de datos');
   const values = { revision: revision + 1, document: board, updatedAt: new Date() };
   const done =

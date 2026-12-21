@@ -1,3 +1,8 @@
+## Content · episodios desde el chat
+Agente activo: Codex · integración de ficha, guion y secuencia. Rama codex/content-desde-chat desde 223023c.
+El formulario Desde el chat y el endpoint privado se describen en docs/ESTUDIO_WEB.md. La escritura de tablero y estudio es transaccional. Sin migraciones, publicación de videos ni llamadas de pago.
+Validación aislada con las pruebas de chat, tablero y estudio. La ruta se probó con almacenamiento y sesión simulados. Verificar con sesión real antes de dar por registrado un episodio.
+
 ## Codex · Experiencia audiovisual y producción
 Rama codex/xapiensys-experiencia desde 908b81b. Trabajo local sobre portada, Pitch y Content. Pruebas con datos ficticios, sin activación de proveedores ni publicación.
 Pitch 2.3.0 en apps/pitch. Guía de producción web en docs/ESTUDIO_WEB.md. Se añadieron mediabunny y fflate al paquete raíz. No se requieren migraciones nuevas.

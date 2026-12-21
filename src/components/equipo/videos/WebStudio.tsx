@@ -928,6 +928,7 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
     };
   }, [s.fingerprint, s.audience, s.format, s.style, s.references, d.text]);
   const outdated = s.shots.length > 0 && (d.text !== s.script || stale);
+  const fromChat = d.id.startsWith('chat-') && !s.brief && s.shots.length > 0;
   const planned = s.shots.filter((x) => x.source === 'OpenAI').length;
   const total =
     !s.remount && s.renderTimes?.length === s.shots.length
@@ -1069,9 +1070,17 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
           </div>
           <div class="ws-counts">
             {[
-              ['Claude · dirección', Number(!!s.brief), 1],
-              ['OpenAI · planos', planned, s.shots.length],
-              ['Claude · revisión', reviewed, s.shots.length],
+              ...(fromChat
+                ? [
+                    ['Desde el chat', 1, 1],
+                    ['Planos', s.shots.filter((x) => x.visual.trim()).length, s.shots.length],
+                    ['Revisadas', s.shots.filter((x) => x.done).length, s.shots.length],
+                  ]
+                : [
+                    ['Claude · dirección', Number(!!s.brief), 1],
+                    ['OpenAI · planos', planned, s.shots.length],
+                    ['Claude · revisión', reviewed, s.shots.length],
+                  ]),
               ['Voces', rows.filter((r) => r.voice).length, s.shots.length],
               ['Clips', rows.filter((r) => r.video).length, s.shots.length],
               ['Aprobadas', rows.filter((r) => r.approved).length, s.shots.length],
@@ -1399,9 +1408,54 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
               <span>
                 {s.brief
                   ? 'Claude · ' + planned + ' planos de OpenAI'
-                  : 'Secuencia editable sin IA'}
+                  : fromChat
+                    ? 'Desde el chat · secuencia editable'
+                    : 'Secuencia editable sin IA'}
               </span>
             </div>
+            {!outdated && (
+              <details class="vb-chat-export">
+                <summary>Retomar en el chat</summary>
+                <p>
+                  La ficha incluye los textos y planos de esta versión. Los archivos y las claves se
+                  quedan en el estudio.
+                </p>
+                <label>
+                  Secuencia para el chat
+                  <textarea
+                    readOnly
+                    rows={5}
+                    onFocus={(event) => event.currentTarget.select()}
+                    value={JSON.stringify(
+                      {
+                        titulo: s.release?.title || v.title,
+                        gancho: v.hook,
+                        publico: s.audience,
+                        referencias: s.references,
+                        estilo: s.style,
+                        notas: s.notes,
+                        minutos: s.targetMinutes,
+                        fecha: v.date || undefined,
+                        portada: s.release?.cover,
+                        descripcion: s.release?.description,
+                        capitulos: s.release?.chapters,
+                        escenas: s.shots.map((x) => ({
+                          voz: x.line,
+                          plano: x.visual,
+                          rotulo: x.heading,
+                          segundos: x.seconds,
+                          sonido: x.sound,
+                          corte: x.cut,
+                          objetivo: x.purpose,
+                        })),
+                      },
+                      null,
+                      2,
+                    )}
+                  />
+                </label>
+              </details>
+            )}
             {s.brief && (
               <details open={!reviewed}>
                 <summary>Propuesta narrativa de Claude</summary>
@@ -1447,7 +1501,11 @@ function Workspace({ video: v, draft: d, saved, busy, setBusy, change }: Props &
             <div class="ws-row">
               <strong>
                 Escena {index + 1} / {s.shots.length} ·{' '}
-                {shot.source === 'editor' ? 'Base editable' : shot.source}
+                {fromChat
+                  ? 'Desde el chat'
+                  : shot.source === 'editor'
+                    ? 'Base editable'
+                    : shot.source}
               </strong>
               <span>Bloque {Math.floor(index / blocksOf) + 1}</span>
             </div>

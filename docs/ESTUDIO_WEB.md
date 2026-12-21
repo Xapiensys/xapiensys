@@ -31,3 +31,36 @@ En **Dirección**, pulsa **Producir primer corte con IA** para encadenar el plan
 Al interrumpir un corte, vuelve a Dirección en el mismo dispositivo, perfil, versión y formato. Conserva las referencias y pulsa el mismo botón. Se reutilizan la dirección, los bloques guardados y los archivos presentes. Una solicitud enviada antes de interrumpir la ejecución puede haberse facturado aunque no se haya recibido el archivo. Si solo quieres revisar tiempos, puedes probar una secuencia nueva sin IA. Esta prueba monta gráficos y texto sin locución ni consumo de API.
 
 En **Secuencia** puedes usar una apertura propuesta como rótulo del primer plano. El guion hablado se conserva. Vuelve a montar para ver la modificación. En **Entregas** puedes guardar una copia opcional y registrar datos manuales de cada publicación. Anota vistas, retención a los tres segundos, finalización y compartidos después de la misma cantidad de horas. En videos largos registra también el porcentaje de clics, la retención a los 30 segundos, la duración media vista y los ingresos. Guarda el rótulo que tuvo realmente la pieza publicada. Compara condiciones similares. Los registros no prueban por sí solos que la apertura haya causado la diferencia.
+
+## Episodios desde el chat
+
+Con la sesión de Equipo abierta en el navegador del asistente, pide crear un borrador. El asistente puede usar **Desde el chat** para cargar todo el episodio con una sola operación. También admite pegar el JSON manualmente. El sitio no lee tus conversaciones ni necesita tu contraseña en el chat.
+
+1. Selecciona un proyecto nuevo o una nueva versión de un proyecto abierto. La ficha original conserva su título, su fecha, sus notas y sus métricas. La nueva versión tiene secuencia y espacio de medios propios.
+2. Pega el objeto JSON sin formato Markdown. Revisa título, número de escenas y duración prevista. Para empezar con narración basta con `{"titulo":"Mi episodio","guion":"Primera frase.\nSegunda frase."}`. La página divide el texto en tomas. Para conservar planos concretos, usa escenas en lugar de guion.
+3. Guarda y comprueba la versión en Secuencia. La fecha opcional aparece en Calendario al crear un proyecto. **Retomar en el chat** muestra el texto y los planos para preparar una revisión. Los medios se mantienen en el navegador. Comprueba los capítulos al terminar el montaje.
+
+```json
+{
+  "titulo": "El primer mensaje",
+  "minutos": 6,
+  "publico": "Comerciantes",
+  "gancho": "¿Qué dato falta?",
+  "estilo": "Capturas y rótulos breves",
+  "escenas": [
+    {
+      "voz": "Llega una consulta. ¿Qué dato te falta para responder?",
+      "plano": "Captura de demostración sin datos de clientes.",
+      "segundos": 5,
+      "rotulo": "Una consulta",
+      "objetivo": "Presentar la duda",
+      "sonido": "Voz en primer plano",
+      "corte": "Al detalle"
+    }
+  ]
+}
+```
+
+Solo son obligatorios titulo y una de las dos opciones de narración. Cada escena requiere voz y plano. Se admiten fecha (AAAA-MM-DD), referencias, notas, portada, descripcion y capitulos. Máximo 20 000 caracteres hablados, 200 escenas y una hora planificada. La duración objetivo no rellena tiempo. Las versiones se guardan como borrador para YouTube 16:9.
+
+El POST a /api/equipo/desde-chat recibe revision, target (ID de video o null) y episode. Requiere sesión y mismo origen. No admite credenciales, estados de aprobación ni encargos a proveedores como campos. Un envío idéntico recibe 422 si ya existe, una revisión desactualizada recibe 409. Antes de repetir una operación interrumpida comprueba el tablero. No incluyas secretos en ningún texto.

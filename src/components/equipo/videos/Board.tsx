@@ -5,6 +5,7 @@
  * proyecto queda cerrado hasta que se reabra. Guardado automático.
  */
 import { narration } from '@/lib/content/narration';
+import FromChat from './FromChat';
 import Production from './Production';
 import WebStudio from './WebStudio';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
@@ -242,6 +243,19 @@ export default function Board() {
             Agregar
           </button>
         </form>
+        <FromChat
+          board={board}
+          disabled={busy || !connected || save !== 'ok'}
+          revision={() => rev.current}
+          saved={({ board: next, revision, videoId, draftId }) => {
+            const video = next.videos.find((item) => item.id === videoId)!;
+            const version = video.drafts.find((item) => item.id === draftId)!;
+            rev.current = revision;
+            setBoard(next);
+            setMessage('Guardado desde el chat · ' + video.title + ' · v' + version.n);
+            launch(video, version);
+          }}
+        />
         <p class={`vb-save is-${save}`} role="status" aria-live="polite">
           {save === 'ok' && 'Guardado'}
           {save === 'saving' && 'Guardando…'}

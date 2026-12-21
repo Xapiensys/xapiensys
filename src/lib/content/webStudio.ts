@@ -224,17 +224,27 @@ export function productionRows(shots: Shot[], files: Record<string, string>, bas
       approved,
       stage: shot.pendingClip
         ? 'Recuperar clip'
-        : shot.source !== 'OpenAI'
-          ? 'Falta plano'
-          : !shot.review
-            ? 'Falta revisión'
+        : shot.id.startsWith('chat-') && shot.source === 'editor'
+          ? !shot.visual.trim()
+            ? 'Falta plano'
             : !voice
-              ? 'Probar voz'
-              : !video
-                ? 'Crear clip'
-                : !approved
-                  ? 'Ver muestra'
-                  : 'Aprobada',
+              ? 'Añadir voz'
+              : !files[key + 'art']
+                ? 'Añadir imagen o clip'
+                : approved
+                  ? 'Aprobada'
+                  : 'Ver muestra'
+          : shot.source !== 'OpenAI'
+            ? 'Falta plano'
+            : !shot.review
+              ? 'Falta revisión'
+              : !voice
+                ? 'Probar voz'
+                : !video
+                  ? 'Crear clip'
+                  : !approved
+                    ? 'Ver muestra'
+                    : 'Aprobada',
     };
   });
 }
