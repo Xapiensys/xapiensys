@@ -26,7 +26,7 @@ features:
 logo: ../../assets/productos/dharma/logo.png
 cover: ../../assets/productos/dharma/hero.webp
 coverAlt: Ondas de luz carmesí sobre negro junto al timón, símbolo de la app Dharma
-version: 3.11.1
+version: 3.15.0
 versionFeed: https://dharma-gamma-seven.vercel.app/actualizaciones/latest.json
 platforms:
   - id: web

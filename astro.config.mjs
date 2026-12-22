@@ -148,8 +148,8 @@ export default defineConfig({
         // Radio Tommy: fragmentos de audio oficiales de iTunes/Apple Music.
         "media-src 'self' blob: https://*.itunes.apple.com https://*.mzstatic.com",
         "font-src 'self'",
-        // /productos: versión publicada de Dharma (Vercel Blob) y Koti (GitHub Pages).
-        "connect-src 'self' https://fal.media https://*.fal.media https://du19nanpe88z3vjj.public.blob.vercel-storage.com https://xapiensys.github.io https://challenges.cloudflare.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
+        // /productos: versión publicada de Dharma (su propia nube) y Koti (GitHub Pages).
+        "connect-src 'self' https://fal.media https://*.fal.media https://dharma-gamma-seven.vercel.app https://xapiensys.github.io https://challenges.cloudflare.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
         'frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://www.youtube.com',
         "base-uri 'self'",
         "form-action 'self'",
