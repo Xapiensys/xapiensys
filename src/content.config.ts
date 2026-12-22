@@ -119,7 +119,23 @@ const productos = defineCollection({
          * Prueba gratis dentro de la propia app: se entra con una cuenta, sin clave VIP, y se paga
          * ahí mismo. Con esto la ficha enlaza directo y no pide clave.
          */
-        trial: z.object({ days: z.number().int().positive(), url: z.url() }).optional(),
+        trial: z
+          .object({
+            days: z.number().int().positive(),
+            url: z.url(),
+            /**
+             * Precio de las primeras cuentas que compran. `feed` es el JSON público de la app con el
+             * precio de hoy: al llenarse el cupo, la ficha pasa sola al precio normal (`price`).
+             */
+            founder: z
+              .object({
+                price: z.number().positive().multipleOf(0.01),
+                seats: z.number().int().positive(),
+                feed: z.url(),
+              })
+              .optional(),
+          })
+          .optional(),
         seoTitle: z.string().max(60).optional(),
         description: z.string().max(155).optional(),
         /** Titular corto del producto (h2 de su ficha). */
@@ -150,6 +166,8 @@ const productos = defineCollection({
               /** Enlace con `{version}`: se arma con la versión del feed (si el archivo existe). */
               urlTemplate: z.string().includes('{version}').optional(),
               kind: z.enum(['download', 'open']),
+              /** Extra incluido en el acceso: se marca como bono. */
+              bonus: z.boolean().default(false),
               helpTitle: z.string(),
               /** Pasos; `**texto**` se muestra en negrita. */
               steps: z.array(z.string()).min(1),
