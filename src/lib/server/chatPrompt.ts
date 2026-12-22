@@ -27,7 +27,7 @@ export async function buildSystemPrompt(): Promise<string> {
     .map((p) =>
       p.data.status === 'pronto'
         ? `- ${p.data.name} (${productStatusLabel.pronto}): aún no hay detalles públicos.`
-        : `- ${p.data.name} (${site.url}/productos/${p.id}): ${p.data.short}${p.data.audience ? ` ${p.data.audience}.` : ''} Se usa en: ${[...new Set(p.data.platforms.map((pl) => pl.name))].join(', ')}.${p.data.trial && p.data.price ? ` Se prueba ${p.data.trial.days} días gratis entrando con una cuenta (${p.data.trial.url}); después, ${formatSoles(p.data.price)} una sola vez, que se paga dentro de la app. No usa clave de acceso.` : ''}`,
+        : `- ${p.data.name} (${site.url}/productos/${p.id}): ${p.data.short}${p.data.audience ? ` ${p.data.audience}.` : ''} Se usa en: ${[...new Set(p.data.platforms.map((pl) => pl.name))].join(', ')}.${p.data.trial && p.data.price ? ` Se prueba ${p.data.trial.days} días gratis entrando con una cuenta (${p.data.trial.url}); después, ${p.data.trial.founder ? `Acceso Fundador a ${formatSoles(p.data.trial.founder.price)} para las primeras ${p.data.trial.founder.seats} cuentas y luego ${formatSoles(p.data.price)}` : formatSoles(p.data.price)}, un solo pago sin mensualidades, dentro de la app o por WhatsApp. Se usa desde el navegador sin instalar nada. No usa clave de acceso.` : ''}`,
     )
     .join('\n');
 

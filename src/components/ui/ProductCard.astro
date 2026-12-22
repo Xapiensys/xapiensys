@@ -29,6 +29,7 @@ const xmas = regular ? xmasAppPrice(product.id) : null;
 const price = xmas ?? regular;
 // Con prueba gratis no hay clave: se entra a la app, se prueba y se paga ahí.
 const trial = ready?.trial;
+const founder = trial?.founder;
 const buyUrl = price
   ? buildWhatsAppUrl({
       intent: 'comprar_app',
@@ -116,10 +117,16 @@ const buyUrl = price
       </ul>
     )}
     {trial && price && (
-      <div class="buy">
-        <p class="price">
-          <strong>{trial.days} días gratis</strong>
-          <span>después, {formatSoles(price)} una sola vez</span>
+      <div class="buy" data-founder-feed={founder?.feed}>
+        {founder && (
+          <p class="price" data-founder-on>
+            <strong>{formatSoles(founder.price)}</strong>
+            <span>Acceso Fundador, pago único · {trial.days} días gratis</span>
+          </p>
+        )}
+        <p class="price" data-founder-off hidden={Boolean(founder)}>
+          <strong>{formatSoles(price)}</strong>
+          <span>pago único · {trial.days} días gratis</span>
         </p>
         <div class="buy-actions">
           <a
@@ -199,7 +206,18 @@ const buyUrl = price
   </div>
 </article>
 
+<script>
+  import { onPageLoad } from '@/lib/pageLifecycle';
+  import { refreshFounderOffers } from '@/lib/founderOffer';
+
+  onPageLoad((signal) => refreshFounderOffers(signal));
+</script>
+
 <style>
+  .buy [hidden] {
+    display: none;
+  }
+
   .product-card {
     position: relative;
     display: flex;

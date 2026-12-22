@@ -8,7 +8,7 @@ import SectionLabel from '@/components/ui/SectionLabel.astro';
 import ProductCard from '@/components/ui/ProductCard.astro';
 import Button from '@/components/ui/Button.astro';
 import VipModal from '@/components/ui/VipModal.astro';
-import { formatSoles, xmasAppPrice } from '@/lib/promo';
+import { xmasAppPrice } from '@/lib/promo';
 import { ogPath } from '@/lib/ogPages';
 import {
   getProducts,
@@ -73,7 +73,7 @@ const os = [
         trackLocation={`${entry.id}_hero`}
       >
         {d.trial && d.price
-          ? `${d.trial.days} días gratis · luego ${formatSoles(d.price)}`
+          ? `Probar ${d.trial.days} días gratis`
           : d.price
             ? `Comprar o acceder · S/ ${xmasAppPrice(entry.id) ?? d.price}${xmasAppPrice(entry.id) ? ' 🎄 Navidad' : ''}`
             : 'Cómo acceder'}

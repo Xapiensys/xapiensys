@@ -103,3 +103,7 @@ MVP probado localmente en 06cc261. Sin push ni despliegue. Véanse [pruebas y l�
 # Dharma con prueba gratis · 2026-12-21
 
 Claude en claude/dharma-venta. Dharma deja la clave VIP: campo `trial` (días y enlace) en el esquema de productos, precio con decimales (`formatSoles`) y enlaces directos en tarjeta y ficha. Casero, Prompta y X-Quote no cambian. El cobro vive en la app Dharma, no en este repo.
+
+# Dharma: Acceso Fundador · 2026-12-21
+
+Claude en claude/dharma-fundador. La web app es el producto y el APK y el .exe van como bono (`platforms[].bonus`). `trial.founder` guarda precio, cupo y `feed`; `src/lib/founderOffer.ts` lee ese JSON en el navegador y, con el cupo lleno, muestra `price`. El cupo lo cuenta Dharma con ventas reales, no este repo.

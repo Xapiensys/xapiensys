@@ -33,7 +33,7 @@ export const xmasPrices = {
     OfferId,
     number
   >,
-  // Dharma no entra: tiene precio único (S/ 19.90) y se paga dentro de la app.
+  // Dharma no entra: tiene su propia oferta (Acceso Fundador, en su ficha de contenido).
   apps: { casero: 39, prompta: 19 } as Record<string, number>,
 } as const;
 

@@ -6,14 +6,18 @@ price: 19.9
 trial:
   days: 7
   url: https://dharma-gamma-seven.vercel.app/
+  founder:
+    price: 14.9
+    seats: 100
+    feed: https://dharma-gamma-seven.vercel.app/api/compra
 category: personal
 audience: Para ti, en tu celular y tu PC
 short: 'Eliges qué quieres lograr y te arma la semana hora por hora. Tú solo vas marcando.'
 seoTitle: 'Dharma: tu semana armada en un minuto | Xapiensys'
-description: Dharma te arma la semana hora por hora y reúne rutina, diario, notas y finanzas en tu celular y tu PC. Pruébala 7 días gratis.
+description: Dharma te arma la semana hora por hora y reúne rutina, diario, notas y finanzas en tu navegador, sin instalar nada. 7 días gratis.
 tagline: Tu día,
 taglineAccent: ya resuelto.
-summary: Dices qué necesitas ahora y a qué hora te levantas, y Dharma te arma la semana completa. Vas marcando cada bloque y ves tu avance. También guarda tu diario, tus notas, tus entrenamientos y tus gastos, con la misma cuenta en el celular y en la PC.
+summary: Dices qué necesitas ahora y a qué hora te levantas, y Dharma te arma la semana completa. Vas marcando cada bloque y ves tu avance. También guarda tu diario, tus notas, tus entrenamientos y tus gastos, y se abre desde el navegador del celular o la PC, sin instalar nada.
 features:
   - Semana armada
   - Entrenamiento
@@ -32,7 +36,7 @@ platforms:
   - id: web
     name: Navegador
     detail: Dharma Invictus {version} · web
-    specs: ['iPhone', 'Mac', 'Cualquier equipo']
+    specs: ['Al instante', 'iPhone', 'Android', 'PC o Mac']
     cta: Abrir Dharma en el navegador
     url: https://dharma-gamma-seven.vercel.app/
     kind: open
@@ -43,6 +47,7 @@ platforms:
   - id: android
     name: Android
     detail: Dharma Invictus {version} · app 1.0.0
+    bonus: true
     specs: ['APK', '2,6 MB', 'Android 7+', 'Se actualiza sola']
     cta: Descargar APK
     url: https://github.com/Xapiensys/dharma/releases/latest/download/Dharma-Android.apk
@@ -56,6 +61,7 @@ platforms:
   - id: windows
     name: Windows
     detail: Dharma Invictus {version}
+    bonus: true
     specs: ['.exe portable', '264 MB', 'Windows 10 / 11', 'Se actualiza solo']
     cta: Descargar para PC
     url: https://github.com/Xapiensys/dharma/releases/latest/download/Dharma-PC.exe
