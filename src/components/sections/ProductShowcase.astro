@@ -10,7 +10,7 @@ import SectionLabel from '../ui/SectionLabel.astro';
 import Icon from '../ui/Icon.astro';
 import { site } from '@/lib/site';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
-import { discountPct, xmasAppPrice } from '@/lib/promo';
+import { discountPct, formatSoles, xmasAppPrice } from '@/lib/promo';
 import type { ReadyProduct } from '@/lib/productos';
 
 interface Props {
@@ -26,6 +26,8 @@ const pageUrl = `${site.url.replace(/^https?:\/\//, '')}/productos/${product.id}
 // En Navidad se vende al precio de campaña y el de lista queda tachado (src/lib/promo.ts).
 const xmas = p.price ? xmasAppPrice(product.id) : null;
 const price = xmas ?? p.price;
+// Con prueba gratis no hay clave: los enlaces van directos y el pago se hace dentro de la app.
+const trial = p.trial;
 const buyUrl = price
   ? buildWhatsAppUrl({
       intent: 'comprar_app',
@@ -110,48 +112,70 @@ const platformIcons: Record<(typeof p.platforms)[number]['id'], string> = {
     </figure>
   )}
 
-  <div class="access">
-    <div class="access-locked" data-vip-locked>
-      <p class="access-price">
-        {price ? (
-          <>
-            {xmas && p.price && (
-              <span class="xmas-tag mono">
-                <span aria-hidden="true">🎄</span> −{discountPct(p.price, xmas)} % Navidad · antes{' '}
-                <s>S/ {p.price}</s>
-              </span>
-            )}
-            <strong class:list={{ 'is-xmas': xmas }}>S/ {price}</strong>{' '}
-            <span>pago único · acceso para tus equipos</span>
-          </>
-        ) : (
-          <strong>Acceso por solicitud</strong>
-        )}
-      </p>
-      <div class="access-actions">
-        <a
-          class="access-buy"
-          href={buyUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-track="cta_whatsapp_click"
-          data-track-location={`productos_${product.id}_comprar`}
-        >
-          {price ? `Comprar acceso (S/ ${price})` : 'Pedir acceso por WhatsApp'}{' '}
-          <span aria-hidden="true">↗</span>
-        </a>
-        <button type="button" class="access-key" data-vip-open={product.id}>
-          <span aria-hidden="true">🔑</span> Tengo clave de acceso / Soy cliente
+  {trial && price && (
+    <div class="access">
+      <div class="access-locked">
+        <p class="access-price">
+          <strong>{trial.days} días gratis</strong>{' '}
+          <span>sin tarjeta · después, {formatSoles(price)} una sola vez, sin mensualidades</span>
+        </p>
+        <div class="access-actions">
+          <a
+            class="access-buy"
+            href={trial.url}
+            data-track="product_download_click"
+            data-track-location={`productos_${product.id}_probar`}
+          >
+            Probar {p.name} gratis <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  )}
+  {!trial && (
+    <div class="access">
+      <div class="access-locked" data-vip-locked>
+        <p class="access-price">
+          {price ? (
+            <>
+              {xmas && p.price && (
+                <span class="xmas-tag mono">
+                  <span aria-hidden="true">🎄</span> −{discountPct(p.price, xmas)} % Navidad · antes{' '}
+                  <s>S/ {p.price}</s>
+                </span>
+              )}
+              <strong class:list={{ 'is-xmas': xmas }}>S/ {price}</strong>{' '}
+              <span>pago único · acceso para tus equipos</span>
+            </>
+          ) : (
+            <strong>Acceso por solicitud</strong>
+          )}
+        </p>
+        <div class="access-actions">
+          <a
+            class="access-buy"
+            href={buyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track="cta_whatsapp_click"
+            data-track-location={`productos_${product.id}_comprar`}
+          >
+            {price ? `Comprar acceso (S/ ${price})` : 'Pedir acceso por WhatsApp'}{' '}
+            <span aria-hidden="true">↗</span>
+          </a>
+          <button type="button" class="access-key" data-vip-open={product.id}>
+            <span aria-hidden="true">🔑</span> Tengo clave de acceso / Soy cliente
+          </button>
+        </div>
+      </div>
+      <div class="access-unlocked" data-vip-unlocked hidden>
+        <p class="mono">ACCESO VIP ACTIVO EN ESTE NAVEGADOR</p>
+        <button type="button" class="access-logout" data-vip-logout>
+          Cerrar sesión VIP
         </button>
       </div>
     </div>
-    <div class="access-unlocked" data-vip-unlocked hidden>
-      <p class="mono">ACCESO VIP ACTIVO EN ESTE NAVEGADOR</p>
-      <button type="button" class="access-logout" data-vip-logout>
-        Cerrar sesión VIP
-      </button>
-    </div>
-  </div>
+  )}
 
   {product.id === 'prompta' && (
     <p data-prompta-renew hidden>
@@ -195,15 +219,18 @@ const platformIcons: Record<(typeof p.platforms)[number]['id'], string> = {
             <li class="mono">{s}</li>
           ))}
         </ul>
-        <p class="get get-locked mono" data-vip-locked>
-          <span aria-hidden="true">🔒</span> Disponible al comprar o con tu clave VIP
-        </p>
+        {!trial && (
+          <p class="get get-locked mono" data-vip-locked>
+            <span aria-hidden="true">🔒</span> Disponible al comprar o con tu clave VIP
+          </p>
+        )}
         <a
           class:list={['get', pl.kind === 'download' ? 'get-primary' : 'get-secondary']}
-          data-vip-link={`${product.id}:${pl.id}`}
+          href={trial ? pl.url : undefined}
+          data-vip-link={trial ? undefined : `${product.id}:${pl.id}`}
           data-track="product_download_click"
           data-track-location={`productos_${product.id}_${pl.id}`}
-          hidden
+          hidden={!trial}
         >
           {pl.kind === 'download' ? (
             <Icon name="arrow-down" size={16} />

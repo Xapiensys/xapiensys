@@ -33,7 +33,8 @@ export const xmasPrices = {
     OfferId,
     number
   >,
-  apps: { casero: 39, dharma: 29, prompta: 19 } as Record<string, number>,
+  // Dharma no entra: tiene precio único (S/ 19.90) y se paga dentro de la app.
+  apps: { casero: 39, prompta: 19 } as Record<string, number>,
 } as const;
 
 export const isComboActive = (now: Date = new Date()): boolean =>
@@ -74,6 +75,8 @@ export function comboBreakdown(
   return { lines, total: lines.reduce((sum, l) => sum + l.amount, 0) };
 }
 
-/** «S/ 299» con espacio no separable: el monto nunca queda partido entre dos líneas. */
-export const formatSoles = (n: number): string =>
-  `S/\u00a0${n.toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+/** «S/ 299» o «S/ 19.90», con espacio no separable: el monto nunca queda partido entre dos líneas. */
+export const formatSoles = (n: number): string => {
+  const decimals = Number.isInteger(n) ? 0 : 2;
+  return `S/\u00a0${n.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })}`;
+};

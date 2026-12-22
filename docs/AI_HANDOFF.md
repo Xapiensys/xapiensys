@@ -99,3 +99,7 @@ Reutiliza activos existentes y trátalos como ilustraciones conceptuales, nunca 
 Codex en codex/content-v4. Alcance, turnos y pruebas en [HANDOFF.md](../HANDOFF.md). Conserva Command, FORJA, PITCH y agenda.
 
 MVP probado localmente en 06cc261. Sin push ni despliegue. Véanse [pruebas y límites](CONTENT_ENGINE.md). El turno de edición queda libre.
+
+# Dharma con prueba gratis · 2026-12-21
+
+Claude en claude/dharma-venta. Dharma deja la clave VIP: campo `trial` (días y enlace) en el esquema de productos, precio con decimales (`formatSoles`) y enlaces directos en tarjeta y ficha. Casero, Prompta y X-Quote no cambian. El cobro vive en la app Dharma, no en este repo.
