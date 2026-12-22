@@ -56,7 +56,7 @@ platforms:
   - id: windows
     name: Windows
     detail: Dharma Invictus {version}
-    specs: ['.exe portable', '235 MB', 'Windows 10 / 11', 'Se actualiza solo']
+    specs: ['.exe portable', '264 MB', 'Windows 10 / 11', 'Se actualiza solo']
     cta: Descargar para PC
     url: https://github.com/Xapiensys/dharma/releases/latest/download/Dharma-PC.exe
     urlTemplate: https://github.com/Xapiensys/dharma/releases/download/v{version}/Dharma-PC-{version}.exe
