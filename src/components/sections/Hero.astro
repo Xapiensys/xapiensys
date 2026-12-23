@@ -9,7 +9,12 @@ import humano from '@/assets/marca/evolucion/etapa-2-humano.webp';
 import cyborg from '@/assets/marca/evolucion/etapa-3-cyborg.webp';
 import androide from '@/assets/marca/evolucion/etapa-4-androide.webp';
 import navidad from '@/assets/marca/evolucion/androide-navidad.webp';
+import simioNevado from '@/assets/marca/evolucion/primate-navidad.webp';
+import hominidoNevado from '@/assets/marca/evolucion/hominido-navidad.webp';
+import humanoNavidad from '@/assets/marca/evolucion/humano-navidad.webp';
+import cyborgNavidad from '@/assets/marca/evolucion/cyborg-navidad.webp';
 import HolidaySky from './HolidaySky.astro';
+import HolidayGift from './HolidayGift.astro';
 
 interface Props {
   festive: boolean;
@@ -26,21 +31,20 @@ const { festive } = Astro.props;
 const sizes = festive
   ? '(max-width: 900px) min(112vw, 52svh), min(57vw, 94svh)'
   : '(max-width: 900px) min(108vw, 50svh), min(64vw, 105svh)';
-const widths = [640, 960, 1280, 1600];
+const widths = festive ? [640, 960, 1280, 1600, 2048] : [640, 960, 1280, 1600];
 const stages = await Promise.all(
   [
-    { src: primate, name: 'Primate' },
-    { src: hominido, name: 'Homínido' },
-    { src: humano, name: 'Humano' },
-    { src: cyborg, name: 'Cyborg' },
+    { src: festive ? simioNevado : primate, name: 'Primate' },
+    { src: festive ? hominidoNevado : hominido, name: 'Homínido' },
+    { src: festive ? humanoNavidad : humano, name: 'Humano' },
+    { src: festive ? cyborgNavidad : cyborg, name: 'Cyborg' },
     { src: festive ? navidad : androide, name: 'Androide' },
   ].map(async (stage) => {
-    const portrait = stage.src === navidad;
     const img = await getImage({
       src: stage.src,
-      widths: portrait ? [...widths, 2048] : widths,
+      widths,
       format: 'webp',
-      quality: portrait ? 86 : 80,
+      quality: stage.src === navidad ? 86 : 80,
     });
     return {
       name: stage.name,
@@ -135,26 +139,7 @@ const offers = await getOffers();
 
   <div class="hero-copy">
     {festive ? (
-      <a
-        class="holiday-link mono"
-        href="#combo"
-        data-track="service_click"
-        data-track-location="hero_navidad"
-      >
-        <svg
-          width="18"
-          height="18"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M3 8h18v5H3zM5 13v8h14v-8M12 8v13M12 8C11 2 6 1 6 5c0 3 4 3 6 3Zm0 0c1-6 6-7 6-3 0 3-4 3-6 3Z" />
-        </svg>
-        Combo de Navidad <span aria-hidden="true">↗</span>
-      </a>
+      <HolidayGift offers={offers} />
     ) : (
       <p class="terminal mono">Xapiensys　 /　 Lima, Perú</p>
     )}
@@ -1252,10 +1237,8 @@ const offers = await getOffers();
   .festive:not(:global(.planet-ready)) .planet-fallback {
     opacity: 0.45;
   }
-  .festive .evo:has(.evo-layer:last-of-type:global(.is-active)) {
-    mix-blend-mode: normal;
-  }
   .festive .evo {
+    mix-blend-mode: normal;
     height: min(94%, 57vw);
     aspect-ratio: 1;
     left: max(0px, 22vw - 47svh);
@@ -1288,30 +1271,6 @@ const offers = await getOffers();
       var(--color-cyan) 57%,
       #70caff
     );
-  }
-  .holiday-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: clamp(14px, 2.6svh, 26px);
-    padding: 7px 13px;
-    color: var(--color-xmas-gold);
-    background: var(--color-xmas-gold-a12);
-    border: 1px solid var(--color-xmas-gold-a50);
-    border-radius: 99px;
-    font-size: 12px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-  }
-  .holiday-link span {
-    font-size: 16px;
-    line-height: 1;
-  }
-  .holiday-link:hover,
-  .holiday-link:focus-visible {
-    background: var(--color-xmas-gold-a25);
-    color: white;
   }
   .festive .hero-actions :global(.button-primary) {
     background: linear-gradient(115deg, var(--color-cyan-bright), var(--color-cyan));
@@ -1367,11 +1326,6 @@ const offers = await getOffers();
     }
     .festive .planet-canvas {
       mask-image: linear-gradient(to bottom, black, transparent 58%);
-    }
-    .holiday-link {
-      font-size: 10px;
-      padding: 5px 10px;
-      margin-bottom: 12px;
     }
   }
   @media (max-width: 359px) {

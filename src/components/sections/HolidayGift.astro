@@ -1,0 +1,538 @@
+---
+import { Image } from 'astro:assets';
+import Present from '../ui/Present.astro';
+import OfferIcon from '../ui/OfferIcon.astro';
+import { getReadyProducts } from '@/lib/productos';
+import { offerId, offerPath, type Offer } from '@/lib/ofertas';
+import { combo, formatSoles, xmasAppPrice, xmasOfferPrice } from '@/lib/promo';
+import { storeLabels } from '@/lib/catalogPricing';
+
+interface Props {
+  offers: Offer[];
+}
+const { offers } = Astro.props;
+const products = await getReadyProducts();
+const dharma = products.find((p) => p.id === 'dharma');
+const trial = dharma?.data.trial;
+const founder = trial?.founder;
+const apps = products.filter((p) => p !== dharma && xmasAppPrice(p.id) !== null);
+---
+
+<div class="gifts">
+  <button
+    type="button"
+    class="unwrap"
+    aria-haspopup="dialog"
+    aria-controls="holiday-gift"
+    data-unwrap
+    data-track="service_click"
+    data-track-location="regalo_navidad"
+  >
+    <span class="parcel">
+      <Present />
+    </span>
+    <span>Abre tu regalo</span>
+    <span aria-hidden="true">→</span>
+  </button>
+  <a
+    class="holiday-link"
+    href="#combo"
+    data-track="service_click"
+    data-track-location="hero_navidad"
+  >
+    Combo de Navidad <span aria-hidden="true">↗</span>
+  </a>
+</div>
+
+<dialog id="holiday-gift" aria-labelledby="gift-title">
+  <div class="sheet">
+    <form method="dialog">
+      <button type="submit" aria-label="Cerrar ofertas">
+        ×
+      </button>
+    </form>
+    <div class="intro">
+      <div class="opened">
+        <Present opened />
+        <svg aria-hidden="true" class="burst" viewBox="-72 -72 144 144">
+          {Array.from({ length: 12 }, (_, i) => (
+            <path
+              transform={`rotate(${i * 30 + 15}) translate(0 ${i % 2 ? -65 : -48})`}
+              d="M0 -6Q1 -1 5 0Q1 1 0 6Q-1 1 -5 0Q-1 -1 0 -6Z"
+            />
+          ))}
+        </svg>
+      </div>
+      <div>
+        <span class="season mono">Xapiensys · Hasta el {combo.endLabel}</span>
+        <h2 id="gift-title">Ofertas de Navidad</h2>
+      </div>
+    </div>
+    <div class="surprises">
+      {dharma && trial && dharma.data.price && (
+        <a
+          class="feature"
+          href={`/productos/${dharma.id}`}
+          data-founder-feed={founder?.feed}
+          data-track="product_click"
+          data-track-location="regalo_dharma"
+        >
+          <Image class="cover" src={dharma.data.cover} width={720} alt="" format="webp" />
+          <div class="copy">
+            <span class="trial">{trial.days} días gratis</span>
+            <h3>{dharma.data.name}</h3>
+            <p>{dharma.data.short}</p>
+            {founder && (
+              <div data-founder-on>
+                <b>{formatSoles(founder.price)}</b> · Acceso Fundador
+              </div>
+            )}
+            <div data-founder-off hidden={Boolean(founder)}>
+              <b>{formatSoles(dharma.data.price)}</b> · Pago único
+            </div>
+            <strong>
+              Ver Dharma <span aria-hidden="true">→</span>
+            </strong>
+          </div>
+        </a>
+      )}
+      <a href="#combo" class="bundle" data-track="service_click" data-track-location="regalo_combo">
+        <div>
+          <b>Combo de Navidad</b>
+          <small>Web, asistente de WhatsApp y cuatro apps</small>
+        </div>
+        <strong>
+          {formatSoles(combo.price)} <span aria-hidden="true">→</span>
+        </strong>
+      </a>
+      <div class="collection">
+        {apps.map(({ id, data }) => (
+          <a href={`/productos/${id}`} data-track="product_click" data-track-location="regalo_apps">
+            <Image src={data.logo} width={36} height={36} format="webp" alt="" />
+            <div>
+              <b>{data.name}</b>
+              <small>{id === 'casero' ? 'Gestión de alquileres' : 'Prompts para IA'}</small>
+            </div>
+            <strong>{formatSoles(xmasAppPrice(id)!)}</strong>
+          </a>
+        ))}
+        {offers.map((offer) => {
+          const id = offerId(offer);
+          const price = xmasOfferPrice(id);
+          const label = storeLabels[id];
+          return (
+            price !== null && (
+              <a
+                href={offerPath(id)}
+                data-track="service_click"
+                data-track-location="regalo_servicios"
+              >
+                <OfferIcon name={offer.data.icon} size={24} />
+                <div>
+                  <b>{offer.data.name}</b>
+                  <small>{label.note}</small>
+                </div>
+                <strong>
+                  {label.from && <small>Desde</small>}
+                  {formatSoles(price)}
+                </strong>
+              </a>
+            )
+          );
+        })}
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { onPageLoad } from '@/lib/pageLifecycle';
+  onPageLoad((signal) => {
+    const dialog = document.querySelector<HTMLDialogElement>('#holiday-gift');
+    const trigger = document.querySelector<HTMLButtonElement>('[data-unwrap]');
+    if (!dialog || !trigger) return;
+    // El planeta escucha los arrastres del hero, que también contiene este diálogo.
+    dialog.addEventListener('pointerdown', (event) => event.stopPropagation(), { signal });
+    trigger.addEventListener(
+      'click',
+      () => {
+        dialog.showModal();
+        dialog.scrollTop = 0;
+      },
+      { signal },
+    );
+    dialog.addEventListener(
+      'click',
+      (event) => {
+        const target = event.target;
+        if (target === dialog || (target instanceof Element && target.closest('a'))) dialog.close();
+      },
+      { signal },
+    );
+    signal.addEventListener('abort', () => dialog.close());
+  });
+</script>
+
+<style>
+  .gifts,
+  .unwrap,
+  .intro,
+  .bundle,
+  .collection a {
+    display: flex;
+    align-items: center;
+  }
+  .gifts {
+    gap: clamp(14px, 2vw, 28px);
+    margin: 0 0 clamp(19px, 3.1svh, 36px);
+  }
+  .unwrap {
+    position: relative;
+    gap: 12px;
+    padding: 0 18px 0 0;
+    min-height: 48px;
+    border-radius: 14px;
+    border: 1px solid var(--color-xmas-gold-a50);
+    background: linear-gradient(115deg, #641828, #300e1d 95%);
+    color: #fff4ca;
+    box-shadow:
+      0 0 30px var(--color-xmas-red-a12),
+      inset 0 1px var(--color-xmas-gold-a25);
+    font-weight: 650;
+    font-size: 15px;
+    cursor: pointer;
+  }
+  .parcel {
+    position: relative;
+    width: 67px;
+    margin: -14px 0 -6px -3px;
+    transform: rotate(-8deg);
+  }
+  .parcel::before,
+  .parcel::after {
+    position: absolute;
+    color: var(--color-xmas-gold);
+    text-shadow: 0 0 9px var(--color-xmas-gold);
+    content: '✦';
+    left: 0;
+    top: 15%;
+  }
+  .parcel::after {
+    left: 91%;
+    top: 1%;
+    font-size: 12px;
+  }
+  .holiday-link {
+    font-size: 14px;
+    color: var(--color-xmas-gold);
+    font-weight: 550;
+  }
+  .unwrap:hover,
+  .unwrap:focus-visible {
+    border-color: var(--color-xmas-gold);
+    box-shadow: var(--glow-xmas);
+  }
+  .holiday-link:hover {
+    color: white;
+  }
+  :global(html:has(#holiday-gift[open])) {
+    overflow: hidden;
+  }
+  dialog {
+    color: var(--color-text);
+    background: var(--color-bg);
+    border: 1px solid var(--color-xmas-gold-a50);
+    padding: 0;
+    width: min(660px, 94vw);
+    max-width: none;
+    max-height: 92dvh;
+    border-radius: 24px;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    box-shadow: 0 24px 100px #000a;
+  }
+  dialog::backdrop {
+    background: rgb(0 6 14 /0.78);
+    backdrop-filter: blur(9px);
+  }
+  .sheet {
+    padding: 0 26px 26px;
+    background:
+      radial-gradient(ellipse at 14% 0%, #6b3324aa, transparent 45%),
+      radial-gradient(ellipse at bottom right, var(--color-cyan-a12), transparent 60%),
+      var(--color-bg);
+  }
+  form {
+    position: sticky;
+    top: 12px;
+    z-index: 2;
+    height: 0;
+    text-align: right;
+  }
+  form button {
+    margin-right: -12px;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-a96);
+    color: white;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  form button:hover {
+    border-color: var(--color-xmas-gold);
+  }
+  .intro {
+    gap: 26px;
+    min-height: 139px;
+    padding: 24px 34px 10px 10px;
+  }
+  .opened {
+    width: 88px;
+    flex: none;
+    position: relative;
+  }
+  .burst {
+    position: absolute;
+    left: -22%;
+    top: -38%;
+    width: 144%;
+    fill: var(--color-xmas-gold);
+    filter: drop-shadow(0 0 4px var(--color-xmas-gold-a50));
+    pointer-events: none;
+  }
+  .season {
+    font-size: 11px;
+    color: var(--color-xmas-gold);
+    text-transform: uppercase;
+  }
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+  h2 {
+    font: 600 clamp(24px, 5vw, 38px)/1.12 var(--font-heading);
+    letter-spacing: -0.045em;
+  }
+  .surprises {
+    display: grid;
+    gap: 12px;
+  }
+  .surprises a {
+    border-radius: 14px;
+    border: 1px solid var(--color-border);
+  }
+  .feature {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: #1a0710;
+  }
+  .cover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -2;
+  }
+  .feature::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(90deg, #190913 0%, #190913eb 38%, #19091300 85%);
+  }
+  .copy {
+    padding: 20px 24px;
+    font-size: 14px;
+  }
+  .trial {
+    font-weight: 700;
+    color: #ffdf92;
+  }
+  h3 {
+    font: 600 38px/1.15 var(--font-heading);
+    letter-spacing: -0.04em;
+    color: white;
+  }
+  .copy p {
+    max-width: 65%;
+    color: #f2e4eb;
+    margin: 5px 0 10px;
+    line-height: 1.45;
+  }
+  .copy strong {
+    display: inline-block;
+    margin-top: 12px;
+    color: #fff0c4;
+  }
+  .bundle {
+    justify-content: space-between;
+    padding: 12px 18px;
+    gap: 12px;
+    background: var(--color-xmas-gold-a12);
+  }
+  .bundle strong {
+    color: var(--color-xmas-gold);
+    white-space: nowrap;
+  }
+  .collection {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .collection a {
+    gap: 11px;
+    padding: 11px 14px;
+    background: var(--color-bg-a78);
+    font-size: 14px;
+  }
+  .collection img {
+    border-radius: 7px;
+    width: 25px;
+    height: 25px;
+  }
+  .collection strong {
+    margin-left: auto;
+    text-align: right;
+  }
+  .collection strong,
+  .collection :global(svg) {
+    color: var(--color-cyan-bright);
+  }
+  small {
+    display: block;
+    color: var(--color-text-dim);
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .surprises a:hover,
+  .surprises a:focus-visible {
+    border-color: var(--color-xmas-gold);
+  }
+  @media (max-width: 600px) {
+    .gifts {
+      gap: 14px;
+      margin: 6px 0 14px;
+    }
+    .unwrap {
+      gap: 7px;
+      min-height: 40px;
+      font-size: 13px;
+      padding-right: 10px;
+    }
+    .parcel {
+      width: 51px;
+    }
+    .holiday-link {
+      font-size: 12px;
+    }
+    .sheet {
+      padding: 0 12px 12px;
+    }
+    form button {
+      margin-right: 0;
+    }
+    .intro {
+      min-height: 122px;
+      padding: 24px 36px 10px 0;
+      gap: 12px;
+    }
+    .season {
+      font-size: 9px;
+      letter-spacing: 0.04em;
+    }
+    .opened {
+      width: 61px;
+    }
+    .collection {
+      grid-template-columns: 1fr;
+    }
+    .copy,
+    .bundle {
+      padding: 14px;
+      font-size: 13px;
+    }
+    .copy p {
+      max-width: 78%;
+    }
+    .cover {
+      object-position: 57% center;
+    }
+    .feature::before {
+      background: linear-gradient(90deg, #190913, #190913ac 65%, #19091333);
+    }
+  }
+  @media (max-width: 360px) {
+    .unwrap > span:last-child,
+    .holiday-link span {
+      display: none;
+    }
+    .gifts {
+      gap: 9px;
+    }
+    .holiday-link {
+      font-size: 11px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .parcel {
+      animation: float-box 4s ease-in-out infinite;
+    }
+    .parcel::before,
+    .parcel::after {
+      animation: twinkle 1.9s ease-in-out alternate infinite;
+    }
+    .parcel::after {
+      animation-delay: -1.5s;
+    }
+    dialog[open] {
+      animation: reveal 0.32s ease-out;
+    }
+    dialog[open] .burst {
+      animation: sparkle 0.85s 0.18s both;
+    }
+    dialog[open] .surprises > * {
+      animation: reveal 0.48s 0.28s both;
+    }
+    dialog[open] .bundle {
+      animation-delay: 0.4s;
+    }
+    dialog[open] .collection {
+      animation-delay: 0.5s;
+    }
+  }
+  @keyframes float-box {
+    50% {
+      transform: translateY(-4px) rotate(3deg);
+    }
+  }
+  @keyframes twinkle {
+    to {
+      opacity: 0.3;
+      transform: scale(0.65);
+    }
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(18px) scale(0.96);
+    }
+  }
+  @keyframes sparkle {
+    from {
+      opacity: 0;
+      transform: rotate(-18deg) scale(0.2);
+    }
+    50% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0.68;
+    }
+  }
+</style>

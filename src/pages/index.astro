@@ -69,6 +69,7 @@ const salesSteps = [
   path="/"
 >
   <Hero festive={comboOn} />
+  {comboOn && <div class="page-snow" aria-hidden="true"></div>}
   <Pedido client:visible />
   {comboOn && <ComboOffer index="01" />}
   <OffersCatalog index={n(1)} trackLocation="home_catalogo" />
@@ -110,6 +111,66 @@ const salesSteps = [
 </BaseLayout>
 
 <style is:global>
+  .page-snow {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    overflow: hidden;
+    mask-image: linear-gradient(
+      90deg,
+      black,
+      rgba(0, 0, 0, 0.44) 30%,
+      rgba(0, 0, 0, 0.3) 72%,
+      black
+    );
+  }
+  .page-snow::after,
+  .page-snow::before {
+    content: '';
+    position: absolute;
+    inset: -480px -60px 0;
+    background: url('../assets/marca/evolucion/nieve.svg') repeat;
+    animation: snowfall 12s linear infinite;
+  }
+  .page-snow::before {
+    background-size: 320px;
+    animation: snowfall-far 15s linear infinite;
+    opacity: 0.68;
+  }
+  @keyframes snowfall {
+    33% {
+      transform: translate3d(-30px, 158.4px, 0);
+    }
+    70% {
+      transform: translate3d(18px, 336px, 0);
+    }
+    to {
+      transform: translate3d(0, 480px, 0);
+    }
+  }
+  @keyframes snowfall-far {
+    50% {
+      transform: translate3d(25px, 160px, 0);
+    }
+    to {
+      transform: translate3d(0, 320px, 0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .page-snow {
+      display: none;
+    }
+  }
+  body[data-winter-paused] .page-snow {
+    display: none;
+  }
+  body[data-winter-paused] :is(.parcel, .parcel .lid, #combo .snow),
+  body[data-winter-paused] .parcel::before,
+  body[data-winter-paused] .parcel::after,
+  body[data-winter-paused] #combo .snow::before {
+    animation-play-state: paused;
+  }
   /* El tema queda limitado a la portada mientras se publique la campaña. */
   body[data-home]:has(.hero-evo.festive) {
     --color-bg: #040e18;
