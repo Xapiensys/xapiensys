@@ -68,7 +68,7 @@ const salesSteps = [
   description={`Asistente comercial con IA, cotizaciones, producción creativa y landing pages para empresas en Perú. Planes desde ${lowestFrom}. Cotiza hoy.`}
   path="/"
 >
-  <Hero />
+  <Hero festive={comboOn} />
   <Pedido client:visible />
   {comboOn && <ComboOffer index="01" />}
   <OffersCatalog index={n(1)} trackLocation="home_catalogo" />
@@ -106,5 +106,55 @@ const salesSteps = [
   />
   <Coverage index={n(9)} />
   <FAQ page="home" index={n(10)} />
-  <FinalCTA index={n(11)} />
+  <FinalCTA index={n(11)} festive={comboOn} />
 </BaseLayout>
+
+<style is:global>
+  /* El tema queda limitado a la portada mientras se publique la campaña. */
+  body[data-home]:has(.hero-evo.festive) {
+    --color-bg: #040e18;
+    --color-surface: #091b29;
+    --color-surface-raised: #102536;
+    --color-text-soft: #e3eef8;
+    --color-text-dim: #b2c7d9;
+    --color-cyan: #47f5ed;
+    --color-cyan-bright: #a2fff4;
+    --color-border: rgb(151 218 241 / 0.21);
+    --color-bg-a96: rgb(4 14 24 / 0.96);
+    --color-bg-a78: rgb(4 14 24 / 0.88);
+    background:
+      radial-gradient(1.5px at 8% 12%, var(--color-xmas-gold-a50), transparent),
+      radial-gradient(1px at 91% 50%, var(--color-cyan-bright), transparent),
+      radial-gradient(2px at 72% 87%, var(--color-xmas-gold-a25), transparent),
+      radial-gradient(ellipse at 5% 55%, var(--color-cyan-a06), transparent 52%), var(--color-bg);
+    background-size:
+      325px 410px,
+      290px 370px,
+      392px 342px,
+      100% 1200px;
+  }
+  body[data-home-cta] :is(.wa-dock, .dock-launcher, .music-launcher) {
+    display: none;
+  }
+  .hero-evo.festive ~ #combo,
+  .hero-evo.festive ~ astro-island #pedido {
+    scroll-margin-top: 0;
+  }
+  .hero-evo.festive ~ * .eyebrow::before {
+    content: '✦';
+    color: var(--color-xmas-gold);
+    text-shadow: var(--glow-xmas-gold);
+    font-size: 1.25em;
+  }
+  .hero-evo.festive ~ * .eyebrow > span {
+    color: var(--color-xmas-gold);
+  }
+  .hero-evo.festive ~ #contacto .inner,
+  .hero-evo.festive ~ astro-island #pedido {
+    background:
+      radial-gradient(ellipse at top left, var(--color-xmas-gold-a12), transparent 52%),
+      radial-gradient(ellipse at bottom right, var(--color-cyan-a12), transparent 54%),
+      var(--color-surface);
+    border-color: var(--color-xmas-gold-a25);
+  }
+</style>

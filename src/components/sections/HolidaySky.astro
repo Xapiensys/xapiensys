@@ -1,0 +1,118 @@
+---
+/** Capa decorativa. Las partículas se mueven en dos planos sin un bucle de JS. */
+const ornaments = [
+  { x: 32, y: 108, scale: 0.62, glass: 'gold' },
+  { x: 106, y: 174, scale: 1, glass: 'ruby' },
+  { x: 175, y: 82, scale: 0.48, glass: 'gold' },
+];
+---
+
+<div class="sky" aria-hidden="true">
+  <div class="snow"></div>
+  <div class="snow near"></div>
+  <svg class="baubles" viewBox="0 0 200 224" fill="none">
+    <defs>
+      <radialGradient id="ruby" cx=".32" cy=".24" r=".8">
+        <stop stop-color="#ffac8c" />
+        <stop offset=".22" stop-color="#ff4552" />
+        <stop offset=".58" stop-color="#bb0429" />
+        <stop offset=".86" stop-color="#580321" />
+        <stop offset="1" stop-color="#ff7052" />
+      </radialGradient>
+      <radialGradient id="gold" cx=".32" cy=".24" r=".8">
+        <stop stop-color="#fffef1" />
+        <stop offset=".36" stop-color="#ffd482" />
+        <stop offset=".8" stop-color="#ab530e" />
+        <stop offset="1" stop-color="#ffdf88" />
+      </radialGradient>
+      <path id="crystal" d="M0 0V-21m-6 5 6 5 6-5" />
+    </defs>
+    {ornaments.map(({ x, y, scale, glass }) => (
+      <g transform={`translate(${x} ${y}) scale(${scale})`}>
+        <path d="M0 -450V-43" stroke="currentColor" opacity=".64" />
+        <circle cy="-39" r="4" stroke="currentColor" stroke-width="2" />
+        <rect x="-7" y="-36" width="14" height="9" rx="2" fill="url(#gold)" />
+        <circle r="32" fill={`url(#${glass})`} stroke="currentColor" stroke-opacity=".7" />
+        <g stroke="#fff4cc" stroke-width="1.5" opacity=".92" stroke-linecap="round">
+          {Array.from({ length: 6 }, (_, i) => (
+            <use href="#crystal" transform={`rotate(${60 * i})`} />
+          ))}
+        </g>
+        <path
+          d="M-24 -9Q-20 -21 -9 -24"
+          stroke="white"
+          stroke-width="3"
+          stroke-linecap="round"
+          opacity=".62"
+        />
+      </g>
+    ))}
+    <path
+      fill="currentColor"
+      d="M32 18l2 12 9 2-9 2-2 12-2-12-9-2 9-2Zm138 109 2 14 11 2-11 2-2 14-2-14-11-2 11-2Z"
+    />
+  </svg>
+</div>
+
+<style>
+  .sky {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .snow {
+    position: absolute;
+    inset: -330px -50px 0 0;
+    opacity: 0.65;
+    background:
+      radial-gradient(2px at 8% 14%, white, transparent),
+      radial-gradient(1px at 36% 75%, white, transparent),
+      radial-gradient(2px at 88% 66%, white, transparent),
+      radial-gradient(1px at 58% 38%, white, transparent),
+      radial-gradient(3px at 72% 9%, var(--color-xmas-gold), transparent),
+      radial-gradient(1.5px at 23% 45%, white, transparent),
+      radial-gradient(2px at 60% 94%, white, transparent);
+    background-size: 285px 330px;
+  }
+  .near {
+    opacity: 0.45;
+    background:
+      radial-gradient(4px at 14% 65%, white, transparent),
+      radial-gradient(6px at 65% 9%, var(--color-xmas-gold), transparent),
+      radial-gradient(3px at 39% 35%, white, transparent);
+    background-size: 490px 330px;
+  }
+  .baubles {
+    position: absolute;
+    top: var(--header-height);
+    right: 1vw;
+    width: min(12vw, 19svh);
+    color: var(--color-xmas-gold);
+    filter: drop-shadow(0 4px 14px var(--color-xmas-gold-a12));
+    mask-image: linear-gradient(transparent, black 12%);
+  }
+  @media (max-width: 900px) {
+    .baubles {
+      left: 3vw;
+      width: min(21vw, 14svh);
+    }
+    .sky {
+      mask-image: linear-gradient(black 32%, transparent 58%);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .snow {
+      animation: drift 23s linear infinite;
+    }
+    .near {
+      animation-duration: 15s;
+    }
+  }
+  @keyframes drift {
+    to {
+      transform: translateY(330px);
+    }
+  }
+</style>

@@ -8,6 +8,13 @@ import hominido from '@/assets/marca/evolucion/etapa-1-hominido.webp';
 import humano from '@/assets/marca/evolucion/etapa-2-humano.webp';
 import cyborg from '@/assets/marca/evolucion/etapa-3-cyborg.webp';
 import androide from '@/assets/marca/evolucion/etapa-4-androide.webp';
+import navidad from '@/assets/marca/evolucion/androide-navidad.webp';
+import HolidaySky from './HolidaySky.astro';
+
+interface Props {
+  festive: boolean;
+}
+const { festive } = Astro.props;
 
 /**
  * Hero "evolution.run()": el primate evoluciona con el tiempo hasta un androide, frente a un
@@ -16,7 +23,9 @@ import androide from '@/assets/marca/evolucion/etapa-4-androide.webp';
  * El androide es el LCP en móvil: sin decoding="async" para que se pinte en el mismo
  * cuadro que el texto. `sizes` sigue el ancho real de .evo (alto × 1600/1536) en cada tramo.
  */
-const sizes = '(max-width: 599px) min(136vw, 61vh), (max-width: 900px) min(100vw, 59vh), 108vh';
+const sizes = festive
+  ? '(max-width: 900px) min(112vw, 52svh), min(57vw, 94svh)'
+  : '(max-width: 900px) min(108vw, 50svh), min(64vw, 105svh)';
 const widths = [640, 960, 1280, 1600];
 const stages = await Promise.all(
   [
@@ -24,10 +33,22 @@ const stages = await Promise.all(
     { src: hominido, name: 'Homínido' },
     { src: humano, name: 'Humano' },
     { src: cyborg, name: 'Cyborg' },
-    { src: androide, name: 'Androide' },
+    { src: festive ? navidad : androide, name: 'Androide' },
   ].map(async (stage) => {
-    const img = await getImage({ src: stage.src, widths, format: 'webp', quality: 74 });
-    return { ...stage, src: img.src, srcset: img.srcSet.attribute };
+    const portrait = stage.src === navidad;
+    const img = await getImage({
+      src: stage.src,
+      widths: portrait ? [...widths, 2048] : widths,
+      format: 'webp',
+      quality: portrait ? 86 : 80,
+    });
+    return {
+      name: stage.name,
+      width: stage.src.width,
+      height: stage.src.height,
+      src: img.src,
+      srcset: img.srcSet.attribute,
+    };
   }),
 );
 
@@ -35,7 +56,12 @@ const stages = await Promise.all(
 const offers = await getOffers();
 ---
 
-<section class="hero-evo" id="inicio" aria-labelledby="hero-title" data-evolution-scene>
+<section
+  class:list={['hero-evo', { festive }]}
+  id="inicio"
+  aria-labelledby="hero-title"
+  data-evolution-scene
+>
   <div class="stars" aria-hidden="true"></div>
   <div class="planet-fallback" aria-hidden="true"></div>
   <canvas
@@ -83,8 +109,8 @@ const offers = await getOffers();
           srcset={stage.srcset}
           sizes={sizes}
           alt=""
-          width="1600"
-          height="1536"
+          width={stage.width}
+          height={stage.height}
           fetchpriority="high"
         />
       ) : (
@@ -96,8 +122,8 @@ const offers = await getOffers();
           data-srcset={stage.srcset}
           sizes={sizes}
           alt=""
-          width="1600"
-          height="1536"
+          width={stage.width}
+          height={stage.height}
           decoding="async"
         />
       ),
@@ -105,17 +131,42 @@ const offers = await getOffers();
     <span class="evo-scan"></span>
   </figure>
   <div class="hero-shade" aria-hidden="true"></div>
+  {festive && <HolidaySky />}
 
   <div class="hero-copy">
-    <p class="terminal mono">Xapiensys　 /　 Lima, Perú</p>
+    {festive ? (
+      <a
+        class="holiday-link mono"
+        href="#combo"
+        data-track="service_click"
+        data-track-location="hero_navidad"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 8h18v5H3zM5 13v8h14v-8M12 8v13M12 8C11 2 6 1 6 5c0 3 4 3 6 3Zm0 0c1-6 6-7 6-3 0 3-4 3-6 3Z" />
+        </svg>
+        Combo de Navidad <span aria-hidden="true">↗</span>
+      </a>
+    ) : (
+      <p class="terminal mono">Xapiensys　 /　 Lima, Perú</p>
+    )}
     <h1 id="hero-title">
       Tu negocio,
       <br />
       <em>siempre en línea.</em>
     </h1>
     <p class="lede">
-      Creamos tu web, automatizamos las consultas por WhatsApp y producimos videos para tu marca.
-      Prueba cómo se vería un pedido con tu carta.
+      {festive
+        ? 'Estas fiestas, recibe pedidos por WhatsApp a toda hora. Creamos tu web, automatizamos respuestas y producimos videos para tu marca.'
+        : 'Creamos tu web, automatizamos las consultas por WhatsApp y producimos videos para tu marca. Prueba cómo se vería un pedido con tu carta.'}
     </p>
     <div class="hero-actions">
       <Button href="#pedido" track="service_click" trackLocation="hero">
@@ -193,6 +244,18 @@ const offers = await getOffers();
     if (!hero) return;
     mountEvolution(hero, signal);
 
+    // La oferta y el cierre ya tienen su propio acceso a WhatsApp.
+    const actions = document.querySelectorAll('#pedido, #combo, #contacto');
+    const visible = new Set<Element>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      document.body.toggleAttribute('data-home-cta', visible.size > 0);
+    });
+    actions.forEach((section) => observer.observe(section));
+
     // Cabecera transparente sobre el hero; vidrio y docks al bajar.
     const onScroll = () => {
       document.body.toggleAttribute('data-scrolled', scrollY > 12);
@@ -201,6 +264,8 @@ const offers = await getOffers();
     addEventListener('scroll', onScroll, { passive: true, signal });
     onScroll();
     signal.addEventListener('abort', () => {
+      observer.disconnect();
+      document.body.removeAttribute('data-home-cta');
       document.body.removeAttribute('data-scrolled');
       document.body.removeAttribute('data-show-home-docks');
     });
@@ -1169,6 +1234,153 @@ const offers = await getOffers();
     .hero-actions :global(.button) {
       font-size: 13px;
       padding-inline: 10px;
+    }
+  }
+
+  .festive {
+    --planet-x: 0.94;
+    --planet-y: 1.33;
+    --planet-rh: 0.87;
+    background:
+      radial-gradient(ellipse at 47% 40%, var(--color-cyan-a12), transparent 53%),
+      radial-gradient(ellipse at 96% 14%, var(--color-xmas-gold-a12), transparent 36%),
+      var(--color-bg);
+  }
+  .festive .planet-canvas {
+    mask-image: linear-gradient(to right, transparent 48%, rgb(0 0 0 / 0.22) 77%, black 97%);
+  }
+  .festive:not(:global(.planet-ready)) .planet-fallback {
+    opacity: 0.45;
+  }
+  .festive .evo:has(.evo-layer:last-of-type:global(.is-active)) {
+    mix-blend-mode: normal;
+  }
+  .festive .evo {
+    height: min(94%, 57vw);
+    aspect-ratio: 1;
+    left: max(0px, 22vw - 47svh);
+    mask-image:
+      linear-gradient(to right, black 76%, transparent 98%), linear-gradient(transparent, black 7%);
+    mask-composite: intersect;
+  }
+  .festive .hero-shade {
+    height: 28%;
+  }
+  @media (min-width: 901px) and (max-aspect-ratio: 4/3) {
+    .festive .evo {
+      bottom: calc(50% - 31vw);
+      mask-image:
+        linear-gradient(to right, black 76%, transparent 98%),
+        linear-gradient(transparent, black 7%, black 70%, transparent);
+    }
+  }
+  .festive .hero-copy::before {
+    background: radial-gradient(closest-side, var(--color-bg-a78) 35%, transparent);
+  }
+  .festive h1 {
+    font-weight: 600;
+    color: white;
+  }
+  .festive h1 em {
+    background-image: linear-gradient(
+      112deg,
+      var(--color-cyan-bright),
+      var(--color-cyan) 57%,
+      #70caff
+    );
+  }
+  .holiday-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: clamp(14px, 2.6svh, 26px);
+    padding: 7px 13px;
+    color: var(--color-xmas-gold);
+    background: var(--color-xmas-gold-a12);
+    border: 1px solid var(--color-xmas-gold-a50);
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+  .holiday-link span {
+    font-size: 16px;
+    line-height: 1;
+  }
+  .holiday-link:hover,
+  .holiday-link:focus-visible {
+    background: var(--color-xmas-gold-a25);
+    color: white;
+  }
+  .festive .hero-actions :global(.button-primary) {
+    background: linear-gradient(115deg, var(--color-cyan-bright), var(--color-cyan));
+    border-color: var(--color-cyan-bright);
+    font-weight: 650;
+  }
+  .festive .hero-actions :global(.button-secondary) {
+    background: var(--color-bg-a78);
+    border-color: var(--color-text-dim);
+  }
+  .festive .hero-actions :global(.button:hover) {
+    border-color: white;
+    box-shadow: 0 0 26px var(--color-cyan-a12);
+  }
+  .festive .capabilities {
+    border-top-color: var(--color-border);
+  }
+  .festive .capabilities span {
+    font-size: 0.95em;
+    color: var(--color-text-soft);
+  }
+  .festive .evo-hud {
+    color: var(--color-text);
+    text-shadow: 0 1px 4px var(--color-bg);
+  }
+  .festive .evo-hud::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: -36px -60px;
+    background: radial-gradient(ellipse, var(--color-bg-a96), transparent 72%);
+    pointer-events: none;
+  }
+  @media (max-width: 900px) {
+    .festive {
+      --planet-yw: 1.32;
+      --portrait-height: min(52svh, 112vw);
+      padding-top: calc(var(--header-height) + var(--portrait-height) * 0.81);
+    }
+    .festive .evo {
+      height: var(--portrait-height);
+      top: calc(var(--header-height) - 1svh);
+      left: calc(56% - var(--portrait-height) * 0.5);
+      mask-image:
+        linear-gradient(90deg, transparent, black 12%, black 80%, transparent),
+        linear-gradient(transparent, black 7%, black 62%, transparent 94%);
+    }
+    .festive .evo-hud {
+      top: calc(
+        var(--header-height) +
+          min(var(--portrait-height) * 0.59, var(--portrait-height) * 0.81 - 92px)
+      );
+    }
+    .festive .planet-canvas {
+      mask-image: linear-gradient(to bottom, black, transparent 58%);
+    }
+    .holiday-link {
+      font-size: 10px;
+      padding: 5px 10px;
+      margin-bottom: 12px;
+    }
+  }
+  @media (max-width: 359px) {
+    .festive .hero-actions {
+      gap: 8px;
+    }
+    .festive .hero-actions :global(.button) {
+      padding-inline: 6px;
+      gap: 5px;
     }
   }
 </style>

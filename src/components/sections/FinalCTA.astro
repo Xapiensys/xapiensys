@@ -8,11 +8,12 @@ import { launchVisual } from '@/lib/visuals';
 import { buildWhatsAppUrl, type WhatsAppIntent } from '@/lib/whatsapp';
 
 interface Props {
+  festive?: boolean;
   index?: string;
   waIntent?: WhatsAppIntent;
   waTopic?: string | undefined;
 }
-const { index = '10', waIntent = 'consultoria', waTopic } = Astro.props;
+const { index = '10', waIntent = 'consultoria', waTopic, festive = false } = Astro.props;
 ---
 
 <section class="section-shell final" id="contacto" aria-labelledby="final-title">
@@ -20,9 +21,9 @@ const { index = '10', waIntent = 'consultoria', waTopic } = Astro.props;
     <div class="text">
       <SectionLabel index={index}>CONVERSEMOS</SectionLabel>
       <h2 id="final-title" class="display-h2">
-        El próximo paso
+        {festive ? 'Año nuevo,' : 'El próximo paso'}
         <br />
-        <span class="accent-cyan">empieza aquí.</span>
+        <span class="accent-cyan">{festive ? 'web nueva.' : 'empieza aquí.'}</span>
       </h2>
       <p>Cuéntanos qué quieres mejorar y te enviamos una cotización a tu medida, sin compromiso.</p>
       <div class="actions">
