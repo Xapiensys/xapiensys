@@ -205,6 +205,24 @@ svg {
   box-shadow: 0 4px 50px #60bdff61;
   background: #e8f7ff;
 }
+.secondary {
+  height: clamp(54px, 6.85vh, 76px);
+  padding: 0 1.5em;
+  gap: 0.7em;
+  border-radius: 100px;
+  background: #0c111d99;
+  box-shadow: inset 0 0 0 1px #ffffff4d;
+  color: #fff;
+  font-size: clamp(16px, 1.24vw, 23px);
+  font-weight: 560;
+  letter-spacing: -0.025em;
+}
+.secondary svg {
+  width: 1.2em;
+}
+.secondary:hover {
+  background: #ffffff21;
+}
 .pin {
   position: absolute;
   top: 39%;
@@ -862,5 +880,35 @@ a {
   }
   .home .brand {
     font-size: 16px;
+  }
+}
+
+@media (max-width: 700px) {
+  .actions {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .actions :is(.primary, .secondary) {
+    white-space: nowrap;
+  }
+  .secondary {
+    height: 49px;
+    padding: 0 1.1em;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .secondary svg {
+    width: 16px;
+  }
+  .actions:has(.secondary) .primary {
+    padding: 0 1.1em;
+  }
+  .secondary ~ span {
+    display: none;
+  }
+}
+@media (max-width: 390px) {
+  .secondary {
+    font-size: 13px;
   }
 }

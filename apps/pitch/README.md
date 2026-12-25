@@ -2,6 +2,10 @@
 
 La URL estable para presentar y compartir es [xapiensys.com/equipo/pitch](https://xapiensys.com/equipo/pitch). El número de versión se guarda en este directorio, en el campo `version` de `package.json`, en el metadato HTML `xapiensys-pitch-version` y en la etiqueta Git del lanzamiento. La copia anterior en Sites se conserva como respaldo privado.
 
+## Versión 2.4.0 · El pitch lleva la página web del negocio
+
+Los negocios están en **Equipo → PITCH → Demos** (`/equipo/pitch/demos`). Cada uno abre su pitch con sus fotos y un producto real, y **Ver tu página** abre su web de muestra desde la portada, durante la cinemática y en la propuesta. Al compartir el pitch se abre también esa web, al menos por los mismos cinco días. El enlace corto para el dueño es `/p/<token>/pitch`: usa siempre los últimos datos guardados en el editor. Si en **Configurar cliente** se cambia a otro negocio, la web deja de viajar en el pitch.
+
 ## Versión 2.3.0 · Pollerías
 
 En **Configurar**, selecciona **Pollería**, ajusta el plato y el precio y usa imágenes autorizadas del local. El arte por defecto es ilustrativo. En la cuarta escena invita al cliente a cambiar la cantidad de gaseosas y la zona. La primera interacción pausa la reproducción. Con **Reproducir** se llega a la propuesta. La carta de S/ 59 y dos gaseosas con reparto de S/ 5 da S/ 76. Al quitar una bebida da S/ 70. Son los mismos importes de la demo pública en `/#pedido`.
@@ -31,7 +35,7 @@ Usa Node 22.22 o posterior de la rama 22. Ejecuta los comandos desde la raíz de
 
 ## Acceso
 
-Los ejemplos de arriba y la barra de direcciones del vendedor requieren sesión. **Mis demos** abre el listado de FORJA y las muestras anteriores en `/equipo/pitch/demos`. Pulsa el logo para volver a Equipo. La cinemática requiere conexión al abrir y antes de compartir. Las demos clásicas de la ruta conservan su modo sin conexión.
+Los ejemplos de arriba y la barra de direcciones del vendedor requieren sesión. **Demos** abre los negocios del equipo y las muestras de ensayo en `/equipo/pitch/demos`. Pulsa el logo para volver a Equipo. La cinemática requiere conexión al abrir y antes de compartir. Las demos clásicas de la ruta conservan su modo sin conexión.
 
 El servidor entrega el HTML tras validar la sesión o la firma. El endpoint `POST /api/equipo/pitch-enlace` exige sesión y mismo origen. La clave para compartir se deriva en servidor con un propósito separado. Rotar `ADMIN_PASSWORD` o `IP_HASH_SALT` invalida también los enlaces. Las rutas antiguas `/pitch` y `/pitch/index.html` redirigen a Equipo. Para clientes con un enlace anterior, genera uno nuevo.
 
