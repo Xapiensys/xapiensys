@@ -1,7 +1,7 @@
 ---
 /** Barra de /equipo: volver al hub y secciones. */
 interface Props {
-  current: 'admin' | 'pitch' | 'objetivo' | 'contenido';
+  current: 'admin' | 'pitch' | 'objetivo' | 'contenido' | 'demos';
 }
 const { current } = Astro.props;
 ---
@@ -22,6 +22,9 @@ const { current } = Astro.props;
     </a>
     <a href="/equipo/pitch" aria-current={current === 'pitch' ? 'page' : undefined}>
       PITCH
+    </a>
+    <a href="/equipo/pitch/demos" aria-current={current === 'demos' ? 'page' : undefined}>
+      DEMOS
     </a>
     <a href="/equipo/contenido" aria-current={current === 'contenido' ? 'page' : undefined}>
       CONTENIDO
@@ -87,11 +90,20 @@ const { current } = Astro.props;
       display: none;
     }
     .eqnav {
-      gap: 10px;
+      gap: 6px;
+      padding-inline: 10px;
+    }
+    .home {
+      font-size: 11px;
+      letter-spacing: 0.02em;
+    }
+    nav {
+      gap: 0;
     }
     nav a {
-      padding: 0 10px;
-      font-size: 12px;
+      padding: 0 7px;
+      font-size: 11px;
+      letter-spacing: 0.02em;
     }
   }
 </style>

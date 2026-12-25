@@ -7,9 +7,12 @@
 import DemoLayout from '@/layouts/DemoLayout.astro';
 import PhoneChat from '@/components/equipo/PhoneChat.astro';
 import { themeFor } from '@/components/demo-themes/registry';
+import { isAdmin } from '@/lib/server/adminAuth';
+import { accentStyle } from '@/lib/server/demos';
 import { demoByToken } from '@/lib/server/equipo';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import { log } from '@/lib/server/http';
+import { isPreviewBot } from '@/lib/server/pitchAccess';
 
 export const prerender = false;
 
@@ -18,7 +21,12 @@ Astro.response.headers.set('cache-control', 'no-store');
 
 let result: Awaited<ReturnType<typeof demoByToken>> = null;
 try {
-  result = await demoByToken(Astro.params.token ?? '');
+  // Las visitas del equipo no cuentan: el número dice cuántas veces la abrió el cliente.
+  const team = isAdmin(Astro.cookies);
+  result = await demoByToken(Astro.params.token ?? '', {
+    team,
+    count: !team && !isPreviewBot(Astro.request),
+  });
 } catch (error) {
   log('p.token', error);
 }
@@ -36,13 +44,16 @@ const msLeft =
   result && !result.expired && result.row.expiresAt
     ? result.row.expiresAt.getTime() - Date.now()
     : null;
-const daysLeft = msLeft !== null ? Math.max(1, Math.ceil(msLeft / 86_400_000)) : null;
-const Theme = result && !result.expired ? themeFor(result.data.business.rubro) : null;
+const daysLeft = msLeft !== null && msLeft > 0 ? Math.ceil(msLeft / 86_400_000) : null;
+const Theme = result && !result.expired ? themeFor(result.data) : null;
+const accent = result && !result.expired ? accentStyle(result.data) : null;
+if (accent) Astro.csp?.insertStyleHash(accent.hash);
 ---
 
 <DemoLayout title={name ? `${name} · Propuesta` : 'Propuesta · Xapiensys'}>
   {result && !result.expired && Theme ? (
     <>
+      {accent && <style is:inline set:html={accent.css} />}
       <aside class="ribbon" aria-label="Aviso de propuesta">
         <p>
           <b>Propuesta de Xapiensys</b> para {name}. No es el sitio oficial del negocio.
@@ -53,7 +64,13 @@ const Theme = result && !result.expired ? themeFor(result.data.business.rubro) :
             </span>
           )}
         </p>
-        <a class="ribbon-cta" href={wa} target="_blank" rel="noopener">
+        <a
+          class="ribbon-cta"
+          href={wa}
+          target="_blank"
+          rel="noopener"
+          data-quiero={Astro.params.token}
+        >
           Quiero esta web
         </a>
       </aside>
@@ -62,11 +79,14 @@ const Theme = result && !result.expired ? themeFor(result.data.business.rubro) :
         <button
           class="chat-btn"
           type="button"
+          aria-label="Probar el asistente de WhatsApp"
           aria-expanded="false"
           aria-controls="chat-panel"
           data-chat-toggle
         >
-          Probar el asistente de WhatsApp
+          <span class="chat-long">Probar el asistente de WhatsApp</span>
+          <span class="chat-short">Asistente</span>
+          <span class="chat-close">Cerrar</span>
         </button>
         <div class="chat-panel" id="chat-panel" hidden>
           <PhoneChat data={result.data} id="demo-chat" />
@@ -101,9 +121,21 @@ const Theme = result && !result.expired ? themeFor(result.data.business.rubro) :
     const open = panel.hidden;
     panel.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.textContent = open ? 'Cerrar' : 'Probar el asistente de WhatsApp';
+    toggle.setAttribute(
+      'aria-label',
+      open ? 'Cerrar el asistente' : 'Probar el asistente de WhatsApp',
+    );
     stop?.();
     stop = open ? playChat(phone) : null;
+  });
+  const quiero = document.querySelector<HTMLAnchorElement>('[data-quiero]');
+  quiero?.addEventListener('click', () => {
+    void fetch('/api/pitch/quiero', {
+      method: 'POST',
+      keepalive: true,
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ token: quiero.dataset.quiero }),
+    }).catch(() => {});
   });
   // Los botones de la web («Cotizar», «Reservar») abren el asistente: es lo que verá su cliente.
   document.querySelectorAll<HTMLAnchorElement>('a[href="#chat"]').forEach((a) =>
@@ -157,6 +189,12 @@ const Theme = result && !result.expired ? themeFor(result.data.business.rubro) :
     justify-items: end;
     gap: 12px;
   }
+  /* En celular la barra del pedido ocupa el borde inferior: el chat se corre hacia arriba. */
+  @media (max-width: 899px) {
+    :global(body:has([data-bar]:not([hidden]))) .chat {
+      bottom: 80px;
+    }
+  }
   .chat-btn {
     min-height: 52px;
     padding: 0 22px;
@@ -167,6 +205,29 @@ const Theme = result && !result.expired ? themeFor(result.data.business.rubro) :
     font: 600 15px var(--font-body);
     cursor: pointer;
     box-shadow: var(--glow-whatsapp);
+  }
+  /* En celular el botón se acorta para no tapar los botones del negocio. */
+  .chat-short,
+  .chat-close,
+  .chat-btn[aria-expanded='true'] .chat-long {
+    display: none;
+  }
+  @media (max-width: 599px) {
+    .chat-btn {
+      padding: 0 18px;
+    }
+    .chat-long {
+      display: none;
+    }
+    .chat-short {
+      display: inline;
+    }
+  }
+  .chat-btn[aria-expanded='true'] .chat-short {
+    display: none;
+  }
+  .chat-btn[aria-expanded='true'] .chat-close {
+    display: inline;
   }
   .chat-panel {
     width: min(340px, calc(100vw - 32px));

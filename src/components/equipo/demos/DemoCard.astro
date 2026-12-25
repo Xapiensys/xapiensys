@@ -1,0 +1,139 @@
+---
+/**
+ * Un negocio en PITCH · demos. La portada abre su pitch, que es lo que ve el cliente; la página web
+ * y el editor quedan a un toque.
+ */
+import { rubroLabels, type RubroId } from '@/lib/pitch/contract';
+import { pitchLink } from '@/lib/equipo/pitchLink';
+import type { DemoRow } from '@/lib/server/demos';
+
+interface Props {
+  d: DemoRow;
+  /** En la ruta de hoy: suma la presentación que abre sin señal. */
+  offline?: boolean;
+}
+const { d, offline = false } = Astro.props;
+const pitch = pitchLink(d, { data: d.bits, token: d.token, origin: Astro.url.origin });
+const site = d.stage === 'publicada' && d.domain ? `https://${d.domain}` : `/p/${d.token}`;
+const day = (date: Date) =>
+  new Intl.DateTimeFormat('es-PE', {
+    timeZone: 'America/Lima',
+    day: 'numeric',
+    month: 'long',
+  }).format(date);
+const detail = () => {
+  if (d.stage === 'publicada') return d.domain ?? 'Publicada';
+  if (d.stage === 'quiere') return `Pidió su web el ${day(d.wantedAt!)}`;
+  if (d.stage !== 'enviada') return d.district ?? rubroLabels[d.rubro as RubroId] ?? '';
+  const days = Math.ceil((d.expiresAt!.getTime() - Date.now()) / 86_400_000);
+  const seen = d.views ? `${d.views} ${d.views === 1 ? 'visita' : 'visitas'}` : 'Aún no lo abre';
+  return `${seen} · ${days > 0 ? `vence en ${days} d` : 'enlace vencido'}`;
+};
+---
+
+<li class="card">
+  <a class="open" href={pitch}>
+    <span class="cover">
+      {d.cover ? (
+        <img src={d.cover} alt="" loading="lazy" />
+      ) : (
+        <span class="nophoto">Falta foto</span>
+      )}
+      <span class="play">
+        <svg viewBox="0 0 12 12" aria-hidden="true">
+          <path d="M3 1.6v8.8L10.4 6z" fill="currentColor"></path>
+        </svg>
+        Ver pitch
+      </span>
+    </span>
+    <b>{d.name}</b>
+    <span class="eq-muted">{detail()}</span>
+  </a>
+  <p class="more">
+    <a href={site} target="_blank" rel="noopener" aria-label={`Página web de ${d.name}`}>
+      Su página web
+    </a>
+    <a href={`/equipo/demos/${d.id}`} aria-label={`Editar la página de ${d.name}`}>
+      Editar
+    </a>
+    {offline && (
+      <a href={`/equipo/pitch/${d.id}`} aria-label={`Pitch sin señal de ${d.name}`}>
+        Sin señal
+      </a>
+    )}
+  </p>
+</li>
+
+<style>
+  .card {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    min-width: 0;
+  }
+  .open {
+    display: grid;
+    gap: 4px;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .cover {
+    position: relative;
+    margin-bottom: 8px;
+  }
+  .cover :is(img, .nophoto) {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 12px;
+    background: var(--color-surface-strong);
+    color: var(--color-text-dim);
+    font-size: 14px;
+  }
+  .play {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px 9px 12px;
+    border-radius: 999px;
+    background: var(--color-bg-a96);
+    font: 600 14px var(--font-heading);
+  }
+  .play svg {
+    width: 12px;
+    height: 12px;
+    color: var(--color-cyan);
+  }
+  .open:hover :is(img, .nophoto) {
+    outline: 2px solid var(--color-cyan-a42);
+    outline-offset: 2px;
+  }
+  .open b {
+    overflow-wrap: anywhere;
+  }
+  .open > .eq-muted {
+    font-size: 14px;
+  }
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 18px;
+    margin: 0;
+  }
+  .more a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    color: var(--color-text-soft);
+    font-size: 14px;
+    text-underline-offset: 4px;
+  }
+  .more a:hover {
+    color: var(--color-text);
+  }
+</style>

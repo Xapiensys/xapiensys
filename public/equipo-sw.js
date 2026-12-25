@@ -3,10 +3,13 @@
  * Alcance /equipo/ (lo registra EquipoLayout). Páginas: red primero y copia de respaldo;
  * /_astro y /fonts: caché primero (nombres con hash, inmutables). Nunca toca /api ni POST.
  */
-const VERSION = 'eq-v2';
+const VERSION = 'eq-v3';
 // La cinemática y el estudio siempre necesitan validar la sesión o la firma en el servidor.
 const needsAccess = (url) =>
-  url.pathname.startsWith('/equipo/contenido') || /^\/equipo\/pitch\/*$/.test(url.pathname);
+  url.pathname.startsWith('/equipo/contenido') ||
+  // Una copia vieja del editor o de la vista previa haría perder cambios.
+  url.pathname.startsWith('/equipo/demos') ||
+  /^\/equipo\/pitch\/*$/.test(url.pathname);
 
 self.addEventListener('install', () => self.skipWaiting());
 

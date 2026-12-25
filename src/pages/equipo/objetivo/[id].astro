@@ -54,14 +54,14 @@ const p = found?.prospect;
 const params = Astro.url.searchParams;
 const demo = found?.demos[0];
 const demoData = demo ? demoSiteSchema.safeParse(demo.data) : null;
-const demoUrl = demo ? `${Astro.url.origin}/p/${demo.token}` : null;
+const demoUrl = demo ? `${Astro.url.origin}/p/${demo.token}/pitch` : null;
 const shared = Boolean(demo?.expiresAt);
 const expired = demo?.expiresAt ? demo.expiresAt.getTime() < Date.now() : false;
 const parts = (p?.scoreParts ?? []) as ScorePart[];
 const waTo = p?.phone && isMobilePe(p.phone) ? waDigits(p.phone) : null;
 const landline = Boolean(p?.phone) && !waTo;
 const waMsg = (url: string) =>
-  `Hola, te escribe el equipo de Xapiensys. Preparamos una propuesta de página web para ${p?.name}, con su asistente de WhatsApp: ${url} . Queda disponible ${DEMO_LINK_DAYS} días. Cualquier duda, me escribes por aquí.`;
+  `Hola, te escribe el equipo de Xapiensys. Preparamos esta presentación de 42 segundos para ${p?.name}: ${url} . Al final puedes abrir y probar tu página web. Queda disponible ${DEMO_LINK_DAYS} días. Cualquier duda, me escribes por aquí.`;
 const fmt = (d: Date) =>
   new Intl.DateTimeFormat('es-PE', {
     timeZone: 'America/Lima',
@@ -125,8 +125,14 @@ const notice = params.get('lead')
         )}
 
         <div class="eq-row acts">
-          <a class="eq-btn" href={pitchLink(p)}>
-            Pitch de 42 s
+          <a
+            class="eq-btn is-primary"
+            href={pitchLink(
+              demoData?.success ? demoData.data.business : p,
+              demo && { ...demo, origin: Astro.url.origin },
+            )}
+          >
+            Ver pitch
           </a>
           {p.mapsUrl && (
             <a class="eq-btn" href={p.mapsUrl} target="_blank" rel="noopener">
@@ -144,8 +150,8 @@ const notice = params.get('lead')
             </a>
           )}
           {demo && (
-            <a class="eq-btn is-primary" href={`/equipo/pitch/${demo.id}`}>
-              Presentar pitch
+            <a class="eq-btn" href={`/equipo/pitch/${demo.id}`}>
+              Pitch sin señal
             </a>
           )}
         </div>
@@ -250,15 +256,15 @@ const notice = params.get('lead')
                 <span class="eq-muted">{demoData.data.copy.heroSubtitle}</span>
               </p>
               <div class="eq-row">
-                <a class="eq-btn" href={`/equipo/pitch/${demo.id}?escena=web`}>
-                  Vista previa
+                <a class="eq-btn is-primary" href={`/equipo/demos/${demo.id}`}>
+                  Abrir preparador
                 </a>
                 {demo.status !== 'aprobada' && (
                   <form method="post" action="/api/equipo/forja">
                     <input type="hidden" name="accion" value="aprobar" />
                     <input type="hidden" name="prospectId" value={p.id} />
                     <input type="hidden" name="demoId" value={demo.id} />
-                    <button class="eq-btn is-primary" type="submit">
+                    <button class="eq-btn" type="submit">
                       Aprobar
                     </button>
                   </form>
@@ -276,7 +282,7 @@ const notice = params.get('lead')
               </div>
               {shared && !expired && demoUrl && (
                 <div class="share">
-                  <input class="link" readonly value={demoUrl} aria-label="Enlace de la demo" />
+                  <input class="link" readonly value={demoUrl} aria-label="Enlace del pitch" />
                   {waTo && (
                     <a
                       class="eq-btn is-wa"
@@ -300,31 +306,33 @@ const notice = params.get('lead')
             </div>
           ) : (
             <p class="eq-muted">
-              Aún no tiene demo. FORJA la arma con sus datos de Maps, la paleta de su rubro y una
-              ilustración por código.
+              Aún no tiene demo. Se arma con sus datos{' '}
+              {p.photos?.length ? `y ${p.photos.length} fotos ` : ''}de Maps, y la terminas en el
+              preparador.
             </p>
           )}
-          <form class="eq-card forja" method="post" action="/api/equipo/forja">
-            <input type="hidden" name="accion" value="forjar" />
-            <input type="hidden" name="prospectId" value={p.id} />
-            {demo && <input type="hidden" name="demoId" value={demo.id} />}
-            <label class="eq-field">
-              Paleta
-              <select name="palette">
-                <option value="">La del rubro</option>
-                {paletteIds.map((id) => (
-                  <option value={id}>{paletteLabels[id]}</option>
-                ))}
-              </select>
-            </label>
-            <label class="check">
-              <input type="checkbox" name="ia" value="1" checked />
-              Redactar los textos con IA (si está configurada; si no, plantilla)
-            </label>
-            <button class="eq-btn is-primary" type="submit">
-              {demo ? 'Regenerar demo' : 'Preparar demo'}
-            </button>
-          </form>
+          {!demo && (
+            <form class="eq-card forja" method="post" action="/api/equipo/forja">
+              <input type="hidden" name="accion" value="forjar" />
+              <input type="hidden" name="prospectId" value={p.id} />
+              <label class="eq-field">
+                Paleta
+                <select name="palette">
+                  <option value="">La del rubro</option>
+                  {paletteIds.map((id) => (
+                    <option value={id}>{paletteLabels[id]}</option>
+                  ))}
+                </select>
+              </label>
+              <label class="check">
+                <input type="checkbox" name="ia" value="1" checked />
+                Redactar los textos con IA (si está configurada; si no, plantilla)
+              </label>
+              <button class="eq-btn is-primary" type="submit">
+                Preparar demo
+              </button>
+            </form>
+          )}
         </section>
 
         <section class="eq-section">
