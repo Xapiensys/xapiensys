@@ -1,11 +1,19 @@
 /**
- * Tema por rubro. Hoy todos usan Base; Codex reemplaza cada entrada por su tema dirigido
- * (docs/PITCH_PLAN.md §5) sin tocar FORJA ni el reproductor: todos reciben `ThemeProps`.
+ * Plantillas de web de las demos (docs/PITCH_PLAN.md §5 y F12). Todas reciben `ThemeProps`: ni
+ * FORJA, ni el preparador ni el reproductor saben cuál se usa.
  */
-import type { RubroId } from '@/lib/pitch/contract';
+import type { DemoSiteData, TemplateId } from '@/lib/pitch/contract';
+import { templateOf } from '@/lib/pitch/demoView';
 import Base from './Base.astro';
+import Calma from './Calma.astro';
+import Fuerza from './Fuerza.astro';
+import Mesa from './Mesa.astro';
 
-// Codex: agrega aquí `construccion: Ferreteria`, `automotriz: Taller`, etc.
-const themes: Partial<Record<RubroId, typeof Base>> = {};
+const templates: Record<TemplateId, typeof Base> = {
+  mesa: Mesa,
+  calma: Calma,
+  fuerza: Fuerza,
+  clasica: Base,
+};
 
-export const themeFor = (rubro: RubroId) => themes[rubro] ?? Base;
+export const themeFor = (data: DemoSiteData) => templates[templateOf(data)];
