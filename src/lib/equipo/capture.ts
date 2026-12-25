@@ -15,6 +15,8 @@ export interface CaptureRecord {
   reviews: number | null;
   mapsUrl: string | null;
   hours: string[];
+  /** Fotos públicas del local en Maps, sin sufijo de tamaño. */
+  photos: string[];
   lat: number | null;
   lng: number | null;
 }
@@ -67,6 +69,10 @@ const headerMap: Record<string, keyof CaptureRecord> = {
   horario: 'hours',
   hours: 'hours',
   'opening hours': 'hours',
+  fotos: 'photos',
+  photos: 'photos',
+  images: 'photos',
+  imagenes: 'photos',
   lat: 'lat',
   latitude: 'lat',
   latitud: 'lat',
@@ -154,6 +160,44 @@ const url = (v: unknown): string | null => {
   return withProto && z.url().safeParse(withProto).success ? withProto : null;
 };
 
+const days = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'];
+const dayShort = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+
+/**
+ * Horario de Maps (siete líneas, empezando por hoy) → «Lun–Vie 8 a. m.–5 p. m.». Si alguna línea
+ * no se entiende, se devuelve tal cual: mejor largo que equivocado.
+ */
+export function compactHours(lines: string[]): string[] {
+  const week: string[] = [];
+  for (const line of lines) {
+    const m = line.trim().match(/^([\p{L}]+)[\s:.]+(.+)$/u);
+    const i = m ? days.indexOf(norm(m[1]!)) : -1;
+    if (!m || i < 0) return lines;
+    week[i] = m[2]!.replace(/\s+/g, ' ').trim();
+  }
+  if (week.filter(Boolean).length !== 7) return lines;
+  const out: string[] = [];
+  for (let i = 0; i < 7;) {
+    let j = i;
+    while (j < 6 && week[j + 1] === week[i]) j += 1;
+    out.push(`${dayShort[i]}${j > i ? `–${dayShort[j]}` : ''} ${week[i]}`.slice(0, 60));
+    i = j + 1;
+  }
+  return out;
+}
+
+/** Solo fotos servidas por Google Maps, sin avatares y sin el sufijo de tamaño. */
+export function mapsPhotos(v: unknown): string[] {
+  const list = Array.isArray(v) ? v : typeof v === 'string' ? v.split(/[\s|]+/) : [];
+  const ok = list.filter(
+    (u): u is string =>
+      typeof u === 'string' &&
+      u.length < 700 &&
+      /^https:\/\/lh\d\.(googleusercontent|ggpht)\.com\/(?!a-?\/)[\w./-]+/.test(u),
+  );
+  return [...new Set(ok.map((u) => u.split('=')[0]!))].slice(0, 6);
+}
+
 function toRecord(raw: Partial<Record<keyof CaptureRecord, unknown>>): CaptureRecord | null {
   const name = str(raw.name, 80);
   if (!name) return null;
@@ -182,7 +226,8 @@ function toRecord(raw: Partial<Record<keyof CaptureRecord, unknown>>): CaptureRe
     rating: rating !== null && rating >= 0 && rating <= 5 ? rating : null,
     reviews: count(raw.reviews),
     mapsUrl,
-    hours,
+    hours: compactHours(hours),
+    photos: mapsPhotos(raw.photos),
     lat: num(raw.lat),
     lng: num(raw.lng),
   };
@@ -245,6 +290,7 @@ const emptyRecord: Record<keyof CaptureRecord, null> = {
   reviews: null,
   mapsUrl: null,
   hours: null,
+  photos: null,
   lat: null,
   lng: null,
 };

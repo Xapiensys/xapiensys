@@ -43,7 +43,79 @@ export const paletteLabels: Record<PaletteId, string> = {
   noche: 'Ejecutivo oscuro',
 };
 
+/**
+ * Plantillas de web (src/components/demo-themes/registry.ts). `clasica` es la original por código;
+ * las otras tres se construyen alrededor de las fotos del negocio.
+ */
+export const templateIds = ['mesa', 'calma', 'fuerza', 'clasica'] as const;
+export type TemplateId = (typeof templateIds)[number];
+export const templateLabels: Record<TemplateId, string> = {
+  mesa: 'Mesa',
+  calma: 'Calma',
+  fuerza: 'Fuerza',
+  clasica: 'Clásica',
+};
+export const templateHints: Record<TemplateId, string> = {
+  mesa: 'Foto a pantalla completa y carta con pedido. Restaurantes, bodegas y tiendas.',
+  calma: 'Clara y con aire, la reserva a la vista. Salud, belleza, estudios y academias.',
+  fuerza: 'Oscura, titular enorme y cotizador. Ferreterías, talleres y constructoras.',
+  clasica: 'Ilustrada por código. Cuando todavía no hay ninguna foto.',
+};
+
+/** Lo que el dueño puede usar dentro de su demo: termina en un WhatsApp ya escrito. */
+export const moduleIds = ['pedido', 'reserva', 'cotiza'] as const;
+export type ModuleId = (typeof moduleIds)[number];
+export const moduleLabels: Record<ModuleId, string> = {
+  pedido: 'Pedido con carrito',
+  reserva: 'Reserva de cita',
+  cotiza: 'Solicitud de cotización',
+};
+
+export const templateForRubro: Record<RubroId, TemplateId> = {
+  construccion: 'fuerza',
+  automotriz: 'fuerza',
+  salud: 'calma',
+  comercio: 'mesa',
+  gastronomia: 'mesa',
+  belleza: 'calma',
+  profesional: 'calma',
+  educacion: 'calma',
+  otro: 'calma',
+};
+export const moduleForRubro: Record<RubroId, ModuleId> = {
+  construccion: 'cotiza',
+  automotriz: 'reserva',
+  salud: 'reserva',
+  comercio: 'pedido',
+  gastronomia: 'pedido',
+  belleza: 'reserva',
+  profesional: 'reserva',
+  educacion: 'reserva',
+  otro: 'cotiza',
+};
+
 const t = (max: number) => z.string().trim().min(1).max(max);
+
+/** Solo imágenes servidas por nosotros: nunca se enlaza la foto de otro servidor. */
+export const localImage = z.string().regex(/^\/(p\/foto|pitch-assets)\/[\w.-]{1,80}$/);
+
+export const photoSchema = z.object({
+  src: localImage,
+  w: z.number().int().min(1).max(12000),
+  h: z.number().int().min(1).max(12000),
+});
+export type DemoPhoto = z.infer<typeof photoSchema>;
+export const MAX_PHOTOS = 12;
+
+/** Plato, producto o servicio. Sin precio se muestra «Consultar»: no se inventa. */
+export const itemSchema = z.object({
+  name: t(60),
+  desc: z.string().trim().max(120).optional(),
+  price: z.number().min(0).max(99999).optional(),
+  photo: localImage.optional(),
+});
+export type DemoItem = z.infer<typeof itemSchema>;
+export const MAX_ITEMS = 24;
 
 export const businessSchema = z.object({
   name: t(80),
@@ -60,6 +132,8 @@ export const businessSchema = z.object({
   reviews: z.number().int().min(0).optional(),
   mapsUrl: z.url().max(600).optional(),
   website: z.url().max(300).optional(),
+  /** Perfiles públicos del negocio (Facebook, Instagram, TikTok). */
+  socials: z.array(z.url().max(300)).max(4).optional(),
 });
 export type DemoBusiness = z.infer<typeof businessSchema>;
 
@@ -133,7 +207,21 @@ export const demoSiteSchema = z.object({
     palette: z.enum(paletteIds),
     /** Iniciales para el monograma (no hay logo real: no usamos imágenes de terceros). */
     monogram: z.string().trim().min(1).max(3),
+    /** Color de la marca (#rrggbb) que reemplaza el acento de la paleta. */
+    accent: z
+      .string()
+      .regex(/^#[0-9a-f]{6}$/i)
+      .optional(),
+    logo: photoSchema.optional(),
   }),
+  /** Preparador (F12). Opcionales: las demos guardadas antes siguen siendo válidas. */
+  template: z.enum(templateIds).optional(),
+  module: z.enum(moduleIds).optional(),
+  /** La primera es la portada. Vacío = fotos de muestra del rubro, rotuladas. */
+  photos: z.array(photoSchema).max(MAX_PHOTOS).optional(),
+  items: z.array(itemSchema).max(MAX_ITEMS).optional(),
+  /** `true` mientras los productos y precios sean de ejemplo: así se rotula y no se publica. */
+  itemsExample: z.boolean().optional(),
   copy: copySchema,
   apps: z.object({
     sales: salesSceneSchema,
