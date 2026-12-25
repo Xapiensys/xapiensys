@@ -25,7 +25,7 @@ Antes de construir, seis correcciones. Cada una protege la venta, no el ego del 
 3. **Campo: laptop** para el pitch y **celular** para registrar la visita y mandar el enlace por WhatsApp.
 4. **Arranque: Villa El Salvador y San Juan de Miraflores**; ferreterías, talleres mecánicos y clínicas/comercios locales.
 5. **Enlace privado de la demo: 5 días** desde que se activa (urgencia). Se puede renovar desde la ficha.
-6. **Sin fotos de Google.** El arte de cada demo se **dibuja por código** según el rubro (`RubroArt.astro`), con el monograma del negocio: cero stock, cero derechos de terceros, y la regla de `CLAUDE.md` se cumple.
+6. **Sin fotos de Google** *(reemplazado el 2026-12-24 por pedido de Jefferson: el preparador usa las fotos públicas del negocio en su propuesta; son del negocio o de quien las tomó, así que se pide permiso antes de publicar. Automatizar Maps va contra sus condiciones: usar con pocas fichas y a ritmo humano)*. El arte de cada demo se **dibuja por código** según el rubro (`RubroArt.astro`), con el monograma del negocio: cero stock, cero derechos de terceros, y la regla de `CLAUDE.md` se cumple.
 
 > Discrepancia registrada: `CLAUDE.md` dice «nunca gamer». Se sigue el pedido de Jefferson (calidad audiovisual de consola) dentro de los tokens y la sobriedad de `CLAUDE.md`.
 
