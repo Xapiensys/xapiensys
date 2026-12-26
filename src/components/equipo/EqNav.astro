@@ -1,5 +1,6 @@
 ---
 /** Barra de /equipo: volver al hub y secciones. */
+import { PUBLICADOR_URL } from '@/lib/equipo/publicador';
 interface Props {
   current: 'admin' | 'pitch' | 'objetivo' | 'contenido';
 }
@@ -25,6 +26,9 @@ const { current } = Astro.props;
     </a>
     <a href="/equipo/contenido" aria-current={current === 'contenido' ? 'page' : undefined}>
       CONTENIDO
+    </a>
+    <a class="pub" href={PUBLICADOR_URL}>
+      PUBLICADOR
     </a>
   </nav>
   <a class="out" href="/admin">
@@ -80,6 +84,12 @@ const { current } = Astro.props;
     margin-left: auto;
     color: var(--color-text-dim);
     font-size: 13px;
+  }
+  /* En pantallas angostas no cabe: el acceso queda en el inicio de Command. */
+  @media (max-width: 720px) {
+    nav .pub {
+      display: none;
+    }
   }
   @media (max-width: 520px) {
     .out,
