@@ -15,7 +15,7 @@ Aplicar `docs/COMMERCIAL_UPDATE_2.0.md` como la instrucción más reciente sobre
 
 ## Tarea activa
 
-**Estado (2026-12-24): F12 «Preparador de demos», implementado por Claude Code y listo para revisión** (rama `claude/preparador-demos`, sin commit ni deploy). Detalle en ROADMAP F12.
+**Estado (2026-12-24): F12 «Preparador de demos», implementado por Claude Code y listo para revisión** (rama `claude/preparador-demos`, PR #23 abierto, sin deploy). Detalle en ROADMAP F12.
 
 - Dónde: `/equipo/pitch/demos` (lista de negocios, dentro de PITCH; `/equipo/demos` redirige ahí), `/equipo/demos/[id]` (editor en `src/components/equipo/demos/`), `vista/[id]`; `/p/[token]/pitch` es el enlace del dueño; endpoints `api/equipo/{demo,media,traer}`, `api/pitch/quiero`, `api/casos`, `/p/foto/[key]`. Fotos en Postgres (tabla de la migración 0008).
 - Probado en navegador con base local: captura real de Maps, importación, demo creada, editor, conflicto, .zip abierto fuera del sitio, enlace del dueño, pitch, publicación y caso en `/proyectos`, a 360, 768 y 1440 px.
