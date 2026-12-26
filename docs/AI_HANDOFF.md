@@ -1,6 +1,6 @@
 # AI Handoff — Xapiensys
 
-Última actualización: 2026-12-14
+Última actualización: 2026-12-24
 
 ## Visión vigente
 
@@ -14,6 +14,14 @@ Aplicar `docs/COMMERCIAL_UPDATE_2.0.md` como la instrucción más reciente sobre
 - La consola de ChatGPT/Codex no pudo consultar Git desde este entorno; Claude Code sí verificó el estado durante la auditoría.
 
 ## Tarea activa
+
+**Estado (2026-12-24): F12 «Preparador de demos», implementado por Claude Code y listo para revisión** (rama `claude/preparador-demos`, PR #23 abierto, sin deploy). Detalle en ROADMAP F12.
+
+- Dónde: `/equipo/pitch/demos` (lista de negocios, dentro de PITCH; `/equipo/demos` redirige ahí), `/equipo/demos/[id]` (editor en `src/components/equipo/demos/`), `vista/[id]`; `/p/[token]/pitch` es el enlace del dueño; endpoints `api/equipo/{demo,media,traer}`, `api/pitch/quiero`, `api/casos`, `/p/foto/[key]`. Fotos en Postgres (tabla de la migración 0008).
+- Probado en navegador con base local: captura real de Maps, importación, demo creada, editor, conflicto, .zip abierto fuera del sitio, enlace del dueño, pitch, publicación y caso en `/proyectos`, a 360, 768 y 1440 px.
+- No probado: producción, entrega con dominio real y textos con IA (en local no hay clave).
+- `tests/apps-prompta.mjs` falla en Windows si `public/prompta/index.html` quedó con CRLF; el archivo en Git está bien.
+- No pasar Prettier por carpetas completas: cambia fines de línea ajenos.
 
 **Estado (2026-12-14): F11 «Xapiensys Command» con el núcleo implementado por Claude Code** (rama `claude/eager-brahmagupta-1b8fai`). Decisiones de Jefferson en `docs/PITCH_PLAN.md` §0.1: sin Google Cloud (datos de Maps por importación: `npm run maps` local o CSV), solo él usa `/equipo`, laptop + celular, Villa El Salvador y San Juan de Miraflores, enlace de demo de 5 días, arte por código en vez de fotos. Hecho: radar `/equipo/admin`, ficha `/equipo/objetivo/[id]`, FORJA, demo privada `/p/[token]`, PITCH `/equipo/pitch` con reproductor de 8 escenas y ensayo con fixtures (detalle en §9 del plan). Actualización: el trabajo de Codex no llegó a GitHub, así que Claude hizo las cinco personalidades en `src/components/demo-themes/variants.css` (obra, taller, clínica, mercado, estudio; solo «otro» usa la base), el guion de campo con objeciones en `src/lib/pitch/notes.ts` y el modo sin conexión de `/equipo` (`public/equipo-sw.js`). Todo está en `main`. **Para Codex (sin tocar FORJA, rutas ni el reproductor):** 1) si tiene temas propios sin subir, push a una rama `codex/…` para compararlos; 2) pulir textos de los kits en `src/lib/equipo/templates.ts` (sin inventar datos ni precios fuera de `src/lib/promo.ts`/catálogo); 3) revisar pesos de `scoreProspect` en `src/lib/equipo/prospects.ts` con visitas reales; 4) Fase 0 (§3 del plan). Cambiar `src/lib/pitch/contract.ts` requiere acordarlo antes.
 

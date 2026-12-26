@@ -682,6 +682,13 @@ function Offer({ c }) {
                 ? 'Envía tu carta y dos zonas de reparto. Carrito a cotizar.'
                 : 'Solicita tu muestra sin adelanto.'}
             </p>
+            {c.demo && (
+              <a className="demoLink" href={c.demo} target="_blank" rel="noopener">
+                <Globe />
+                <span>Ver la página de {c.negocio}</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            )}
             <a href={href} target="_blank" rel="noopener noreferrer">
               <WhatsappIcon />
               <span>Reservar mi muestra gratis por WhatsApp</span>

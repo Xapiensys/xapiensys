@@ -79,9 +79,19 @@
 
   let stopped = false;
   const items = [];
-  const query = clean(document.querySelector('#searchboxinput')?.value);
+  const query = clean(document.querySelector('#searchboxinput, input[name="q"]')?.value);
   btn.onclick = () => {
     stopped = true;
+  };
+
+  /** Maps no dibuja la ficha en una pestaña oculta: se espera a que vuelva en vez de leer a medias. */
+  const awake = async () => {
+    if (!document.hidden) return;
+    const before = msg.textContent;
+    msg.textContent = 'En pausa: vuelve a esta pestaña para seguir leyendo.';
+    while (document.hidden && !stopped) await sleep(400);
+    msg.textContent = before;
+    await sleep(600);
   };
 
   const finish = (note) => {
@@ -111,16 +121,46 @@
     return at ? { lat: Number(at[1]), lng: Number(at[2]) } : { lat: '', lng: '' };
   };
 
+  /** Reseñas: la etiqueta de las estrellas también es un aria-label, por eso se busca la palabra. */
+  const reviewCount = (root) => {
+    for (const n of root.querySelectorAll('[aria-label]')) {
+      const m = (n.getAttribute('aria-label') || '').match(/([\d.,\s]+)\s*(reseñ|opinion|review)/i);
+      if (m) return Number(m[1].replace(/\D/g, '')) || '';
+    }
+    return '';
+  };
+
+  /** Fotos del local (no las de cada reseña ni los avatares), sin el sufijo de tamaño. */
+  const photosIn = (root, sel) =>
+    [...root.querySelectorAll(sel)]
+      .map((i) => i.currentSrc || i.src || '')
+      .filter((u) => /^https:\/\/lh\d\.(googleusercontent|ggpht)\.com\//.test(u))
+      .filter((u) => !/\/a-?\//.test(u))
+      .map((u) => u.split('=')[0]);
+  const uniq = (list) => [...new Set(list)].slice(0, 6);
+
+  /** «viernes(Navidad)9–5 El horario podría cambiar» → «viernes 9–5». */
+  const hourRow = (row) =>
+    clean(
+      [...row.querySelectorAll('td')]
+        .map((td) => td.textContent)
+        .join(' ')
+        .replace(/\([^)]*\)/g, ' ')
+        .replace(
+          /El horario podr[ií]a cambiar|Los horarios pueden variar|Hours might differ/gi,
+          ' ',
+        ),
+    );
+
   /** Lee la ficha abierta (panel role=main con el nombre del negocio). */
   const readPane = (pane, href) => {
     const q = (sel) => pane.querySelector(sel);
     const ratingTxt = clean(q('div.F7nice span[aria-hidden="true"]')?.textContent);
-    const reviewsTxt = clean(q('div.F7nice span[aria-label]')?.textContent);
     const rating = Number(ratingTxt.replace(',', '.'));
-    const reviews = Number(reviewsTxt.replace(/\D/g, ''));
+    const head = q('div.F7nice');
     const site = q('a[data-item-id="authority"]')?.getAttribute('href') || '';
     const hours = [...pane.querySelectorAll('table tr')]
-      .map((r) => clean([...r.querySelectorAll('td')].map((td) => td.textContent).join(' ')))
+      .map(hourRow)
       .filter(Boolean)
       .slice(0, 7)
       .join(' | ');
@@ -134,34 +174,71 @@
       ),
       website: site && !site.includes('google.') ? site : '',
       rating: rating > 0 ? rating : '',
-      reviews: reviews > 0 ? reviews : '',
+      reviews: head ? reviewCount(head) : '',
       mapsUrl: href,
       hours,
+      photos: uniq(photosIn(pane, 'button[jsaction*="heroHeaderImage"] img')),
       ...coords(href),
     };
   };
 
-  /** Respaldo si la ficha no abre: lo que muestra la tarjeta de la lista. */
+  /** Tarjeta de la lista: trae hasta 4 fotos, rubro, zona y reseñas sin abrir la ficha. */
   const readCard = (a) => {
     const card = a.parentElement || a;
-    const stars = card.querySelector('[role="img"][aria-label]')?.getAttribute('aria-label') || '';
+    const stars =
+      [...card.querySelectorAll('[role="img"][aria-label]')]
+        .map((n) => n.getAttribute('aria-label') || '')
+        .find((t) => /estrella|star/i.test(t)) || '';
     const m = stars.match(/(\d+[.,]\d)\D+([\d.,]+)/);
+    const lines = (card.innerText || '').split('\n').map(clean).filter(Boolean);
+    const at = lines.findIndex((l) => /^\d[.,]\d/.test(l));
+    const info = (lines[at + 1] || '').split('·').map(clean).filter(Boolean);
     return {
       name: clean(a.getAttribute('aria-label')),
-      category: '',
-      address: '',
+      category: at >= 0 ? info[0] || '' : '',
+      address: at >= 0 && info.length > 1 ? info[info.length - 1] : '',
       phone: '',
       website: '',
       rating: m ? Number(m[1].replace(',', '.')) : '',
       reviews: m ? Number(m[2].replace(/\D/g, '')) : '',
       mapsUrl: a.href,
       hours: '',
+      photos: uniq(photosIn(card, 'img')),
       ...coords(a.href),
     };
   };
 
+  /** La ficha manda; lo que le falte lo completa la tarjeta. */
+  const merge = (card, pane) => {
+    const out = { ...card };
+    for (const k of Object.keys(pane)) if (pane[k] !== '' && k !== 'photos') out[k] = pane[k];
+    out.photos = uniq([...pane.photos, ...card.photos]);
+    return out;
+  };
+
+  const placeId = (href) => (href.match(/!1s(0x[0-9a-f]+:0x[0-9a-f]+)/i) || [])[1] || '';
+  const linkTo = (href) => {
+    const id = placeId(href);
+    return [...document.querySelectorAll('a[href*="/maps/place/"]')].find((a) =>
+      id ? a.href.includes(id) : a.href === href,
+    );
+  };
+  /** En ventanas angostas Maps quita la lista al abrir una ficha: hay que volver a ella. */
+  const backToList = async (href) => {
+    for (let t = 0; t < 30; t++) {
+      const link = linkTo(href);
+      if (link) return link;
+      const list = document.querySelector('div[role="feed"]');
+      if (list) list.scrollBy(0, list.clientHeight * (t % 10 === 9 ? -9 : 0.8));
+      else if (t % 8 === 0) history.back();
+      await sleep(450);
+    }
+    return null;
+  };
+
   const paneFor = async (name) => {
     for (let t = 0; t < 40; t++) {
+      await awake();
       const pane = [...document.querySelectorAll('div[role="main"][aria-label]')].find(
         (p) => clean(p.getAttribute('aria-label')) === name && p.querySelector('h1'),
       );
@@ -183,9 +260,14 @@
     msg.textContent = 'Recorriendo la lista de resultados…';
     const seen = new Map();
     for (let i = 0; i < 25 && seen.size < MAX && !stopped; i++) {
+      await awake();
       feed.querySelectorAll('a[href*="/maps/place/"]').forEach((a) => {
-        const key = a.href.split('?')[0];
-        if (!seen.has(key) && a.getAttribute('aria-label')) seen.set(key, a);
+        const key = placeId(a.href) || a.href.split('?')[0];
+        if (!a.getAttribute('aria-label')) return;
+        // Las fotos cargan un poco después: se queda con la lectura que trajo más.
+        const card = readCard(a);
+        const old = seen.get(key);
+        if (!old || card.photos.length > old.photos.length) seen.set(key, card);
       });
       if (/Llegaste al final|reached the end/i.test(feed.textContent || '')) break;
       feed.scrollBy(0, feed.clientHeight * 0.9);
@@ -193,21 +275,31 @@
     }
     const targets = [...seen.values()].slice(0, MAX);
 
-    // 2. Abre cada ficha con pausas y lee sus datos.
-    for (const [i, a] of targets.entries()) {
-      if (stopped) break;
-      const name = clean(a.getAttribute('aria-label'));
+    // 2. Abre cada ficha con pausas y completa teléfono, web, horario y dirección exacta.
+    let partial = 0;
+    for (const [i, card] of targets.entries()) {
+      await awake();
+      if (stopped) {
+        // Lo ya visto en la lista no se pierde.
+        items.push(...targets.slice(i));
+        break;
+      }
+      const { name } = card;
       msg.textContent = `Leyendo ${i + 1} de ${targets.length}: ${name}`;
       fill.style.width = `${Math.round((i / targets.length) * 100)}%`;
-      const live = document.querySelector(`a[href="${CSS.escape(a.getAttribute('href'))}"]`) || a;
-      live.scrollIntoView({ block: 'center' });
-      live.click();
-      const pane = await paneFor(name);
-      const item = pane ? readPane(pane, live.href) : readCard(live);
-      if (item.name) items.push(item);
+      const live = await backToList(card.mapsUrl);
+      let pane = null;
+      if (live) {
+        live.scrollIntoView({ block: 'center' });
+        live.click();
+        pane = await paneFor(name);
+        if (pane) await sleep(500); // la foto de cabecera entra al final
+      }
+      if (!pane) partial += 1;
+      items.push(pane ? merge(card, readPane(pane, card.mapsUrl)) : card);
       await pause();
     }
-    finish(stopped ? 'Detenido.' : '');
+    finish(stopped ? 'Detenido.' : partial ? `${partial} sin teléfono: su ficha no abrió.` : '');
   } catch (error) {
     finish(`Se cortó la lectura (${error && error.message ? error.message : 'error'}).`);
   }

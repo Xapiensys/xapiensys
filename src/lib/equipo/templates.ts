@@ -6,7 +6,14 @@
  * negocio. Lo único «del negocio» es lo que vino de Maps (nombre, dirección, teléfono, horario,
  * rating). Los precios de la cotización y los mensajes del chat son EJEMPLOS y así se rotulan.
  */
-import type { DemoBusiness, DemoSiteData, PaletteId, RubroId } from '../pitch/contract';
+import {
+  moduleForRubro,
+  templateForRubro,
+  type DemoBusiness,
+  type DemoSiteData,
+  type PaletteId,
+  type RubroId,
+} from '../pitch/contract';
 
 interface RubroKit {
   palette: PaletteId;
@@ -623,6 +630,75 @@ export function monogram(name: string): string {
   return letters.join('') || 'X';
 }
 
+/**
+ * Productos de EJEMPLO por rubro para que la demo se pueda usar desde el primer minuto. Van
+ * rotulados (`itemsExample`) y el preparador no deja publicar hasta reemplazarlos.
+ */
+const exampleItems: Record<RubroId, [name: string, price: number, desc?: string][]> = {
+  construccion: [
+    ['Cemento Portland tipo I', 31.5, 'Bolsa de 42,5 kg'],
+    ['Fierro corrugado 1/2"', 39, 'Varilla de 9 m'],
+    ['Pintura látex blanca', 45, 'Balde de 4 litros'],
+    ['Tubo PVC 4"', 28, 'Desagüe, 3 m'],
+    ['Cable eléctrico N.° 14', 98, 'Rollo de 100 m'],
+    ['Alambre negro N.° 16', 7.5, 'Por kilo'],
+  ],
+  automotriz: [
+    ['Cambio de aceite y filtro', 120, 'Aceite, filtro y revisión de niveles'],
+    ['Pastillas de freno', 180, 'Juego delantero con instalación'],
+    ['Afinamiento', 220, 'Bujías, filtros y limpieza'],
+    ['Escaneo por computadora', 60, 'Lectura de fallas explicada'],
+    ['Alineamiento y balanceo', 80, 'Las cuatro ruedas'],
+  ],
+  salud: [
+    ['Consulta general', 50, 'Evaluación e indicaciones'],
+    ['Control de seguimiento', 30, 'Revisión de tu avance'],
+    ['Chequeo preventivo', 90, 'Evaluación completa'],
+    ['Consulta de especialidad', 80, 'Según disponibilidad'],
+  ],
+  comercio: [
+    ['Producto más pedido', 25, 'Aquí va tu producto estrella'],
+    ['Pack para la semana', 49, 'Varios productos en un solo precio'],
+    ['Novedad del mes', 35, 'Lo que acaba de llegar'],
+    ['Producto complementario', 12, 'Para agregar al pedido'],
+    ['Pack familiar', 69, 'Rinde para toda la casa'],
+    ['Oferta del día', 15, 'Hasta agotar stock'],
+  ],
+  gastronomia: [
+    ['Menú del día', 15, 'Entrada, segundo y refresco'],
+    ['Plato de la casa', 32, 'La especialidad del cocinero'],
+    ['Fuente para compartir', 58, 'Para dos o tres personas'],
+    ['Entrada', 12, 'Porción personal'],
+    ['Jarra de refresco', 12, 'Un litro'],
+    ['Postre', 9, 'Hecho hoy'],
+  ],
+  belleza: [
+    ['Corte y peinado', 35, 'Incluye lavado'],
+    ['Manicure', 25, 'Limado, cutícula y esmalte'],
+    ['Tinte completo', 120, 'Según largo de cabello'],
+    ['Limpieza facial', 70, 'Sesión de 60 minutos'],
+    ['Cejas y pestañas', 30, 'Diseño y perfilado'],
+  ],
+  profesional: [
+    ['Consulta inicial', 80, 'Revisamos tu caso'],
+    ['Asesoría mensual', 350, 'Acompañamiento continuo'],
+    ['Trámite de constitución', 450, 'De inicio a fin'],
+    ['Revisión de documentos', 120, 'Por expediente'],
+  ],
+  educacion: [
+    ['Clase de prueba', 20, 'Conoce al profesor y el método'],
+    ['Mensualidad', 180, 'Dos clases por semana'],
+    ['Taller de fin de semana', 90, 'Cuatro sesiones'],
+    ['Matrícula', 50, 'Pago único'],
+  ],
+  otro: [
+    ['Servicio principal', 100, 'Aquí va lo que más vendes'],
+    ['Servicio a domicilio', 130, 'Vamos donde estés'],
+    ['Paquete completo', 220, 'Todo en un solo precio'],
+    ['Adicional', 40, 'Para complementar'],
+  ],
+};
+
 /** Demo completa por plantilla: siempre válida, nunca inventa datos del negocio. */
 export function templateDemo(business: DemoBusiness, palette?: PaletteId): DemoSiteData {
   const k = kits[business.rubro];
@@ -632,6 +708,14 @@ export function templateDemo(business: DemoBusiness, palette?: PaletteId): DemoS
     version: 1,
     business,
     brand: { palette: palette ?? k.palette, monogram: monogram(business.name) },
+    template: templateForRubro[business.rubro],
+    module: moduleForRubro[business.rubro],
+    items: exampleItems[business.rubro].map(([name, price, desc]) => ({
+      name,
+      price,
+      ...(desc ? { desc } : {}),
+    })),
+    itemsExample: true,
     copy: {
       tagline: k.tagline,
       heroTitle: heroTitle.slice(0, 80),

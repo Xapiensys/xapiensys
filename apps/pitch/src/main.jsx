@@ -24,6 +24,7 @@ import {
   Link2,
   Sparkles,
   LoaderCircle,
+  MonitorSmartphone,
 } from 'lucide-react';
 import {
   art,
@@ -35,6 +36,7 @@ import {
   linkFor,
   photos,
   labelsFor,
+  sameBusiness,
   isFood,
   sectors,
   starts,
@@ -74,6 +76,25 @@ function Icon({ label, children, ...props }) {
     <button className="icon" aria-label={label} title={label} {...props}>
       {children}
     </button>
+  );
+}
+
+/** La página web del negocio, siempre a un toque desde su pitch. */
+function SiteLink({ c, className }) {
+  return (
+    c.demo && (
+      <a
+        className={className}
+        href={c.demo}
+        target="_blank"
+        rel="noopener"
+        aria-label="Ver tu página web"
+        title="Ver tu página web"
+      >
+        <MonitorSmartphone />
+        <span>Ver tu página</span>
+      </a>
+    )
   );
 }
 
@@ -122,6 +143,7 @@ function Cover({ c, start, modal }) {
             <Play fill="currentColor" size={19} />
             Iniciar cinemática
           </button>
+          <SiteLink c={c} className="secondary flex items-center" />
           <span className="flex items-center gap-2">
             <Clock3 size={16} />
             42 segundos
@@ -242,7 +264,8 @@ function Config({ c, save, close }) {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        save(clean(form));
+        // La web enlazada es de un negocio: no viaja en el pitch de otro.
+        save(clean({ ...form, demo: sameBusiness(form.negocio, c.negocio) ? c.demo : '' }));
       }}
     >
       <fieldset disabled={!!pending}>
@@ -378,7 +401,7 @@ function Share({ c }) {
     <>
       <p>
         Quien tenga el enlace podrá ver la presentación de {c.negocio} durante {result.days} días.
-        La configuración queda privada.
+        La configuración queda privada.{c.demo && ' Desde ahí puede abrir su página web.'}
       </p>
       <input
         ref={ref}
@@ -622,11 +645,11 @@ function App() {
                 <a
                   className="shareLink"
                   href="/equipo/pitch/demos"
-                  aria-label="Mis demos"
-                  title="Mis demos"
+                  aria-label="Demos"
+                  title="Demos"
                 >
                   <FolderOpen />
-                  Mis demos
+                  Demos
                 </a>
                 <button className="shareLink" aria-label="Compartir" onClick={() => modal('share')}>
                   <Share2 />
@@ -637,6 +660,7 @@ function App() {
           ) : (
             <>
               {scene !== 4 && <span className="simulation">Simulación</span>}
+              {scene !== 4 && <SiteLink c={c} className="shareLink" />}
               {team && (
                 <Icon label="Configurar cliente" onClick={configure}>
                   <SlidersHorizontal />

@@ -1,0 +1,513 @@
+---
+/**
+ * Lo que el dueño puede usar dentro de su demo: pedir, cotizar o reservar. Termina en un mensaje
+ * de WhatsApp ya escrito para el negocio. Lógica en modulo.js; el aspecto lo ponen las variables
+ * `--t-*` de cada plantilla.
+ */
+import type { ThemeProps } from '@/lib/pitch/contract';
+import { formatPrice, itemsOf, moduleOf, openHours, waBase } from '@/lib/pitch/demoView';
+
+type Props = Pick<ThemeProps, 'data' | 'mode'> & {
+  /** Web ya exportada: abre WhatsApp directo, sin mostrar antes el mensaje. */
+  live?: boolean;
+};
+const { data, mode, live = false } = Astro.props;
+const b = data.business;
+const kind = moduleOf(data);
+const items = itemsOf(data);
+const booking = kind === 'reserva';
+const send = {
+  pedido: 'Enviar pedido por WhatsApp',
+  cotiza: 'Pedir cotización por WhatsApp',
+  reserva: 'Reservar por WhatsApp',
+}[kind];
+const priced = (p: number | undefined) => (p === undefined ? 'Consultar' : formatPrice(p));
+---
+
+<form
+  class="mod"
+  data-mod
+  data-kind={kind}
+  data-business={b.name}
+  data-wa={waBase(b.phone)}
+  data-hours={JSON.stringify(openHours(b.hours))}
+  {...(live ? {} : { 'data-demo': '' })}
+  novalidate
+>
+  {booking ? (
+    <div class="m-book">
+      <fieldset class="m-fs">
+        <legend>Servicio</legend>
+        <div class="m-svcs">
+          {items.slice(0, 6).map((it, i) => (
+            <label class="m-svc">
+              <input type="radio" name="servicio" value={it.name} checked={i === 0} />
+              <span>
+                <b>{it.name}</b>
+                <i>{priced(it.price)}</i>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      <div class="m-when">
+        <fieldset class="m-fs">
+          <legend>Día</legend>
+          <div class="m-chips" data-days></div>
+        </fieldset>
+        <fieldset class="m-fs">
+          <legend>Hora</legend>
+          <div class="m-chips" data-slots></div>
+        </fieldset>
+      </div>
+      <div class="m-side">
+        <label class="m-field">
+          Tu nombre
+          <input name="nombre" maxlength="60" autocomplete="name" />
+        </label>
+        <button class="m-send" type="submit">
+          {send}
+        </button>
+        <p class="m-hint">
+          El negocio te confirma la cita por el chat.
+          {data.itemsExample && ' Servicios y precios de ejemplo: aquí van los tuyos.'}
+        </p>
+        <p class="m-error" role="alert" data-error hidden></p>
+      </div>
+    </div>
+  ) : (
+    <div class="m-shop">
+      <div class="m-list">
+        <ul class="m-items" data-kind={kind}>
+          {items.map((it) => (
+            <li class="m-item" data-item data-name={it.name} data-price={it.price}>
+              {it.photo && <img src={it.photo} alt="" loading="lazy" width="96" height="96" />}
+              <div class="m-info">
+                <b>{it.name}</b>
+                {it.desc && <p>{it.desc}</p>}
+                <span class="m-price">{priced(it.price)}</span>
+              </div>
+              <div class="m-step">
+                <button type="button" data-minus disabled aria-label={`Quitar uno: ${it.name}`}>
+                  −
+                </button>
+                <output data-qty>0</output>
+                <button type="button" data-plus aria-label={`Agregar: ${it.name}`}>
+                  +
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+        {mode === 'pagina' && (
+          <a class="m-bar" href="#resumen" data-bar hidden>
+            <span data-bar-text></span>
+            <b>{kind === 'pedido' ? 'Ver pedido' : 'Ver cotización'}</b>
+          </a>
+        )}
+      </div>
+      <div class="m-sum" id="resumen">
+        <p class="m-sum-h">{kind === 'pedido' ? 'Tu pedido' : 'Tu cotización'}</p>
+        <p class="m-empty" data-empty>
+          Agrega con el botón + y aquí se arma el mensaje.
+        </p>
+        <ul class="m-lines" data-lines></ul>
+        <p class="m-total">
+          <span>Total</span>
+          <b data-total>S/ 0</b>
+        </p>
+        {kind === 'pedido' && (
+          <div class="m-chips">
+            <label class="m-chip">
+              <input type="radio" name="entrega" value="Paso a recogerlo" checked />
+              <span>Recojo</span>
+            </label>
+            <label class="m-chip">
+              <input type="radio" name="entrega" value="Es para delivery" />
+              <span>Delivery</span>
+            </label>
+          </div>
+        )}
+        <label class="m-field">
+          Tu nombre
+          <input name="nombre" maxlength="60" autocomplete="name" />
+        </label>
+        <label class="m-field">
+          {kind === 'pedido' ? 'Dirección o indicaciones' : 'Medidas, marca o cantidad exacta'}
+          <input name="nota" maxlength="160" autocomplete="off" />
+        </label>
+        <button class="m-send" type="submit">
+          {send}
+        </button>
+        <p class="m-error" role="alert" data-error hidden></p>
+        {data.itemsExample && (
+          <p class="m-hint">Productos y precios de ejemplo: aquí van los tuyos.</p>
+        )}
+      </div>
+    </div>
+  )}
+  <div class="m-preview" data-preview aria-live="polite" hidden>
+    <p>Así llega al WhatsApp de {b.name}:</p>
+    <p class="m-bubble" data-bubble></p>
+    <a class="m-open" href={waBase(b.phone)} target="_blank" rel="noopener">
+      Abrir en WhatsApp
+    </a>
+  </div>
+</form>
+
+<script>
+  import './modulo.js';
+</script>
+
+<style>
+  .mod {
+    --m-radius: var(--t-radius, 14px);
+    --m-bg: var(--t-panel, var(--d-surface));
+    --m-ink: var(--t-ink, var(--d-ink));
+    --m-muted: var(--t-muted, var(--d-muted));
+    --m-line: var(--t-line, var(--d-line));
+    color: var(--m-ink);
+    font-family: var(--font-body);
+  }
+  .mod [hidden] {
+    display: none !important;
+  }
+  .m-fs {
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .m-fs legend,
+  .m-sum-h {
+    padding: 0;
+    margin: 0 0 12px;
+    font: 600 17px/1.2 var(--font-body);
+  }
+  .m-book {
+    display: grid;
+    gap: 28px;
+    padding: clamp(20px, 3cqi, 36px);
+    background: var(--m-bg);
+    border-radius: var(--m-radius);
+    border: 1px solid var(--m-line);
+  }
+  @container (min-width: 900px) {
+    .m-book {
+      grid-template-columns: 1.15fr 1fr 0.85fr;
+      gap: 36px;
+    }
+  }
+  .m-svcs {
+    display: grid;
+  }
+  .m-svc {
+    position: relative;
+    cursor: pointer;
+  }
+  .m-svc input,
+  .m-chip input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .m-svc span {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    min-height: 48px;
+    padding: 6px 14px;
+    border-radius: calc(var(--m-radius) * 0.6);
+  }
+  .m-svc b {
+    font-weight: 500;
+  }
+  .m-svc i {
+    font-style: normal;
+    white-space: nowrap;
+    color: var(--m-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .m-svc input:checked + span {
+    background: var(--d-accent);
+    color: var(--d-on-accent);
+  }
+  .m-svc input:checked + span i {
+    color: inherit;
+  }
+  .m-when,
+  .m-side {
+    display: grid;
+    gap: 22px;
+    align-content: start;
+    min-width: 0;
+  }
+  .m-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .mod :global(.m-chip) {
+    position: relative;
+    cursor: pointer;
+  }
+  .mod :global(.m-chip input) {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .mod :global(.m-chip span) {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: calc(var(--m-radius) * 0.6);
+    border: 1px solid var(--m-line);
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .mod :global(.m-chip input:checked + span) {
+    background: var(--d-accent);
+    border-color: var(--d-accent);
+    color: var(--d-on-accent);
+  }
+  .mod :global(input:focus-visible + span) {
+    outline: 2px solid var(--m-ink);
+    outline-offset: 2px;
+  }
+  .m-field {
+    display: grid;
+    gap: 6px;
+    font-size: 15px;
+    color: var(--m-muted);
+  }
+  .m-field input {
+    min-width: 0;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--m-line);
+    border-radius: calc(var(--m-radius) * 0.6);
+    background: transparent;
+    color: var(--m-ink);
+    font: 16px var(--font-body);
+  }
+  .m-send {
+    min-height: 54px;
+    padding: 0 20px;
+    border: 0;
+    border-radius: calc(var(--m-radius) * 0.6);
+    background: var(--d-accent);
+    color: var(--d-on-accent);
+    font: 600 16px/1.2 var(--font-body);
+    transition: transform var(--dur-fast) var(--ease-enter);
+  }
+  .m-send:active {
+    transform: scale(0.98);
+  }
+  .m-hint,
+  .m-empty {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--m-muted);
+  }
+  .m-error {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .m-shop {
+    display: grid;
+    gap: 32px;
+  }
+  @container (min-width: 900px) {
+    .m-shop {
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 56px;
+      align-items: start;
+    }
+    .m-sum {
+      position: sticky;
+      top: 24px;
+    }
+    .m-bar {
+      display: none !important;
+    }
+  }
+  .m-items,
+  .m-lines {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .m-items {
+    display: grid;
+    column-gap: 48px;
+    align-content: start;
+  }
+  @container (min-width: 1160px) {
+    .m-items[data-kind='pedido'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .m-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--m-line);
+  }
+  .m-item img {
+    width: 84px;
+    height: 84px;
+    flex: none;
+    object-fit: cover;
+    border-radius: calc(var(--m-radius) * 0.7);
+  }
+  .m-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .m-info b {
+    display: block;
+    font: var(--t-item, 600 18px/1.25 var(--font-body));
+    text-transform: var(--t-case, none);
+  }
+  .m-info p {
+    margin: 4px 0 0;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--m-muted);
+  }
+  .m-price {
+    display: block;
+    margin-top: 6px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-step {
+    display: flex;
+    align-items: center;
+    flex: none;
+  }
+  .m-step button {
+    width: 44px;
+    height: 44px;
+    border-radius: calc(var(--m-radius) * 0.6);
+    border: 1px solid var(--m-line);
+    background: transparent;
+    color: var(--m-ink);
+    font: 500 22px/1 var(--font-body);
+  }
+  .m-step [data-plus] {
+    background: var(--d-accent);
+    border-color: var(--d-accent);
+    color: var(--d-on-accent);
+  }
+  .m-step output {
+    min-width: 34px;
+    text-align: center;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Sin nada agregado solo se ve el «+»: la lista se lee como una carta, no como un formulario. */
+  .m-item:not(:global(.is-on)) :is([data-minus], output) {
+    display: none;
+  }
+  .m-sum {
+    display: grid;
+    gap: 14px;
+    padding: 24px;
+    background: var(--m-bg);
+    border: 1px solid var(--m-line);
+    border-radius: var(--m-radius);
+    scroll-margin-top: 20px;
+  }
+  .m-sum-h {
+    margin: 0;
+    font-size: 20px;
+  }
+  .m-lines {
+    display: grid;
+    gap: 8px;
+  }
+  .m-lines:empty {
+    display: none;
+  }
+  .m-lines :global(li) {
+    display: flex;
+    justify-content: space-between;
+    gap: 14px;
+    font-size: 15px;
+  }
+  .m-lines :global(b) {
+    font-weight: 600;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin: 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--m-line);
+  }
+  .m-total b {
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-bar {
+    position: sticky;
+    bottom: 12px;
+    z-index: 3;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 0 18px;
+    font-size: 15px;
+    white-space: nowrap;
+    border-radius: var(--m-radius);
+    background: var(--d-accent);
+    color: var(--d-on-accent);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .m-preview {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+    margin-top: 20px;
+    padding: 22px;
+    border-radius: var(--m-radius);
+    background: var(--pitch-wa-bg);
+    color: var(--pitch-wa-text);
+  }
+  .m-preview p {
+    margin: 0;
+    font-size: 15px;
+  }
+  .m-preview .m-bubble {
+    max-width: 520px;
+    padding: 12px 16px;
+    border-radius: 4px 14px 14px;
+    background: var(--pitch-wa-out);
+    white-space: pre-line;
+    line-height: 1.5;
+  }
+  .m-open {
+    display: inline-flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 0 20px;
+    border-radius: 999px;
+    background: var(--color-whatsapp);
+    color: var(--color-on-whatsapp);
+    font-weight: 600;
+  }
+</style>

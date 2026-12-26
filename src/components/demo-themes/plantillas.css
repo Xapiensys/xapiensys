@@ -1,0 +1,93 @@
+/* Base común de las plantillas con foto (Mesa, Calma y Fuerza). Las medidas usan unidades de
+   contenedor (cqi) para verse igual en /p, en la vista previa y en la laptop del pitch. */
+@font-face {
+  font-family: 'Bricolage Grotesque';
+  src: url('/fonts/bricolage-latin.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Marcellus;
+  src: url('/fonts/marcellus-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Barlow Condensed';
+  src: url('/fonts/barlow-condensed-latin.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+.tp {
+  container-type: inline-size;
+  position: relative;
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.55;
+  --t-hero: 88svh;
+}
+.tp[data-mode='pitch'] {
+  --t-hero: 640px;
+}
+.tp :is(h1, h2, h3, h4) {
+  color: inherit;
+  max-width: none;
+}
+.tp img {
+  display: block;
+}
+.tp :focus-visible {
+  outline: 2px solid currentcolor;
+  outline-offset: 3px;
+}
+.tp .t-logo {
+  width: auto;
+  max-width: 150px;
+  height: 46px;
+  object-fit: contain;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: var(--d-surface);
+}
+.tp .t-mono {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--d-accent);
+  color: var(--d-on-accent);
+  font: 700 15px/1 var(--font-body);
+}
+.tp .t-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin-right: auto;
+}
+.tp .t-brand span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tp .t-sample {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 1;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--color-bg-a78);
+  color: var(--color-text);
+  font: 500 13px/1.4 var(--font-body);
+}
+.tp .t-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 24px;
+  padding: 26px var(--t-pad) 34px;
+  font-size: 15px;
+}

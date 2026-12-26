@@ -75,6 +75,7 @@ export const defaults = {
   foto2: '',
   foto3: '',
   modo: '299',
+  demo: '',
 };
 export const domainFor = (name) => {
   if (name === defaults.negocio) return defaults.dominio;
@@ -84,6 +85,11 @@ export const domainFor = (name) => {
     .replace(/[^a-z0-9]/g, '')
     .slice(0, 63);
   return slug ? slug + '.com' : 'minegocio.com';
+};
+/** Una tilde o una palabra más sigue siendo el mismo negocio; otro nombre, otro cliente. */
+export const sameBusiness = (a, b) => {
+  const [x, y] = [a, b].map((v) => domainFor(v).slice(0, -4));
+  return x.includes(y) || y.includes(x);
 };
 const formatter = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 export const money = (price) => formatter.format(Number(price));
@@ -95,6 +101,7 @@ export function clean(data) {
     if (value) c[k] = value.slice(0, photos.includes(k) ? 4096 : k === 'servicio' ? 60 : 80);
   }
   c.modo = c.modo === '159' ? '159' : '299';
+  if (!/^\/p\/[\w-]{16,32}$/.test(c.demo)) c.demo = '';
   c.rubro = sectorOf(c.rubro);
   if (
     (!data.rubro || c.rubro === 'Restaurante' || c.rubro === 'General') &&

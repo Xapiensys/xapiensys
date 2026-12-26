@@ -247,6 +247,22 @@ Plan, reparto Claude/Codex y criterios en `docs/PITCH_PLAN.md`.
 
 ---
 
+## F12 — Preparador de demos (implementado, 2026-12-24; sin desplegar)
+
+La web de muestra de cada negocio se prepara, se muestra, se entrega y se publica como caso dentro de PITCH, en `/equipo/pitch/demos`. El pitch es lo que ve el cliente; la web se abre desde ahí.
+
+- [x] F12.1 Captura de Maps: teléfono, web, horario, reseñas y hasta 6 fotos del local. Se pausa si la pestaña queda oculta (Maps no dibuja la ficha en segundo plano) y avisa cuántas fichas no abrieron.
+- [x] F12.2 Plantillas Mesa, Calma y Fuerza (además de la clásica) con pedido, reserva o cotización que termina en WhatsApp.
+- [x] F12.3 Tablero y editor con guardado solo, vista en vivo, «Traer» datos de su web, carta pegada como texto, color de marca y aviso de edición simultánea. Si la página enlazada no nombra al negocio, no copia nada hasta confirmarlo.
+- [x] F12.4 Pitch conectado: abre con sus fotos y un producto real, y «Ver tu página» lleva a su web desde la portada, la cinemática y la propuesta. Al dueño se le envía `/p/<token>/pitch`; compartir abre también la web por el mismo plazo. «Quiero esta web» mueve el negocio a «Quieren su web».
+- [x] F12.5 Entrega: .zip estático e independiente (Lighthouse móvil 95–99, LCP 2.0 s, medido en local) con pasos para dominio y repo privado.
+- [x] F12.6 Casos: `/proyectos` muestra solo webs publicadas con permiso del dueño (`/api/casos`).
+- [ ] F12.7 🧑 Desplegar (la migración 0008 corre sola) y volver a guardar el marcador «Capturar a Xapiensys» en la barra de favoritos.
+- [ ] F12.8 🧑 Decidir el hosting de los clientes: el plan gratuito de Vercel no admite uso comercial.
+- [ ] F12.9 Primera entrega real de punta a punta (dominio, DNS y pedido de prueba).
+
+---
+
 ## Prompt de arranque por fase (para pegar en Claude Code)
 
 ```

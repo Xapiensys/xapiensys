@@ -150,7 +150,7 @@ export default defineConfig({
         "font-src 'self'",
         // /productos: versión publicada de Dharma (su propia nube) y Koti (GitHub Pages).
         "connect-src 'self' https://fal.media https://*.fal.media https://dharma-gamma-seven.vercel.app https://xapiensys.github.io https://challenges.cloudflare.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
-        'frame-src https://challenges.cloudflare.com https://www.youtube-nocookie.com https://www.youtube.com',
+        "frame-src 'self' https://challenges.cloudflare.com https://www.youtube-nocookie.com https://www.youtube.com",
         "base-uri 'self'",
         "form-action 'self'",
         "object-src 'none'",
