@@ -1,9 +1,11 @@
 ---
 /**
- * HUB de Xapiensys Command (docs/PITCH_PLAN.md §1.1): ADMIN, PITCH y CONTENIDO, con datos vivos.
+ * HUB de Xapiensys Command (docs/PITCH_PLAN.md §1.1): ADMIN, PITCH y CONTENIDO, con datos vivos,
+ * y el acceso a PublicadorX.
  * Teclado: ← → para elegir, Enter para entrar, S para el sonido. Solo con sesión del equipo.
  */
 import EquipoLayout from '@/layouts/EquipoLayout.astro';
+import { PUBLICADOR_URL } from '@/lib/equipo/publicador';
 import { isAdmin } from '@/lib/server/adminAuth';
 import { limaToday, listDemos, prospectFacets, routeOf } from '@/lib/server/equipo';
 import { log } from '@/lib/server/http';
@@ -206,6 +208,11 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
             )}
           </span>
         </a>
+        <a class="tile" href={PUBLICADOR_URL} data-tile="publicador">
+          <span class="t-name">PUBLICADOR</span>
+          <span class="t-sub">Facebook · Instagram · YouTube · TikTok</span>
+          <span class="t-live">Sube, aprueba y programa tus videos en PublicadorX</span>
+        </a>
       </nav>
       <nav class="quick" aria-label="Accesos rápidos">
         <a href="/equipo/admin#ruta">Ruta de hoy</a>
@@ -296,7 +303,8 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
   .hub[data-focus='admin'] .bg-admin,
   .hub[data-focus='demos'] .bg-pitch,
   .hub[data-focus='pitch'] .bg-pitch,
-  .hub[data-focus='contenido'] .bg-contenido {
+  .hub[data-focus='contenido'] .bg-contenido,
+  .hub[data-focus='publicador'] .bg-contenido {
     opacity: 1;
     transform: none;
   }
@@ -423,26 +431,28 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
   }
   .tiles {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 1fr);
     gap: clamp(14px, 1.6vw, 24px);
-    max-width: 1640px;
+    max-width: 1440px;
   }
-  @media (max-width: 1240px) {
+  /* Cinco módulos: tres arriba y dos abajo. */
+  @media (min-width: 721px) {
     .tiles {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
     }
-  }
-  @media (max-width: 720px) {
-    .tiles {
-      grid-template-columns: minmax(0, 1fr);
+    .tile {
+      grid-column: span 2;
+    }
+    .tile:nth-child(n + 4) {
+      grid-column: span 3;
     }
   }
   .tile {
     position: relative;
     display: grid;
     gap: 6px;
-    padding: clamp(22px, 3vw, 40px);
-    min-height: clamp(180px, 26vh, 280px);
+    padding: clamp(20px, 2.2vw, 32px);
+    min-height: clamp(160px, 23vh, 240px);
     align-content: end;
     border-radius: 20px;
     background: var(--color-surface-a90);
@@ -467,6 +477,12 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
   }
   .hub.is-ready .tile + .tile + .tile {
     transition-delay: 0s, 0s, 0s, 240ms;
+  }
+  .hub.is-ready .tile + .tile + .tile + .tile {
+    transition-delay: 0s, 0s, 0s, 360ms;
+  }
+  .hub.is-ready .tile + .tile + .tile + .tile + .tile {
+    transition-delay: 0s, 0s, 0s, 480ms;
   }
   .film {
     opacity: 0.5;

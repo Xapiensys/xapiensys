@@ -242,6 +242,7 @@ Plan, reparto Claude/Codex y criterios en `docs/PITCH_PLAN.md`.
 - [ ] F11.4 PITCH: hecho con 8 escenas, modos Express/Completo/Libre, notas, ensayo con negocios ficticios y registro de sesión. Falta: Service Worker para recargar sin conexión.
 - [ ] F11.5 Pulido audiovisual del hub y del reproductor.
 - [ ] F11.6 Recalibrar puntaje y pitch con 50 visitas.
+- [x] (2026-12-26) Acceso a PublicadorX: módulo PUBLICADOR en el hub y enlace en la barra de `/equipo` (`src/lib/equipo/publicador.ts`). Conserva su propia contraseña.
 - [ ] 🧑 Decisiones de §7 del plan (Google Cloud y tope, usuarios, dispositivo, zonas, enlace privado, fotos).
 
 ---
