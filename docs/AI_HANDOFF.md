@@ -107,3 +107,7 @@ Claude en claude/dharma-venta. Dharma deja la clave VIP: campo `trial` (días y 
 # Dharma: Acceso Fundador · 2026-12-21
 
 Claude en claude/dharma-fundador. La web app es el producto y el APK y el .exe van como bono (`platforms[].bonus`). `trial.founder` guarda precio, cupo y `feed`; `src/lib/founderOffer.ts` lee ese JSON en el navegador y, con el cupo lleno, muestra `price`. El cupo lo cuenta Dharma con ventas reales, no este repo.
+
+# Dharma: Acceso Fundador a S/ 10 · 2026-12-31
+
+Jefferson bajó el Acceso Fundador de S/ 14.90 a S/ 10 (`trial.founder.price` en `src/content/productos/dharma.md`). El cupo (100) y el precio normal (S/ 19.90) no cambian. El cobro vive en la app Dharma: allí también hay que poner S/ 10.

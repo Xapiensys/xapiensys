@@ -7,7 +7,7 @@ trial:
   days: 7
   url: https://dharma-gamma-seven.vercel.app/
   founder:
-    price: 14.9
+    price: 10
     seats: 100
     feed: https://dharma-gamma-seven.vercel.app/api/compra
 category: personal
