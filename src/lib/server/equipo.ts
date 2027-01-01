@@ -78,21 +78,32 @@ export async function importCapture(records: CaptureRecord[], rubroOverride?: Ru
       reviews: r.reviews,
       mapsUrl: r.mapsUrl,
       hours: r.hours,
+      photos: r.photos,
       lat: coords?.lat ?? null,
       lng: coords?.lng ?? null,
     };
     const key = dedupeKey(r);
     const [existing] = await db
-      .select({ id: schema.prospects.id, manualAdjust: schema.prospects.manualAdjust })
+      .select()
       .from(schema.prospects)
       .where(eq(schema.prospects.dedupeKey, key))
       .limit(1);
     if (existing) {
+      // Una lectura incompleta no borra lo que ya se sabía, ni pisa un rubro corregido a mano.
+      const known = Object.fromEntries(
+        Object.entries(maps).filter(([, v]) => v !== null && !(Array.isArray(v) && !v.length)),
+      ) as Partial<typeof maps>;
+      const next = {
+        ...existing,
+        ...known,
+        rubro: rubroOverride ?? (existing.rubro === 'otro' ? rubro : asRubro(existing.rubro)),
+      };
       await db
         .update(schema.prospects)
         .set({
-          ...maps,
-          ...scored({ ...maps, manualAdjust: existing.manualAdjust }),
+          ...known,
+          rubro: next.rubro,
+          ...scored(next),
           updatedAt: new Date(),
         })
         .where(eq(schema.prospects.id, existing.id));
@@ -476,8 +487,14 @@ export async function getDemo(id: number) {
   return data.success ? { ...row, data: data.data } : undefined;
 }
 
-/** Demo pública por token. `expired` si ya pasó su plazo; borradores nunca se sirven. */
-export async function demoByToken(token: string) {
+/**
+ * Demo por token. El dueño solo ve las aprobadas y vigentes (`expired` si pasó su plazo); el equipo,
+ * con su sesión, también los borradores: así la abre desde el pitch.
+ */
+export async function demoByToken(
+  token: string,
+  { count, team = false }: { count: boolean; team?: boolean },
+) {
   const db = getDb();
   if (!db || !/^[\w-]{16,32}$/.test(token)) return null;
   const [row] = await db
@@ -485,14 +502,16 @@ export async function demoByToken(token: string) {
     .from(schema.demoSites)
     .where(eq(schema.demoSites.token, token))
     .limit(1);
-  if (!row || row.status !== 'aprobada') return null;
-  if (row.expiresAt && row.expiresAt.getTime() < Date.now()) return { expired: true as const, row };
+  if (!row || (row.status !== 'aprobada' && !team)) return null;
+  if (row.expiresAt && row.expiresAt.getTime() < Date.now() && !team)
+    return { expired: true as const, row };
   const data = demoSiteSchema.safeParse(row.data);
   if (!data.success) return null;
-  await db
-    .update(schema.demoSites)
-    .set({ views: sql`${schema.demoSites.views} + 1`, lastViewAt: new Date() })
-    .where(eq(schema.demoSites.id, row.id));
+  if (count)
+    await db
+      .update(schema.demoSites)
+      .set({ views: sql`${schema.demoSites.views} + 1`, lastViewAt: new Date() })
+      .where(eq(schema.demoSites.id, row.id));
   return { expired: false as const, row, data: data.data };
 }
 
@@ -510,6 +529,11 @@ export async function listDemos(onlyApproved: boolean) {
       prospectId: schema.prospects.id,
       name: schema.prospects.name,
       rubro: schema.prospects.rubro,
+      category: schema.prospects.category,
+      website: schema.prospects.website,
+      data: schema.demoSites.data,
+      wantedAt: schema.demoSites.wantedAt,
+      publishedAt: schema.demoSites.publishedAt,
       district: schema.prospects.district,
       routeDate: schema.prospects.routeDate,
       routeOrder: schema.prospects.routeOrder,

@@ -32,6 +32,7 @@ try {
 } catch (error) {
   log('equipo.hub.videos', error);
 }
+const wanted = demos?.filter((d) => d.wantedAt && !d.publishedAt).length ?? 0;
 const toRecord = videos?.filter((v) => v.stage === 'grabar').length ?? 0;
 const inScript = videos?.filter((v) => v.stage === 'guion').length ?? 0;
 const nextVideo = videos
@@ -154,6 +155,23 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
                 <b>{facets!.priorityA}</b> objetivos A · ruta de hoy: <b>{stops.length}</b> paradas
                 {stops.length ? ` · ${pending} por visitar` : ''}
               </>
+            )}
+          </span>
+        </a>
+        <a class="tile" href="/equipo/pitch/demos" data-tile="demos">
+          <span class="t-name">DEMOS</span>
+          <span class="t-sub">Cada negocio con su pitch y su página web</span>
+          <span class="t-live">
+            {wanted ? (
+              <>
+                <b>{wanted}</b> {wanted === 1 ? 'dueño quiere' : 'dueños quieren'} su web
+              </>
+            ) : demos?.length ? (
+              <>
+                <b>{demos.length}</b> listas para presentar
+              </>
+            ) : (
+              'Crea la primera en un minuto'
             )}
           </span>
         </a>
@@ -283,6 +301,7 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
       transform var(--dur-reveal) var(--ease-enter);
   }
   .hub[data-focus='admin'] .bg-admin,
+  .hub[data-focus='demos'] .bg-pitch,
   .hub[data-focus='pitch'] .bg-pitch,
   .hub[data-focus='contenido'] .bg-contenido,
   .hub[data-focus='publicador'] .bg-contenido {
@@ -412,13 +431,20 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
   }
   .tiles {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: clamp(14px, 2vw, 28px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(14px, 1.6vw, 24px);
     max-width: 1440px;
   }
-  @media (max-width: 980px) {
+  /* Cinco módulos: tres arriba y dos abajo. */
+  @media (min-width: 721px) {
     .tiles {
-      grid-template-columns: minmax(0, 1fr);
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .tile {
+      grid-column: span 2;
+    }
+    .tile:nth-child(n + 4) {
+      grid-column: span 3;
     }
   }
   .tile {
@@ -454,6 +480,9 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
   }
   .hub.is-ready .tile + .tile + .tile + .tile {
     transition-delay: 0s, 0s, 0s, 360ms;
+  }
+  .hub.is-ready .tile + .tile + .tile + .tile + .tile {
+    transition-delay: 0s, 0s, 0s, 480ms;
   }
   .film {
     opacity: 0.5;
@@ -507,7 +536,7 @@ const fecha = new Intl.DateTimeFormat('es-PE', {
     }
   }
   .t-name {
-    font: 600 clamp(34px, 3.6vw, 60px) / 1 var(--font-heading);
+    font: 600 clamp(30px, 2.7vw, 46px) / 1 var(--font-heading);
     letter-spacing: 0.02em;
   }
   .t-sub {

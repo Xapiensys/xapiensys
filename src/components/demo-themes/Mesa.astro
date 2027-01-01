@@ -1,0 +1,309 @@
+---
+/**
+ * MESA · la foto manda: portada a pantalla completa y, enseguida, la carta con pedido.
+ * Para restaurantes, bodegas y tiendas.
+ */
+import type { ThemeProps } from '@/lib/pitch/contract';
+import { openHours, photosOf } from '@/lib/pitch/demoView';
+import { sampleFor } from './samples';
+import Modulo from './Modulo.astro';
+import Contacto from './Contacto.astro';
+import './palettes.css';
+import './plantillas.css';
+
+type Props = ThemeProps & { live?: boolean };
+const { data, mode, ctaHref, live = false } = Astro.props;
+const { business: b, copy: c, brand } = data;
+const { cover, gallery, isSample } = photosOf(data, sampleFor(b));
+const [T, H] = mode === 'pagina' ? (['h1', 'h2'] as const) : (['h2', 'h3'] as const);
+const go = (id: string) => (mode === 'pagina' ? `#${id}` : ctaHref);
+const size = c.heroTitle.length <= 26 ? 'l' : c.heroTitle.length <= 48 ? 'm' : 's';
+const shown = gallery.slice(0, gallery.length >= 5 ? 5 : gallery.length >= 3 ? 3 : 2);
+const hasRating = b.rating !== undefined && (b.reviews ?? 0) > 0;
+const menu =
+  b.rubro === 'gastronomia' ? 'La carta' : data.module === 'reserva' ? 'Reserva' : 'Productos';
+---
+
+<div
+  class="tp mesa"
+  data-palette={brand.palette}
+  data-mode={mode}
+  {...(brand.accent ? { 'data-accent': '' } : {})}
+>
+  <header class="me-head">
+    <a class="t-brand" href={go('inicio')}>
+      {brand.logo ? (
+        <img
+          class="t-logo"
+          src={brand.logo.src}
+          alt=""
+          width={brand.logo.w}
+          height={brand.logo.h}
+        />
+      ) : (
+        <span class="t-mono" aria-hidden="true">
+          {brand.monogram}
+        </span>
+      )}
+      <span>{b.name}</span>
+    </a>
+    <a class="me-nav" href={go('ubicacion')}>
+      Dónde estamos
+    </a>
+  </header>
+
+  <section class="me-hero" id="inicio">
+    <img
+      class="me-cover"
+      src={cover.src}
+      width={cover.w}
+      height={cover.h}
+      alt={isSample ? 'Foto de muestra' : `Foto de ${b.name}`}
+      fetchpriority="high"
+    />
+    <div class="me-text">
+      <T class="me-title" data-size={size}>
+        {c.heroTitle}
+      </T>
+      <p class="me-sub">{c.heroSubtitle}</p>
+      <a class="me-cta" href={go('pedir')}>
+        {c.ctaLabel}
+      </a>
+    </div>
+    {isSample && <span class="t-sample">Foto de muestra</span>}
+  </section>
+
+  {(b.hours?.length || hasRating || b.address) && (
+    <ul class="me-facts">
+      {b.hours?.length ? (
+        <li>
+          <span data-open-now data-hours={JSON.stringify(openHours(b.hours))}>
+            {b.hours[0]}
+          </span>
+        </li>
+      ) : null}
+      {hasRating && (
+        <li>
+          ★ {b.rating!.toFixed(1)} en Google, {b.reviews} reseñas
+        </li>
+      )}
+      {b.address && <li>{b.address}</li>}
+    </ul>
+  )}
+
+  <section class="me-menu" id="pedir">
+    <H class="me-h">{menu}</H>
+    <Modulo data={data} mode={mode} live={live} />
+  </section>
+
+  {shown.length > 0 && (
+    <div class="me-gal" data-n={shown.length}>
+      {shown.map((p) => (
+        <img src={p.src} width={p.w} height={p.h} alt={`Foto de ${b.name}`} loading="lazy" />
+      ))}
+    </div>
+  )}
+
+  <section class="me-about">
+    <p>{c.about}</p>
+  </section>
+
+  <Contacto data={data} mode={mode} />
+
+  <section class="me-band">
+    <H class="me-h">{c.ctaBand}</H>
+    <a class="me-cta" href={go('pedir')}>
+      {c.ctaLabel}
+    </a>
+  </section>
+  <footer class="t-foot me-foot">
+    <span>© {b.name}</span>
+    <span>Página hecha por Xapiensys</span>
+  </footer>
+</div>
+
+<style>
+  .mesa {
+    --t-pad: clamp(20px, 5cqi, 80px);
+    --t-radius: 18px;
+    --t-h2: 700 clamp(32px, 4.6cqi, 60px) / 1.02 'Bricolage Grotesque', var(--font-heading);
+    --t-track: -0.03em;
+    --t-item: 600 19px/1.25 'Bricolage Grotesque', var(--font-heading);
+    background: var(--d-bg);
+    color: var(--d-ink);
+  }
+  .me-head {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 20px var(--t-pad);
+    color: var(--d-on-deep);
+    font:
+      700 19px/1.2 'Bricolage Grotesque',
+      var(--font-heading);
+    background: linear-gradient(to bottom, var(--color-bg-a50), transparent);
+  }
+  .me-nav {
+    display: none;
+    font: 500 16px/1 var(--font-body);
+  }
+  .me-hero {
+    position: relative;
+    display: grid;
+    align-items: end;
+    min-height: max(560px, var(--t-hero));
+    background: var(--d-deep);
+    color: var(--d-on-deep);
+    isolation: isolate;
+    overflow: hidden;
+  }
+  .me-cover {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .me-hero::after {
+    content: '';
+    position: absolute;
+    inset: 25% 0 0;
+    z-index: -1;
+    background: linear-gradient(
+      to top,
+      var(--d-deep) 4%,
+      color-mix(in srgb, var(--d-deep) 82%, transparent) 42%,
+      transparent
+    );
+  }
+  .me-text {
+    padding: 160px var(--t-pad) clamp(36px, 5cqi, 72px);
+  }
+  .me-title {
+    margin: 0;
+    max-width: 15ch;
+    font:
+      800 clamp(42px, 8.4cqi, 128px) / 0.94 'Bricolage Grotesque',
+      var(--font-heading);
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+  .me-title[data-size='m'] {
+    max-width: 18ch;
+    font-size: clamp(38px, 6.6cqi, 100px);
+  }
+  .me-title[data-size='s'] {
+    max-width: 22ch;
+    font-size: clamp(34px, 5cqi, 76px);
+  }
+  .me-sub {
+    margin: 20px 0 28px;
+    max-width: 48ch;
+    font-size: clamp(17px, 1.6cqi, 21px);
+  }
+  .me-cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 56px;
+    padding: 0 28px;
+    border-radius: 999px;
+    background: var(--d-accent);
+    color: var(--d-on-accent);
+    font:
+      700 18px/1.1 'Bricolage Grotesque',
+      var(--font-heading);
+    transition: transform var(--dur-fast) var(--ease-enter);
+  }
+  .me-cta:hover {
+    transform: translateY(-2px);
+  }
+  .me-facts {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 40px;
+    margin: 0;
+    padding: 20px var(--t-pad);
+    background: var(--d-deep);
+    color: var(--d-on-deep);
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  .me-menu {
+    padding: clamp(56px, 8cqi, 120px) var(--t-pad);
+  }
+  .me-h {
+    margin: 0 0 clamp(24px, 3cqi, 44px);
+    font: var(--t-h2);
+    letter-spacing: var(--t-track);
+    text-wrap: balance;
+  }
+  .me-gal {
+    display: grid;
+    gap: 10px;
+    padding: 0 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 42cqi;
+  }
+  .me-gal img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: var(--t-radius);
+  }
+  .me-gal:is([data-n='1'], [data-n='3'], [data-n='5']) img:first-child {
+    grid-column: 1 / -1;
+  }
+  @container (min-width: 820px) {
+    .me-nav {
+      display: block;
+    }
+    .me-gal {
+      grid-auto-rows: 24cqi;
+    }
+    .me-gal[data-n='1'] {
+      grid-auto-rows: 44cqi;
+    }
+    .me-gal[data-n='2'] {
+      grid-auto-rows: 34cqi;
+    }
+    .me-gal[data-n='3'] {
+      grid-template-columns: 1.7fr 1fr;
+    }
+    .me-gal[data-n='5'] {
+      grid-template-columns: 2fr 1fr 1fr;
+    }
+    .me-gal:is([data-n='3'], [data-n='5']) img:first-child {
+      grid-column: 1;
+      grid-row: span 2;
+    }
+  }
+  .me-about {
+    padding: clamp(56px, 8cqi, 120px) var(--t-pad) 0;
+  }
+  .me-about p {
+    margin: 0;
+    max-width: 30ch;
+    font:
+      600 clamp(26px, 3.6cqi, 50px) / 1.14 'Bricolage Grotesque',
+      var(--font-heading);
+    letter-spacing: -0.025em;
+    text-wrap: pretty;
+  }
+  .me-band {
+    padding: clamp(48px, 7cqi, 100px) var(--t-pad);
+    background: var(--d-deep);
+    color: var(--d-on-deep);
+  }
+  .me-band .me-h {
+    max-width: 20ch;
+  }
+  .me-foot {
+    background: var(--d-deep);
+    color: var(--d-on-deep);
+  }
+</style>

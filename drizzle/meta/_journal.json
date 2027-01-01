@@ -57,6 +57,13 @@
       "when": 1797269249712,
       "tag": "0007_content_engine",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798147647819,
+      "tag": "0008_preparador_demos",
+      "breakpoints": true
     }
   ]
 }

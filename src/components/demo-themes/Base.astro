@@ -6,11 +6,12 @@
  */
 import type { ThemeProps } from '@/lib/pitch/contract';
 import RubroArt from './RubroArt.astro';
+import Modulo from './Modulo.astro';
 import './palettes.css';
 import './variants.css';
 import type { RubroId } from '@/lib/pitch/contract';
 
-type Props = ThemeProps;
+type Props = ThemeProps & { live?: boolean };
 
 /** Personalidad visual por familia de rubro (variants.css). El resto usa la base. */
 const variants: Partial<Record<RubroId, 'obra' | 'taller' | 'clinica' | 'mercado' | 'estudio'>> = {
@@ -23,7 +24,7 @@ const variants: Partial<Record<RubroId, 'obra' | 'taller' | 'clinica' | 'mercado
   profesional: 'estudio',
   educacion: 'estudio',
 };
-const { data, mode, ctaHref } = Astro.props;
+const { data, mode, ctaHref, live = false } = Astro.props;
 const { business: b, copy: c, brand } = data;
 const external = ctaHref.startsWith('http');
 const variant = variants[b.rubro] ?? 'base';
@@ -34,7 +35,13 @@ const [TitleTag, SectionTag, CardTag] =
   mode === 'pagina' ? (['h1', 'h2', 'h3'] as const) : (['h2', 'h3', 'h4'] as const);
 ---
 
-<div class="demo" data-palette={brand.palette} data-mode={mode} data-variant={variant}>
+<div
+  class="demo"
+  data-palette={brand.palette}
+  data-mode={mode}
+  data-variant={variant}
+  {...(brand.accent ? { 'data-accent': '' } : {})}
+>
   <header class="d-head">
     <a class="d-brand" href="#inicio">
       <span class="d-mono">{brand.monogram}</span>
@@ -151,6 +158,13 @@ const [TitleTag, SectionTag, CardTag] =
     </div>
   </section>
 
+  {data.items?.length ? (
+    <section class="d-section d-mod" id="pedir">
+      <SectionTag class="d-h">{c.ctaLabel}</SectionTag>
+      <Modulo data={data} mode={mode} live={live} />
+    </section>
+  ) : null}
+
   <section class="d-section d-deep" id="como">
     <SectionTag class="d-h">Así de simple</SectionTag>
     <ol class="d-steps">
@@ -219,7 +233,7 @@ const [TitleTag, SectionTag, CardTag] =
 
   <footer class="d-foot">
     <span>© {b.name}</span>
-    <span>Propuesta diseñada por Xapiensys</span>
+    <span>Página hecha por Xapiensys</span>
   </footer>
 </div>
 
@@ -414,6 +428,10 @@ const [TitleTag, SectionTag, CardTag] =
   }
   .d-section {
     padding: clamp(48px, 7vw, 96px) var(--d-pad);
+  }
+  .d-mod {
+    container-type: inline-size;
+    padding-top: 0;
   }
   .d-h {
     font: 600 clamp(26px, 3vw, 38px) / 1.1 var(--font-heading);

@@ -16,7 +16,18 @@ export const publicPitch = z.strictObject({
   foto1: photo,
   foto2: photo,
   foto3: photo,
+  /** Web de muestra del mismo negocio (`/p/<token>`): solo rutas propias. */
+  demo: z
+    .string()
+    .regex(/^(\/p\/[\w-]{16,32})?$/)
+    .default(''),
 });
+
+/** WhatsApp y similares abren el enlace solos para armar la vista previa: no es una visita. */
+export const isPreviewBot = (request: Request): boolean =>
+  /^whatsapp\/|facebookexternalhit|bot\b|crawler|spider/i.test(
+    request.headers.get('user-agent') ?? '',
+  );
 
 function signature(query: URLSearchParams, key: Buffer) {
   const canonical = new URLSearchParams(query);

@@ -1,0 +1,57 @@
+---
+/** Editor de una demo (F12). La vista previa vive en ./vista/[id]. */
+import EquipoLayout from '@/layouts/EquipoLayout.astro';
+import EqNav from '@/components/equipo/EqNav.astro';
+import Editor from '@/components/equipo/demos/Editor';
+import '@/components/equipo/eq.css';
+import { isMobilePe } from '@/lib/equipo/prospects';
+
+import { waDigits } from '@/lib/phone';
+import { isAdmin } from '@/lib/server/adminAuth';
+import { getDemo } from '@/lib/server/equipo';
+import { log } from '@/lib/server/http';
+
+export const prerender = false;
+
+const id = Number(Astro.params.id);
+if (!isAdmin(Astro.cookies))
+  return Astro.redirect(`/admin/login?next=/equipo/demos/${Number.isInteger(id) ? id : ''}`);
+Astro.response.headers.set('cache-control', 'no-store');
+Astro.response.headers.set('x-robots-tag', 'noindex');
+if (!Number.isInteger(id) || id <= 0) return Astro.redirect('/equipo/pitch/demos');
+
+const found = await getDemo(id).catch((error: unknown) => {
+  log('equipo.demos.editor', error);
+  return null;
+});
+if (!found) return Astro.redirect('/equipo/pitch/demos?error=datos');
+const { demo, data, prospect } = found;
+const phone = data.business.phone ?? prospect.phone;
+---
+
+<EquipoLayout title={`Demo · ${data.business.name}`}>
+  <EqNav current="demos" />
+  <main>
+    <Editor
+      client:only="preact"
+      id={demo.id}
+      prospectId={prospect.id}
+      initial={data}
+      rev={demo.updatedAt.getTime()}
+      token={demo.token}
+      status={demo.status}
+      expiresAt={demo.expiresAt?.getTime() ?? null}
+      views={demo.views}
+      wantedAt={demo.wantedAt?.getTime() ?? null}
+      publishedAt={demo.publishedAt?.getTime() ?? null}
+      domain={demo.domain}
+      repo={demo.repo}
+      caseOk={demo.caseOk}
+      caseSummary={demo.caseSummary}
+      waTo={phone && isMobilePe(phone) ? waDigits(phone) : null}
+    />
+    <noscript>
+      <p class="eq-notice is-error">El preparador necesita JavaScript.</p>
+    </noscript>
+  </main>
+</EquipoLayout>

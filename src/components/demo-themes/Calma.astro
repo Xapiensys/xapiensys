@@ -1,0 +1,415 @@
+---
+/**
+ * CALMA · clara, con aire y la reserva montada sobre la foto. Para salud, belleza, estudios y
+ * academias.
+ */
+import type { ThemeProps } from '@/lib/pitch/contract';
+import { formatPrice, itemsOf, moduleOf, openHours, photosOf } from '@/lib/pitch/demoView';
+import { sampleFor } from './samples';
+import Modulo from './Modulo.astro';
+import Contacto from './Contacto.astro';
+import './palettes.css';
+import './plantillas.css';
+
+type Props = ThemeProps & { live?: boolean };
+const { data, mode, ctaHref, live = false } = Astro.props;
+const { business: b, copy: c, brand } = data;
+const { cover, gallery, isSample } = photosOf(data, sampleFor(b));
+const [T, H, H3] =
+  mode === 'pagina' ? (['h1', 'h2', 'h3'] as const) : (['h2', 'h3', 'h4'] as const);
+const go = (id: string) => (mode === 'pagina' ? `#${id}` : ctaHref);
+const size = c.heroTitle.length <= 30 ? 'l' : c.heroTitle.length <= 52 ? 'm' : 's';
+const booking = moduleOf(data) === 'reserva';
+const items = itemsOf(data);
+const side = gallery[0];
+const strip = gallery.slice(1, 4);
+const hasRating = b.rating !== undefined && (b.reviews ?? 0) > 0;
+---
+
+<div
+  class="tp calma"
+  data-palette={brand.palette}
+  data-mode={mode}
+  {...(brand.accent ? { 'data-accent': '' } : {})}
+>
+  <header class="ca-head">
+    <a class="t-brand" href={go('inicio')}>
+      {brand.logo ? (
+        <img
+          class="t-logo"
+          src={brand.logo.src}
+          alt=""
+          width={brand.logo.w}
+          height={brand.logo.h}
+        />
+      ) : (
+        <span class="t-mono" aria-hidden="true">
+          {brand.monogram}
+        </span>
+      )}
+      <span>{b.name}</span>
+    </a>
+    <nav class="ca-nav" aria-label="Secciones">
+      <a href={go('servicios')}>Servicios</a>
+      <a href={go('ubicacion')}>Dónde estamos</a>
+    </nav>
+  </header>
+
+  <section class="ca-hero" id="inicio">
+    <div class="ca-text">
+      <T class="ca-title" data-size={size}>
+        {c.heroTitle}
+      </T>
+      <p class="ca-sub">{c.heroSubtitle}</p>
+      <a class="ca-cta" href={go('pedir')}>
+        {c.ctaLabel}
+      </a>
+      {(b.hours?.length || hasRating) && (
+        <p class="ca-meta">
+          {b.hours?.length ? (
+            <span data-open-now data-hours={JSON.stringify(openHours(b.hours))}>
+              {b.hours[0]}
+            </span>
+          ) : null}
+          {hasRating && (
+            <span>
+              ★ {b.rating!.toFixed(1)} en Google, {b.reviews} reseñas
+            </span>
+          )}
+        </p>
+      )}
+    </div>
+    <div class="ca-photo">
+      <img
+        src={cover.src}
+        width={cover.w}
+        height={cover.h}
+        alt={isSample ? 'Foto de muestra' : `Foto de ${b.name}`}
+        fetchpriority="high"
+      />
+      {isSample && <span class="t-sample">Foto de muestra</span>}
+    </div>
+  </section>
+
+  <section class:list={['ca-mod', { over: booking }]} id="pedir">
+    {!booking && <H class="ca-h">{c.ctaLabel}</H>}
+    <Modulo data={data} mode={mode} live={live} />
+  </section>
+
+  <section class:list={['ca-svc', { duo: side }]} id="servicios">
+    {side && (
+      <img
+        class="ca-side"
+        src={side.src}
+        width={side.w}
+        height={side.h}
+        alt={`Foto de ${b.name}`}
+        loading="lazy"
+      />
+    )}
+    <div>
+      <H class="ca-h">Servicios</H>
+      <ul class="ca-list">
+        {items.map((it) => (
+          <li>
+            <div>
+              <H3 class="ca-name">{it.name}</H3>
+              {it.desc && <p>{it.desc}</p>}
+            </div>
+            <span class="ca-price">
+              {it.price === undefined ? 'Consultar' : formatPrice(it.price)}
+            </span>
+            {booking && (
+              <a href={go('pedir')} data-pick={it.name} aria-label={`Reservar ${it.name}`}>
+                Reservar
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="ca-deep">
+    <p class="ca-about">{c.about}</p>
+    <ol class="ca-steps">
+      {c.steps.map((s) => (
+        <li>
+          <H3 class="ca-name">{s.title}</H3>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  {strip.length > 0 && (
+    <div class="ca-strip" data-n={strip.length}>
+      {strip.map((p) => (
+        <img src={p.src} width={p.w} height={p.h} alt={`Foto de ${b.name}`} loading="lazy" />
+      ))}
+    </div>
+  )}
+
+  <Contacto data={data} mode={mode} />
+
+  <section class="ca-band">
+    <H class="ca-h">{c.ctaBand}</H>
+    <a class="ca-cta" href={go('pedir')}>
+      {c.ctaLabel}
+    </a>
+  </section>
+  <footer class="t-foot">
+    <span>© {b.name}</span>
+    <span>Página hecha por Xapiensys</span>
+  </footer>
+</div>
+
+<style>
+  .calma {
+    --t-pad: clamp(20px, 6cqi, 104px);
+    --t-radius: 10px;
+    --t-h2: 400 clamp(32px, 4cqi, 56px) / 1.1 Marcellus, Georgia, serif;
+    --t-track: -0.01em;
+    --t-item: 400 21px/1.25 Marcellus, Georgia, serif;
+    background: var(--d-bg);
+    color: var(--d-ink);
+  }
+  .ca-head {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    padding: 20px var(--t-pad);
+    font:
+      400 21px/1.2 Marcellus,
+      Georgia,
+      serif;
+  }
+  .ca-nav {
+    display: none;
+    gap: 32px;
+    font: 500 16px/1 var(--font-body);
+  }
+  .ca-hero {
+    display: grid;
+  }
+  .ca-text {
+    padding: clamp(28px, 5cqi, 72px) var(--t-pad) 36px;
+  }
+  .ca-title {
+    margin: 0;
+    font:
+      400 clamp(42px, 6.2cqi, 96px) / 1.02 Marcellus,
+      Georgia,
+      serif;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .ca-title[data-size='m'] {
+    font-size: clamp(38px, 5cqi, 76px);
+  }
+  .ca-title[data-size='s'] {
+    font-size: clamp(34px, 4cqi, 60px);
+  }
+  .ca-sub {
+    margin: 22px 0 30px;
+    max-width: 44ch;
+    font-size: clamp(17px, 1.5cqi, 20px);
+    color: var(--d-muted);
+  }
+  .ca-cta {
+    display: inline-flex;
+    align-items: center;
+    min-height: 54px;
+    padding: 0 28px;
+    border-radius: 8px;
+    background: var(--d-accent);
+    color: var(--d-on-accent);
+    font: 600 17px/1.1 var(--font-body);
+    transition: transform var(--dur-fast) var(--ease-enter);
+  }
+  .ca-cta:hover {
+    transform: translateY(-2px);
+  }
+  .ca-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+    margin: 28px 0 0;
+    color: var(--d-muted);
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ca-photo {
+    position: relative;
+    min-height: 78cqi;
+  }
+  .ca-photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ca-mod {
+    position: relative;
+    padding: 40px var(--t-pad) 0;
+  }
+  .ca-mod.over {
+    margin-top: -56px;
+    padding: 0 clamp(12px, 6cqi, 104px);
+  }
+  .ca-h {
+    margin: 0 0 clamp(22px, 3cqi, 40px);
+    font: var(--t-h2);
+    letter-spacing: var(--t-track);
+    text-wrap: balance;
+  }
+  .ca-svc {
+    display: grid;
+    gap: 40px;
+    padding: clamp(64px, 9cqi, 136px) var(--t-pad);
+  }
+  .ca-side {
+    width: 100%;
+    height: 100%;
+    max-height: 90cqi;
+    object-fit: cover;
+    border-radius: var(--t-radius);
+  }
+  .ca-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--d-line);
+  }
+  .ca-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 24px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--d-line);
+  }
+  .ca-name {
+    margin: 0;
+    font:
+      400 23px/1.2 Marcellus,
+      Georgia,
+      serif;
+    letter-spacing: 0;
+  }
+  .ca-list p,
+  .ca-steps p {
+    margin: 4px 0 0;
+    font-size: 16px;
+  }
+  .ca-list p {
+    color: var(--d-muted);
+  }
+  .ca-price {
+    font-weight: 600;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .ca-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--d-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+  .ca-deep {
+    display: grid;
+    gap: 56px;
+    padding: clamp(64px, 8cqi, 128px) var(--t-pad);
+    background: var(--d-deep);
+    color: var(--d-on-deep);
+  }
+  .ca-about {
+    margin: 0;
+    max-width: 36ch;
+    font:
+      400 clamp(26px, 3.4cqi, 46px) / 1.24 Marcellus,
+      Georgia,
+      serif;
+    text-wrap: pretty;
+  }
+  .ca-steps {
+    list-style: none;
+    display: grid;
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+  }
+  .ca-strip {
+    display: grid;
+    gap: 12px;
+    padding: 12px 12px 0;
+  }
+  .ca-strip img {
+    width: 100%;
+    height: 62cqi;
+    object-fit: cover;
+    border-radius: var(--t-radius);
+  }
+  .ca-band {
+    padding: clamp(56px, 8cqi, 120px) var(--t-pad);
+    text-align: center;
+    border-top: 1px solid var(--d-line);
+  }
+  .ca-band .ca-h {
+    max-width: 24ch;
+    margin-inline: auto;
+  }
+  @container (min-width: 900px) {
+    .ca-nav {
+      display: flex;
+    }
+    .ca-hero {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+      min-height: max(560px, calc(var(--t-hero) - 40px));
+    }
+    .ca-text {
+      align-self: center;
+      padding: 40px 5cqi 120px var(--t-pad);
+    }
+    .ca-photo {
+      min-height: 0;
+    }
+    .ca-photo img {
+      border-radius: var(--t-radius) 0 0 var(--t-radius);
+    }
+    .ca-mod.over {
+      margin-top: -84px;
+    }
+    .ca-svc.duo {
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+      gap: 7cqi;
+    }
+    .ca-side {
+      max-height: 820px;
+    }
+    .ca-list li {
+      grid-template-columns: minmax(0, 1fr) auto auto;
+    }
+    .ca-steps {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4cqi;
+    }
+    .ca-strip img {
+      height: 32cqi;
+    }
+    .ca-strip[data-n='1'] img {
+      height: 44cqi;
+    }
+    .ca-strip[data-n='2'] {
+      grid-template-columns: 1.4fr 1fr;
+    }
+    .ca-strip[data-n='3'] {
+      grid-template-columns: 1fr 1.5fr 1fr;
+    }
+  }
+</style>

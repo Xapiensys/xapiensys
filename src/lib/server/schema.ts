@@ -14,6 +14,7 @@ import {
   boolean,
   date,
   doublePrecision,
+  customType,
   type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 
@@ -312,6 +313,8 @@ export const prospects = pgTable(
     routeOrder: integer('route_order'),
     nextActionAt: date('next_action_at', { mode: 'string' }),
     leadId: integer('lead_id').references(() => leads.id, { onDelete: 'set null' }),
+    /** Fotos públicas vistas en Maps (URL remotas). Solo se copian al preparar la demo. */
+    photos: text('photos').array().notNull().default([]),
     /** `captura` (Maps/CSV) o `manual` (encontrado en la calle). */
     origin: varchar('origin', { length: 10 }).notNull().default('captura'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -357,10 +360,47 @@ export const demoSites = pgTable(
     expiresAt: timestamp('expires_at', { withTimezone: true }),
     views: integer('views').notNull().default(0),
     lastViewAt: timestamp('last_view_at', { withTimezone: true }),
+    /** Primera vez que alguien tocó «Quiero esta web» en el enlace privado. */
+    wantedAt: timestamp('wanted_at', { withTimezone: true }),
+    /** Salida a producción: dominio y repositorio propios del cliente. */
+    domain: varchar('domain', { length: 120 }),
+    repo: varchar('repo', { length: 160 }),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
+    /** El cliente autorizó mostrar su caso en /proyectos (Ley 29733 y uso de marca). */
+    caseOk: boolean('case_ok').notNull().default(false),
+    caseSummary: text('case_summary'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index('demo_sites_prospect_idx').on(t.prospectId)],
+);
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({ dataType: () => 'bytea' });
+
+/**
+ * Fotos y logo de cada objetivo, ya comprimidos (máx. 900 KB). Viven en la misma base para no
+ * sumar otro proveedor; se sirven con caché en /p/foto/[key].
+ */
+export const demoMedia = pgTable(
+  'demo_media',
+  {
+    id: serial('id').primaryKey(),
+    prospectId: integer('prospect_id')
+      .notNull()
+      .references(() => prospects.id, { onDelete: 'cascade' }),
+    /** Clave imposible de adivinar, con extensión: `x7…q.webp`. */
+    key: varchar('key', { length: 40 }).notNull().unique(),
+    /** `maps`, `web` o `subida`. */
+    origin: varchar('origin', { length: 8 }).notNull(),
+    sourceUrl: text('source_url'),
+    mime: varchar('mime', { length: 20 }).notNull(),
+    width: integer('width').notNull(),
+    height: integer('height').notNull(),
+    size: integer('size').notNull(),
+    data: bytea('data').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index('demo_media_prospect_idx').on(t.prospectId)],
 );
 
 /** Cada vez que se presentó un pitch: escenas vistas, tiempos y resultado. */

@@ -1,0 +1,37 @@
+---
+/**
+ * Vista previa del preparador (dentro de un iframe) y base de la web exportada: la plantilla sola,
+ * sin la franja de propuesta. `?final=1` abre WhatsApp directo, como quedará publicada.
+ */
+import DemoLayout from '@/layouts/DemoLayout.astro';
+import { themeFor } from '@/components/demo-themes/registry';
+import { isAdmin } from '@/lib/server/adminAuth';
+import { accentStyle } from '@/lib/server/demos';
+import { getDemo } from '@/lib/server/equipo';
+import { log } from '@/lib/server/http';
+
+export const prerender = false;
+
+const id = Number(Astro.params.id);
+if (!isAdmin(Astro.cookies)) return new Response('Sesión vencida', { status: 401 });
+Astro.response.headers.set('cache-control', 'no-store');
+Astro.response.headers.set('x-robots-tag', 'noindex');
+const found =
+  Number.isInteger(id) && id > 0
+    ? await getDemo(id).catch((error: unknown) => {
+        log('equipo.vista', error);
+        return null;
+      })
+    : null;
+if (!found) return new Response('Demo no disponible', { status: 404 });
+const { data } = found;
+const Theme = themeFor(data);
+const accent = accentStyle(data);
+if (accent) Astro.csp?.insertStyleHash(accent.hash);
+const live = Astro.url.searchParams.get('final') === '1';
+---
+
+<DemoLayout title={data.business.name}>
+  {accent && <style is:inline set:html={accent.css} />}
+  <Theme data={data} mode="pagina" ctaHref="#ubicacion" live={live} />
+</DemoLayout>

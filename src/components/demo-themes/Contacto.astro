@@ -1,0 +1,128 @@
+---
+/** Cierre común de las plantillas con foto: preguntas, dónde está, horario y redes. */
+import type { ThemeProps } from '@/lib/pitch/contract';
+import { showPhone } from '@/lib/pitch/demoView';
+
+type Props = Pick<ThemeProps, 'data' | 'mode'>;
+const { data, mode } = Astro.props;
+const { business: b, copy: c } = data;
+const H = mode === 'pagina' ? 'h2' : 'h3';
+const tel = b.phone ? `tel:${b.phone.replace(/[^\d+]/g, '')}` : null;
+const redes: Record<string, string> = {
+  facebook: 'Facebook',
+  instagram: 'Instagram',
+  tiktok: 'TikTok',
+  youtube: 'YouTube',
+};
+const socials = (b.socials ?? []).map((url) => {
+  const host = new URL(url).hostname;
+  return { url, name: Object.entries(redes).find(([k]) => host.includes(k))?.[1] ?? host };
+});
+---
+
+<section class="ct" id="ubicacion">
+  <div class="ct-where">
+    <H class="ct-h">Dónde estamos</H>
+    {b.address ? (
+      <p class="ct-addr">{b.address}</p>
+    ) : (
+      b.district && <p class="ct-addr">{b.district}</p>
+    )}
+    {b.hours?.length ? (
+      <ul class="ct-hours">
+        {b.hours.map((h) => (
+          <li>{h}</li>
+        ))}
+      </ul>
+    ) : null}
+    <div class="ct-links">
+      {b.mapsUrl && (
+        <a href={b.mapsUrl} target="_blank" rel="noopener">
+          Cómo llegar
+        </a>
+      )}
+      {tel && <a href={tel}>Llamar al {showPhone(b.phone!)}</a>}
+      {socials.map((s) => (
+        <a href={s.url} target="_blank" rel="noopener">
+          {s.name}
+        </a>
+      ))}
+    </div>
+  </div>
+  <div class="ct-faq">
+    <H class="ct-h">Antes de escribirnos</H>
+    {c.faq.map((f) => (
+      <details>
+        <summary>{f.q}</summary>
+        <p>{f.a}</p>
+      </details>
+    ))}
+  </div>
+</section>
+
+<style>
+  .ct {
+    display: grid;
+    gap: 56px;
+    padding: clamp(56px, 8cqi, 112px) var(--t-pad);
+    color: var(--t-ink, var(--d-ink));
+  }
+  @container (min-width: 820px) {
+    .ct {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+      gap: 8cqi;
+    }
+  }
+  .ct-h {
+    margin: 0 0 22px;
+    color: inherit;
+    font: var(--t-h2);
+    letter-spacing: var(--t-track, -0.01em);
+    text-transform: var(--t-case, none);
+    text-wrap: balance;
+  }
+  .ct-addr {
+    margin: 0 0 18px;
+    font-size: 19px;
+    line-height: 1.45;
+    max-width: 34ch;
+  }
+  .ct-hours {
+    list-style: none;
+    margin: 0 0 24px;
+    padding: 0;
+    color: var(--t-muted, var(--d-muted));
+    font-variant-numeric: tabular-nums;
+  }
+  .ct-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+  }
+  .ct-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--d-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+  .ct-faq details {
+    border-bottom: 1px solid var(--t-line, var(--d-line));
+  }
+  .ct-faq summary {
+    padding: 18px 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.35;
+    cursor: pointer;
+  }
+  .ct-faq p {
+    margin: 0;
+    padding-bottom: 20px;
+    max-width: 60ch;
+    color: var(--t-muted, var(--d-muted));
+  }
+</style>

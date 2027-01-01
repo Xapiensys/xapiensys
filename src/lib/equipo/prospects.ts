@@ -91,7 +91,7 @@ const rubroRules: [RubroId, RegExp][] = [
   ],
   [
     'gastronomia',
-    /restaur|cevich|polleri|chifa|cafe|panader|pasteler|comida|pizz|hamburg|juguer|anticuch|parrill/,
+    /restaur|cevich|marisq|polleri|chifa|cafe|panader|pasteler|comida|pizz|hamburg|juguer|anticuch|parrill/,
   ],
   ['belleza', /peluquer|salon de belleza|barber|spa\b|estetic|unas|manicur|cosmet/],
   ['educacion', /academ|coleg|escuela|institut|nido|cuna|idioma|preuniversit|tutor/],

@@ -276,6 +276,16 @@
     inset 0 1px #fff8;
   font-size: 1.01em;
 }
+.reservation a.demoLink {
+  margin-bottom: 0.7em;
+  background: #ffffff14;
+  color: #fff;
+  box-shadow: inset 0 0 0 1px #ffffff40;
+}
+.reservation a.demoLink:hover,
+.reservation a.demoLink:focus-visible {
+  background: #ffffff26;
+}
 .reservation a svg {
   width: 1.48em;
   height: 1.48em;

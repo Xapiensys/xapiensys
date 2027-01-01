@@ -9,6 +9,7 @@ import PhoneChat from './PhoneChat.astro';
 import RubroArt from '@/components/demo-themes/RubroArt.astro';
 import '@/components/demo-themes/palettes.css';
 import { themeFor } from '@/components/demo-themes/registry';
+import { accentStyle } from '@/lib/server/demos';
 import { combo, formatSoles, isComboActive, xmasOfferPrice } from '@/lib/promo';
 import { fromAmount } from '@/lib/catalogPricing';
 import { ofertaNames } from '@/lib/equipo/labels';
@@ -38,7 +39,12 @@ interface Props {
 }
 const { data, demoId, draft, link, backHref, fichaHref } = Astro.props;
 const b = data.business;
-const Theme = themeFor(b.rubro);
+const Theme = themeFor(data);
+const accent = accentStyle(data);
+if (accent) Astro.csp?.insertStyleHash(accent.hash);
+const photos = data.photos ?? [];
+/** Foto del negocio para cada pieza de X-Studio; sin fotos, la ilustración del rubro. */
+const pieceArt = (i: number) => photos[(i + 1) % (photos.length || 1)];
 const sceneParam = Astro.url.searchParams.get('escena');
 const modeParam = Astro.url.searchParams.get('modo');
 const startScene = (sceneIds as readonly string[]).includes(sceneParam ?? '')
@@ -102,14 +108,24 @@ const config = JSON.stringify({
 }).replace(/</g, '\\u003c');
 ---
 
-<div class="player" data-player data-palette={data.brand.palette}>
+{accent && <style is:inline set:html={accent.css} />}
+<div
+  class="player"
+  data-player
+  data-palette={data.brand.palette}
+  {...(accent ? { 'data-accent': '' } : {})}
+>
   <h1 class="sr">Presentación para {b.name}</h1>
   <script type="application/json" id="pitch-config" set:html={config} />
   <div class="stage">
     <!-- 1. Apertura -->
     <section class="scene s-apertura" data-scene="apertura" aria-label="Apertura">
-      <div class="ap-art" aria-hidden="true">
-        <RubroArt rubro={b.rubro} monogram={data.brand.monogram} />
+      <div class:list={['ap-art', { photo: photos[0] }]} aria-hidden="true">
+        {photos[0] ? (
+          <img src={photos[0].src} alt="" width={photos[0].w} height={photos[0].h} />
+        ) : (
+          <RubroArt rubro={b.rubro} monogram={data.brand.monogram} />
+        )}
       </div>
       <div class="ap-text">
         <p class="kicker">Preparado para</p>
@@ -241,10 +257,14 @@ const config = JSON.stringify({
       <p class="kicker">X-Studio</p>
       <h2 class="s-title">Contenido con tus colores, listo para publicar.</h2>
       <div class="pieces">
-        {data.apps.studio.pieces.map((p) => (
+        {data.apps.studio.pieces.map((p, i) => (
           <article class:list={['piece', `f-${p.format}`]}>
             <div class="pc-art" aria-hidden="true">
-              <RubroArt rubro={b.rubro} monogram={data.brand.monogram} />
+              {pieceArt(i) ? (
+                <img src={pieceArt(i)!.src} alt="" />
+              ) : (
+                <RubroArt rubro={b.rubro} monogram={data.brand.monogram} />
+              )}
             </div>
             <div class="pc-text">
               <span class="pc-kicker">{p.kicker}</span>
@@ -777,6 +797,17 @@ const config = JSON.stringify({
     transform: perspective(1200px) rotateY(-10deg);
     box-shadow: 0 50px 120px -40px var(--color-cyan-a42);
   }
+  .ap-art.photo {
+    aspect-ratio: 4 / 5;
+    max-height: 74vh;
+  }
+  .ap-art img,
+  .pc-art img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
   .ap-name {
     margin: 0;
     font: 600 clamp(44px, 7vw, 112px) / 0.98 var(--font-heading);
@@ -1069,6 +1100,7 @@ const config = JSON.stringify({
     width: 220px;
   }
   .pc-art {
+    min-height: 0;
     overflow: hidden;
     opacity: 0.9;
   }

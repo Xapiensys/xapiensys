@@ -1,0 +1,381 @@
+---
+/**
+ * FUERZA · oscura, titular enorme encima de la foto y bloque de color de la marca. Para
+ * ferreterías, talleres y constructoras.
+ */
+import type { ThemeProps } from '@/lib/pitch/contract';
+import { moduleOf, openHours, photosOf } from '@/lib/pitch/demoView';
+import { sampleFor } from './samples';
+import Modulo from './Modulo.astro';
+import Contacto from './Contacto.astro';
+import './palettes.css';
+import './plantillas.css';
+
+type Props = ThemeProps & { live?: boolean };
+const { data, mode, ctaHref, live = false } = Astro.props;
+const { business: b, copy: c, brand } = data;
+const { cover, gallery, isSample } = photosOf(data, sampleFor(b));
+const [T, H, H3] =
+  mode === 'pagina' ? (['h1', 'h2', 'h3'] as const) : (['h2', 'h3', 'h4'] as const);
+const go = (id: string) => (mode === 'pagina' ? `#${id}` : ctaHref);
+const size = c.heroTitle.length <= 26 ? 'l' : c.heroTitle.length <= 48 ? 'm' : 's';
+const kind = moduleOf(data);
+const heading = {
+  cotiza: 'Arma tu cotización',
+  pedido: 'Haz tu pedido',
+  reserva: 'Separa tu turno',
+}[kind];
+const hasRating = b.rating !== undefined && (b.reviews ?? 0) > 0;
+---
+
+<div
+  class="tp fuerza"
+  data-palette={brand.palette}
+  data-mode={mode}
+  {...(brand.accent ? { 'data-accent': '' } : {})}
+>
+  <header class="fu-head">
+    <a class="t-brand" href={go('inicio')}>
+      {brand.logo ? (
+        <img
+          class="t-logo"
+          src={brand.logo.src}
+          alt=""
+          width={brand.logo.w}
+          height={brand.logo.h}
+        />
+      ) : (
+        <span class="t-mono" aria-hidden="true">
+          {brand.monogram}
+        </span>
+      )}
+      <span>{b.name}</span>
+    </a>
+    <a class="fu-nav" href={go('ubicacion')}>
+      Dónde estamos
+    </a>
+  </header>
+
+  <section class="fu-hero" id="inicio">
+    <T class="fu-title" data-size={size}>
+      {c.heroTitle}
+    </T>
+    <div class="fu-photo">
+      <img
+        src={cover.src}
+        width={cover.w}
+        height={cover.h}
+        alt={isSample ? 'Foto de muestra' : `Foto de ${b.name}`}
+        fetchpriority="high"
+      />
+      {isSample && <span class="t-sample">Foto de muestra</span>}
+    </div>
+    <div class="fu-block">
+      <p>{c.heroSubtitle}</p>
+      <a class="fu-cta" href={go('pedir')}>
+        {c.ctaLabel}
+      </a>
+      {b.hours?.length ? (
+        <p class="fu-open" data-open-now data-hours={JSON.stringify(openHours(b.hours))}>
+          {b.hours[0]}
+        </p>
+      ) : null}
+    </div>
+  </section>
+
+  <section class="fu-svc">
+    <ul>
+      {c.services.map((s) => (
+        <li>
+          <H3 class="fu-big">{s.title}</H3>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="fu-mod" id="pedir">
+    <H class="fu-h">{heading}</H>
+    <Modulo data={data} mode={mode} live={live} />
+  </section>
+
+  {gallery.length > 0 && (
+    <div
+      class="fu-gal"
+      data-n={Math.min(gallery.length, 3)}
+      tabindex="0"
+      role="group"
+      aria-label="Fotos"
+    >
+      {gallery.map((p) => (
+        <img src={p.src} width={p.w} height={p.h} alt={`Foto de ${b.name}`} loading="lazy" />
+      ))}
+    </div>
+  )}
+
+  <section class="fu-about">
+    <p>{c.about}</p>
+    {hasRating && (
+      <p class="fu-rate">
+        <b>{b.rating!.toFixed(1)}</b>
+        <span>de 5 en Google, con {b.reviews} reseñas</span>
+      </p>
+    )}
+  </section>
+
+  <Contacto data={data} mode={mode} />
+
+  <section class="fu-band">
+    <H class="fu-h">{c.ctaBand}</H>
+    <a class="fu-cta" href={go('pedir')}>
+      {c.ctaLabel}
+    </a>
+  </section>
+  <footer class="t-foot">
+    <span>© {b.name}</span>
+    <span>Página hecha por Xapiensys</span>
+  </footer>
+</div>
+
+<style>
+  .fuerza {
+    --t-pad: clamp(18px, 4cqi, 64px);
+    --t-radius: 4px;
+    --t-h2: 700 clamp(42px, 6.4cqi, 92px) / 0.92 'Barlow Condensed', Impact, sans-serif;
+    --t-track: -0.01em;
+    --t-case: uppercase;
+    --t-item: 700 24px/1.05 'Barlow Condensed', Impact, sans-serif;
+    --t-ink: var(--d-on-deep);
+    --t-muted: color-mix(in srgb, var(--d-on-deep) 74%, var(--d-deep));
+    --t-line: color-mix(in srgb, var(--d-on-deep) 18%, transparent);
+    --t-panel: color-mix(in srgb, var(--d-on-deep) 6%, var(--d-deep));
+    background: var(--d-deep);
+    color: var(--d-on-deep);
+    color-scheme: dark;
+  }
+  .fu-head {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 16px var(--t-pad);
+    font:
+      700 24px/1 'Barlow Condensed',
+      Impact,
+      sans-serif;
+    text-transform: uppercase;
+  }
+  .fu-nav {
+    display: none;
+    font: 500 16px/1 var(--font-body);
+    text-transform: none;
+  }
+  .fu-head .t-mono {
+    border-radius: 4px;
+  }
+  .fu-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 0 0 var(--t-pad);
+  }
+  .fu-title {
+    position: relative;
+    z-index: 1;
+    margin: 16px var(--t-pad) 0 0;
+    font:
+      700 clamp(64px, 13cqi, 208px) / 0.84 'Barlow Condensed',
+      Impact,
+      sans-serif;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .fu-title[data-size='m'] {
+    font-size: clamp(56px, 9.6cqi, 156px);
+  }
+  .fu-title[data-size='s'] {
+    font-size: clamp(46px, 7.2cqi, 116px);
+  }
+  .fu-photo {
+    position: relative;
+    height: 92cqi;
+    margin-top: -0.6em;
+    overflow: hidden;
+  }
+  .fu-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .fu-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 36%;
+    background: linear-gradient(to bottom, var(--d-deep), transparent);
+  }
+  .fu-block {
+    display: grid;
+    align-content: end;
+    gap: 24px;
+    margin-left: calc(var(--t-pad) * -1);
+    padding: 32px var(--t-pad);
+    background: var(--d-accent);
+    color: var(--d-on-accent);
+  }
+  .fu-block p {
+    margin: 0;
+    font-size: clamp(19px, 1.7cqi, 25px);
+    line-height: 1.35;
+    font-weight: 500;
+  }
+  .fu-block .fu-open {
+    font-size: 16px;
+  }
+  .fu-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    min-height: 60px;
+    padding: 0 28px;
+    border-radius: 4px;
+    background: var(--d-accent);
+    color: var(--d-on-accent);
+    font:
+      700 25px/1 'Barlow Condensed',
+      Impact,
+      sans-serif;
+    text-transform: uppercase;
+    transition: transform var(--dur-fast) var(--ease-enter);
+  }
+  .fu-block .fu-cta {
+    background: var(--d-deep);
+    color: var(--d-on-deep);
+  }
+  .fu-cta:hover {
+    transform: translateY(-2px);
+  }
+  .fu-svc {
+    padding: clamp(56px, 8cqi, 120px) var(--t-pad) 0;
+  }
+  .fu-svc ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .fu-svc li {
+    display: grid;
+    gap: 4px 40px;
+    align-items: baseline;
+    padding: 20px 0;
+    border-top: 1px solid var(--t-line);
+  }
+  .fu-svc p {
+    margin: 0;
+    max-width: 52ch;
+    color: var(--t-muted);
+  }
+  .fu-big {
+    margin: 0;
+    font:
+      700 clamp(34px, 4.4cqi, 64px) / 0.95 'Barlow Condensed',
+      Impact,
+      sans-serif;
+    text-transform: uppercase;
+  }
+  .fu-mod {
+    padding: clamp(56px, 8cqi, 120px) var(--t-pad);
+  }
+  .fu-h {
+    margin: 0 0 clamp(20px, 3cqi, 40px);
+    font: var(--t-h2);
+    letter-spacing: var(--t-track);
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  .fu-gal {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+  }
+  .fu-gal img {
+    flex: 1 0 auto;
+    width: auto;
+    max-width: 86cqi;
+    height: 64cqi;
+    object-fit: cover;
+    scroll-snap-align: start;
+  }
+  .fu-gal[data-n='1'] img {
+    width: 100%;
+    max-width: none;
+  }
+  .fu-about {
+    display: grid;
+    gap: 40px;
+    padding: clamp(56px, 8cqi, 120px) var(--t-pad) 0;
+  }
+  .fu-about > p:first-child {
+    margin: 0;
+    max-width: 34ch;
+    font-size: clamp(22px, 2.6cqi, 36px);
+    font-weight: 500;
+    line-height: 1.28;
+    text-wrap: pretty;
+  }
+  .fu-rate {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin: 0;
+  }
+  .fu-rate b {
+    font:
+      700 96px/0.8 'Barlow Condensed',
+      Impact,
+      sans-serif;
+  }
+  .fu-rate span {
+    max-width: 16ch;
+    line-height: 1.35;
+  }
+  .fu-band {
+    padding: clamp(48px, 7cqi, 100px) var(--t-pad);
+    border-top: 1px solid var(--t-line);
+  }
+  .fu-band .fu-h {
+    max-width: 22ch;
+  }
+  @container (min-width: 900px) {
+    .fu-nav {
+      display: block;
+    }
+    .fu-hero {
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 0.42fr);
+    }
+    .fu-title {
+      grid-column: 1 / -1;
+    }
+    .fu-photo {
+      height: clamp(380px, calc(var(--t-hero) - 22cqi), 720px);
+      margin-top: -5cqi;
+    }
+    .fu-block {
+      margin-left: 0;
+      margin-top: 24px;
+      padding: 40px 3cqi;
+    }
+    .fu-svc li {
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    }
+    .fu-gal img {
+      height: 34cqi;
+      max-width: 60cqi;
+    }
+    .fu-about {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+    }
+  }
+</style>

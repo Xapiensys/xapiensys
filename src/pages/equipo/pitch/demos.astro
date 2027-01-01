@@ -1,17 +1,18 @@
 ---
 /**
- * PITCH · lista de demos listas para presentar (docs/PITCH_PLAN.md §1.4). Primero las de la ruta
- * de hoy, luego el resto de aprobadas y, al final, negocios ficticios para ensayar el guion.
+ * PITCH · demos: los negocios que aborda el equipo, cada uno con su pitch (lo que ve el cliente) y,
+ * detrás, su página web. Aquí se crean, y se siguen hasta que el dueño la quiere y se publica.
  */
 import EquipoLayout from '@/layouts/EquipoLayout.astro';
 import EqNav from '@/components/equipo/EqNav.astro';
+import DemoCard from '@/components/equipo/demos/DemoCard.astro';
 import '@/components/equipo/eq.css';
 import { isAdmin } from '@/lib/server/adminAuth';
-import { limaToday, listDemos } from '@/lib/server/equipo';
+import { demoBoard, stages, withoutDemo, type Stage } from '@/lib/server/demos';
+import { limaToday } from '@/lib/server/equipo';
 import { log } from '@/lib/server/http';
-import { pitchLink } from '@/lib/equipo/pitchLink';
 import { fixtures } from '@/lib/pitch/fixtures';
-import { rubroLabels, type RubroId } from '@/lib/pitch/contract';
+import { rubroIds, rubroLabels, type RubroId } from '@/lib/pitch/contract';
 
 export const prerender = false;
 
@@ -19,124 +20,138 @@ if (!isAdmin(Astro.cookies)) return Astro.redirect('/admin/login?next=/equipo/pi
 Astro.response.headers.set('cache-control', 'no-store');
 Astro.response.headers.set('x-robots-tag', 'noindex');
 
-let demos: Awaited<ReturnType<typeof listDemos>> = null;
-let dbError = false;
+let demos: Awaited<ReturnType<typeof demoBoard>> = null;
+let next: Awaited<ReturnType<typeof withoutDemo>> = [];
 try {
-  demos = await listDemos(false);
+  [demos, next] = await Promise.all([demoBoard(), withoutDemo()]);
 } catch (error) {
-  dbError = true;
   log('equipo.pitch.list', error);
 }
+const names: Record<Stage, string> = {
+  quiere: 'Quieren su web',
+  enviada: 'Enviados',
+  lista: 'Listos para presentar',
+  borrador: 'En preparación',
+  publicada: 'Publicados',
+};
 const today = limaToday();
-const now = Date.now();
-const all = demos ?? [];
-const todayDemos = all
+const route = (demos ?? [])
   .filter((d) => d.routeDate === today)
   .sort((a, b) => (a.routeOrder ?? 99) - (b.routeOrder ?? 99));
-const rest = all.filter((d) => d.routeDate !== today);
-const linkState = (d: (typeof all)[number]) => {
-  if (d.status !== 'aprobada') return 'Borrador';
-  if (!d.expiresAt) return 'Aprobada · sin enlace';
-  const days = Math.ceil((d.expiresAt.getTime() - now) / 86_400_000);
-  return days > 0
-    ? `Enlace activo · ${days} d · ${d.views} vistas`
-    : `Enlace vencido · ${d.views} vistas`;
-};
-const label = (r: string) => rubroLabels[r as RubroId] ?? r;
+const rest = (demos ?? []).filter((d) => d.routeDate !== today);
 const samples = Object.entries(fixtures).map(([slug, d]) => ({
   slug,
   name: d.business.name,
-  rubro: d.business.rubro,
-  district: d.business.district,
+  detail: [rubroLabels[d.business.rubro], d.business.district].filter(Boolean).join(' · '),
 }));
 ---
 
 <EquipoLayout title="PITCH · demos">
-  <EqNav current="pitch" />
+  <EqNav current="demos" />
   <main class="eq-page">
-    <h1 class="eq-h1">Mis demos</h1>
-    <section class="eq-card pl-item">
-      <div>
-        <b>Pitch de 42 segundos</b>
-        <small class="eq-muted">
-          Personaliza la presentación y comparte el enlace por WhatsApp.
-        </small>
-      </div>
-      <a class="eq-btn is-primary" href="/equipo/pitch">
-        Abrir cinemática
-      </a>
-    </section>
+    <h1 class="eq-h1">Demos</h1>
     <p class="eq-lede">
-      Elige el negocio y presenta en pantalla completa. Teclas: → siguiente, ← anterior, 1–8 saltar,
-      F pantalla completa, N notas, M modo, Esc salir.
+      Cada negocio con su pitch. Muéstrale el pitch: su página web se abre desde ahí.
     </p>
-    {dbError && (
+    {demos === null && (
       <p class="eq-notice is-error">
-        No pude leer las demos. Puedes ensayar con las muestras de abajo.
+        No pude leer la base de datos. Revisa DATABASE_URL. Puedes ensayar con las muestras de
+        abajo.
       </p>
     )}
-    {demos === null && !dbError && (
-      <p class="eq-notice is-error">Sin base de datos: solo están disponibles las muestras.</p>
+    {Astro.url.searchParams.get('error') && <p class="eq-notice is-error">No encontré esa demo.</p>}
+
+    <details class="add" open={!demos?.length}>
+      <summary class="eq-btn is-primary">Nuevo negocio</summary>
+      <form class="new" data-new>
+        <label class="eq-field name">
+          Nombre del negocio
+          <input name="nombre" required minlength="2" maxlength="80" autocomplete="off" />
+        </label>
+        <label class="eq-field">
+          Rubro
+          <select name="rubro">
+            {rubroIds.map((r) => (
+              <option value={r} selected={r === 'gastronomia'}>
+                {rubroLabels[r]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label class="eq-field">
+          WhatsApp
+          <input name="telefono" inputmode="tel" maxlength="32" autocomplete="off" />
+        </label>
+        <label class="eq-field">
+          Distrito
+          <input name="distrito" maxlength="60" autocomplete="off" />
+        </label>
+        <button class="eq-btn is-primary" type="submit">
+          Crear pitch y web
+        </button>
+        <p class="err" role="alert" data-err hidden></p>
+      </form>
+    </details>
+
+    {demos?.length === 0 && (
+      <p class="empty">
+        Todavía no hay negocios. Crea el primero arriba o{' '}
+        <a href="/equipo/admin#importar">importa de Maps</a> con sus fotos.
+      </p>
     )}
 
-    <section class="eq-section">
-      <h2 class="eq-h2">Ruta de hoy</h2>
-      <p class="eq-muted pl-offline" data-offline-state hidden></p>
-      {todayDemos.length === 0 ? (
-        <p class="eq-muted">
-          Ningún objetivo de la ruta de hoy tiene demo. Fórjala desde su ficha en{' '}
-          <a href="/equipo/admin#ruta">el radar</a>.
-        </p>
-      ) : (
-        <ul class="pl-list" data-offline-list>
-          {todayDemos.map((d) => (
-            <li class="eq-card pl-item">
-              <div>
-                <b>{d.name}</b>
-                <small class="eq-muted">
-                  {label(d.rubro)} · {d.district ?? 'Sin distrito'} · {linkState(d)}
-                </small>
-              </div>
-              <div class="pl-actions">
-                <a class="eq-btn" href={`/equipo/objetivo/${d.prospectId}`}>
-                  Ficha
-                </a>
-                <a class="eq-btn" href={pitchLink(d)}>
-                  Pitch de 42 s
-                </a>
-                <a class="eq-btn is-primary" href={`/equipo/pitch/${d.id}`}>
-                  Presentar
-                </a>
-              </div>
-            </li>
+    {route.length > 0 && (
+      <section class="eq-section" id="ruta">
+        <h2 class="eq-h2">
+          Ruta de hoy <span class="eq-muted eq-num">{route.length}</span>
+        </h2>
+        <ul class="board" data-offline-list>
+          {route.map((d) => (
+            <DemoCard d={d} offline />
           ))}
         </ul>
-      )}
-    </section>
+        <p class="eq-muted offline" data-offline-state hidden></p>
+      </section>
+    )}
+    {stages.map((s) => {
+      const list = rest.filter((d) => d.stage === s);
+      return (
+        list.length > 0 && (
+          <section class="eq-section" id={s}>
+            <h2 class="eq-h2">
+              {names[s]} <span class="eq-muted eq-num">{list.length}</span>
+            </h2>
+            <ul class="board">
+              {list.map((d) => (
+                <DemoCard d={d} />
+              ))}
+            </ul>
+          </section>
+        )
+      );
+    })}
 
-    {rest.length > 0 && (
+    {next.length > 0 && (
       <section class="eq-section">
-        <h2 class="eq-h2">Otras demos</h2>
-        <ul class="pl-list">
-          {rest.map((d) => (
-            <li class="eq-card pl-item">
-              <div>
-                <b>{d.name}</b>
-                <small class="eq-muted">
-                  {label(d.rubro)} · {d.district ?? 'Sin distrito'} · {linkState(d)}
-                </small>
-              </div>
-              <div class="pl-actions">
-                <a class="eq-btn" href={`/equipo/objetivo/${d.prospectId}`}>
-                  Ficha
-                </a>
-                <a class="eq-btn" href={pitchLink(d)}>
-                  Pitch de 42 s
-                </a>
-                <a class="eq-btn is-primary" href={`/equipo/pitch/${d.id}`}>
-                  Presentar
-                </a>
-              </div>
+        <h2 class="eq-h2">Mejores objetivos sin pitch</h2>
+        <ul class="rows">
+          {next.map((p) => (
+            <li>
+              <a class="row-main" href={`/equipo/objetivo/${p.id}`}>
+                <b>{p.name}</b>
+                <span>
+                  {p.district ?? rubroLabels[p.rubro as RubroId]}
+                  {p.photos ? ` · ${p.photos} fotos de Maps` : ''}
+                </span>
+              </a>
+              <form method="post" action="/api/equipo/forja" data-prep>
+                <input type="hidden" name="accion" value="forjar" />
+                <input type="hidden" name="prospectId" value={p.id} />
+                <input type="hidden" name="ia" value="1" />
+                <button class="eq-btn" type="submit">
+                  Preparar
+                </button>
+              </form>
             </li>
           ))}
         </ul>
@@ -146,25 +161,22 @@ const samples = Object.entries(fixtures).map(([slug, d]) => ({
     <section class="eq-section">
       <h2 class="eq-h2">Ensayo</h2>
       <p class="eq-muted">
-        Negocios ficticios para practicar el guion. No se registran como sesiones de pitch.
+        Negocios ficticios para practicar el guion. No cuentan como presentaciones.
       </p>
-      <ul class="pl-list">
+      <ul class="rows">
         {samples.map((s) => (
-          <li class="eq-card pl-item">
-            <div>
+          <li>
+            <a class="row-main" href={`/equipo/pitch/muestra/${s.slug}`}>
               <b>{s.name}</b>
-              <small class="eq-muted">
-                {label(s.rubro)} · {s.district ?? ''} · Muestra
-              </small>
-            </div>
-            <div class="pl-actions">
-              <a class="eq-btn" href={`/equipo/pitch/muestra/${s.slug}?modo=completo`}>
-                Completo
-              </a>
-              <a class="eq-btn is-primary" href={`/equipo/pitch/muestra/${s.slug}`}>
-                Express
-              </a>
-            </div>
+              <span>{s.detail}</span>
+            </a>
+            <a
+              class="eq-btn"
+              href={`/equipo/pitch/muestra/${s.slug}?modo=completo`}
+              aria-label={`Ensayo completo con ${s.name}`}
+            >
+              Completo
+            </a>
           </li>
         ))}
       </ul>
@@ -173,54 +185,151 @@ const samples = Object.entries(fixtures).map(([slug, d]) => ({
 </EquipoLayout>
 
 <script>
-  // Deja guardadas la ficha y el pitch de la ruta de hoy para abrirlos sin señal.
+  const form = document.querySelector<HTMLFormElement>('[data-new]');
+  const err = document.querySelector<HTMLElement>('[data-err]');
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = form.querySelector('button')!;
+    const label = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Preparando…';
+    if (err) err.hidden = true;
+    try {
+      const res = await fetch('/api/equipo/demo', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ accion: 'crear', ...Object.fromEntries(new FormData(form)) }),
+      });
+      const json = (await res.json()) as { ok?: boolean; id?: number };
+      if (!json.ok) throw new Error(String(res.status));
+      location.href = `/equipo/demos/${json.id}`;
+    } catch (error) {
+      if (err) {
+        err.hidden = false;
+        err.textContent =
+          (error as Error).message === '401'
+            ? 'Tu sesión venció. Vuelve a ingresar.'
+            : 'No se pudo crear. Revisa los datos y tu conexión.';
+      }
+      btn.disabled = false;
+      btn.textContent = label;
+    }
+  });
+  document.querySelectorAll<HTMLFormElement>('[data-prep]').forEach((f) =>
+    f.addEventListener('submit', () => {
+      const btn = f.querySelector('button')!;
+      btn.disabled = true;
+      btn.textContent = 'Preparando…';
+    }),
+  );
+
+  // Deja guardada la versión sin señal del pitch de cada negocio de la ruta de hoy.
   const state = document.querySelector<HTMLElement>('[data-offline-state]');
-  const urls = [
-    '/equipo/pitch/demos',
-    ...Array.from(
-      document.querySelectorAll<HTMLAnchorElement>('[data-offline-list] a[href^="/equipo/"]'),
-      (a) => a.getAttribute('href')!,
-    ),
-  ];
-  if ('serviceWorker' in navigator && urls.length > 1) {
+  const saved = Array.from(
+    document.querySelectorAll<HTMLAnchorElement>('[data-offline-list] a[href^="/equipo/pitch/"]'),
+    (a) => a.getAttribute('href')!,
+  );
+  if ('serviceWorker' in navigator && saved.length > 0) {
     void navigator.serviceWorker.ready.then((reg) => {
       const channel = new MessageChannel();
       channel.port1.onmessage = (e: MessageEvent<{ saved: number }>) => {
-        if (!state) return;
-        state.textContent = `Guardado para usar sin señal: ${e.data.saved} pantallas de la ruta.`;
+        if (!state || !e.data.saved) return;
+        state.textContent = 'La ruta de hoy quedó guardada: «Sin señal» abre sin internet.';
         state.hidden = false;
       };
-      reg.active?.postMessage({ type: 'precache', urls }, [channel.port2]);
+      reg.active?.postMessage({ type: 'precache', urls: ['/equipo/pitch/demos', ...saved] }, [
+        channel.port2,
+      ]);
     });
   }
 </script>
 
 <style>
-  .pl-offline {
-    margin: -6px 0 14px;
+  .add {
+    margin-top: 24px;
+  }
+  .add summary {
+    width: fit-content;
+    cursor: pointer;
+    list-style: none;
+  }
+  .add summary::-webkit-details-marker {
+    display: none;
+  }
+  .new {
+    display: grid;
+    grid-template-columns: 1.5fr 1.2fr 1fr 1fr auto;
+    gap: 14px;
+    align-items: end;
+    margin-top: 14px;
+    padding: 20px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 16px;
+    background: var(--color-surface);
+  }
+  .new :is(input, select) {
+    width: 100%;
+    min-width: 0;
+  }
+  .err {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--color-danger);
     font-size: 14px;
   }
-  .pl-list {
+  ul {
     list-style: none;
     margin: 0;
     padding: 0;
+  }
+  .empty {
+    margin-top: 40px;
+    color: var(--color-text-soft);
+  }
+  .offline {
+    margin: 14px 0 0;
+    font-size: 14px;
+  }
+  .board {
     display: grid;
-    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+    gap: 26px 20px;
   }
-  .pl-item {
+  .rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+    column-gap: 40px;
+  }
+  .rows li {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
     gap: 14px;
+    padding: 12px 0;
+    border-top: 1px solid var(--color-border);
   }
-  .pl-item b {
-    display: block;
-    font: 500 18px var(--font-heading);
+  .row-main {
+    display: grid;
+    gap: 2px;
+    flex: 1;
+    min-width: 0;
+    color: var(--color-text);
+    text-decoration: none;
   }
-  .pl-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+  .row-main span {
+    font-size: 14px;
+    color: var(--color-text-dim);
+  }
+  @media (max-width: 1000px) {
+    .new {
+      grid-template-columns: 1fr 1fr;
+    }
+    .new :is(.name, .eq-btn) {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (max-width: 520px) {
+    .new {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 </style>
